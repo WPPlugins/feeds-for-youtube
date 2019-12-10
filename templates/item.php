@@ -1,0 +1,44 @@
+<?php
+/**
+ * Item Template
+ * Adds an image, link, and other data for each post in the feed
+ *
+ * @version 1.0 by Smash Balloon
+ *
+ */
+
+// Don't load directly
+if ( ! defined( 'ABSPATH' ) ) {
+	die( '-1' );
+}
+$classes = SBY_Display_Elements::get_item_classes( $settings, $offset );
+$post_id = SBY_Parse::get_post_id( $post );
+$timestamp = SBY_Parse::get_timestamp( $post );
+$video_id = SBY_Parse::get_video_id( $post );
+$media_url               = SBY_Display_Elements::get_optimum_media_url( $post, $settings );
+$media_full_res          = SBY_Parse::get_media_url( $post );
+$media_all_sizes_json    = SBY_Parse::get_media_src_set( $post );
+$permalink = SBY_Parse::get_permalink( $post );
+$img_alt                 = SBY_Parse::get_caption( $post, __( 'Image for post' ) . ' ' . $post_id );
+$items_style_attr = SBY_Display_Elements::get_style_att( 'item', $settings );
+$title = SBY_Parse::get_video_title( $post );
+?>
+<div class="sby_item <?php echo esc_attr( $classes ); ?>" id="sby_<?php echo esc_html( $post_id ); ?>" data-date="<?php echo esc_html( $timestamp ); ?>" data-video-id="<?php echo esc_attr( $video_id ); ?>"<?php echo $items_style_attr; ?>>
+    <div class="sby_video_thumbnail_wrap">
+        <a class="sby_video_thumbnail" href="<?php echo esc_url( $permalink ); ?>" target="_blank" rel="noopener" data-full-res="<?php echo esc_url( $media_full_res ); ?>" data-img-src-set="<?php echo esc_attr( wp_json_encode( $media_all_sizes_json ) ); ?>" data-video-id="<?php echo esc_attr( $video_id ); ?>">
+
+            <div class="sby_thumbail_hover">
+                <span class="sby_video_title"><?php echo esc_html( $title ); ?></span>
+            </div>
+
+            <span class="sby-screenreader"><?php echo sprintf( __( 'YouTube Video %s', 'youtube-feed' ), $post_id ); ?></span>
+            <img src="<?php echo esc_url( $media_url ); ?>" alt="<?php echo esc_attr( $img_alt ); ?>">
+            <span class="sby_loader sby_hidden" style="background-color: rgb(255, 255, 255);"></span>
+        </a>
+
+        <?php if ( $settings['layout'] === 'list' ) : ?>
+        <div id="sby_player_<?php echo esc_html( $video_id ); ?>" class="sby_player_wrap"></div>
+        <?php endif; ?>
+
+    </div>
+</div>

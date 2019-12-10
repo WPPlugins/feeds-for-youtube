@@ -1,0 +1,1158 @@
+var sby_js_exists = (typeof sby_js_exists !== 'undefined') ? true : false;
+if(!sby_js_exists) {
+
+    //Checks whether browser support HTML5 video element
+    function sby_supports_video() {
+        return !!document.createElement('video').canPlayType;
+    }
+
+    (function($){
+
+        function sbyAddVisibilityListener() {
+            /* Detect when element becomes visible. Used for when the feed is initially hidden, in a tab for example. https://github.com/shaunbowe/jquery.visibilityChanged */
+            !function (i) {
+                var n = {
+                    callback: function () {
+                    }, runOnLoad: !0, frequency: 100, sbyPreviousVisibility: null
+                }, c = {};
+                c.sbyCheckVisibility = function (i, n) {
+                    if (jQuery.contains(document, i[0])) {
+                        var e = n.sbyPreviousVisibility, t = i.is(":visible");
+                        n.sbyPreviousVisibility = t, null == e ? n.runOnLoad && n.callback(i, t) : e !== t && n.callback(i, t), setTimeout(function () {
+                            c.sbyCheckVisibility(i, n)
+                        }, n.frequency)
+                    }
+                }, i.fn.sbyVisibilityChanged = function (e) {
+                    var t = i.extend({}, n, e);
+                    return this.each(function () {
+                        c.sbyCheckVisibility(i(this), t)
+                    })
+                }
+            }(jQuery);
+        }
+
+        function Sby() {
+            this.feeds = {};
+            this.options = sbyOptions;
+            this.isTouch = sbyIsTouch();
+        }
+
+        Sby.prototype = {
+            createPage: function (createFeeds, createFeedsArgs) {
+                if (typeof window.sbyajaxurl === 'undefined' || window.sbyajaxurl.indexOf(window.location.hostname) === -1) {
+                    window.sbyajaxurl = window.location.hostname + '/wp-admin/admin-ajax.php';
+                }
+
+                $('.sby_no_js_error_message').remove();
+                $('.sby_no_js').removeClass('sby_no_js');
+                var youtubeScriptId = "youtube-api";
+                var youtubeScript = document.getElementById(youtubeScriptId);
+
+                if (youtubeScript === null) {
+                    var tag = document.createElement("script");
+                    var firstScript = document.getElementsByTagName("script")[0];
+
+                    tag.src = "http://www.youtube.com/iframe_api";
+                    tag.id = youtubeScriptId;
+                    firstScript.parentNode.insertBefore(tag, firstScript);
+
+                }
+                createFeeds(createFeedsArgs);
+            },
+            createLightbox: function() {
+                /* Lightbox v2.7.1 by Lokesh Dhakar - http://lokeshdhakar.com/projects/lightbox2/ - Heavily modified specifically for this plugin */
+                (function() {
+                    var a = jQuery,
+                        b = function() {
+                            function a() {
+                                this.fadeDuration = 500, this.fitImagesInViewport = !0, this.resizeDuration = 700, this.positionFromTop = 50, this.showImageNumberLabel = !0, this.alwaysShowNavOnTouchDevices = !1, this.wrapAround = !1
+                            }
+                            return a.prototype.albumLabel = function(a, b) {
+                                return a + " / " + b
+                            }, a
+                        }(),
+                        c = function() {
+                            function b(a) {
+                                this.options = a, this.album = [], this.currentImageIndex = void 0, this.init()
+                            }
+                            return b.prototype.init = function() {
+                                this.enable(), this.build()
+                            }, b.prototype.enable = function() {
+                                var b = this;
+                                a("body").on("click", "a[data-sby-lightbox]", function(c) {
+                                    return b.start(a(c.currentTarget)), !1
+                                })
+                            }, b.prototype.build = function() {
+                                var b = this;
+                                a(""+
+                                    "<div id='sby_lightboxOverlay' class='sby_lightboxOverlay'></div>"+
+                                    "<div id='sby_lightbox' class='sby_lightbox'>"+
+                                    "<div class='sby_lb-outerContainer'>"+
+                                    "<div class='sby_lb-container'>"+
+                                    "<img class='sby_lb-image' alt='Lightbox image placeholder' src='' />"+
+                                    "<div class='sby_lb-player' id='sby_lb-player'></div>" +
+                                    "<div class='sby_lb-nav'><a class='sby_lb-prev' href='#' ><p class='sby-screenreader'>Previous Slide</p></a><a class='sby_lb-next' href='#' ><p class='sby-screenreader'>Next Slide</p></a></div>"+
+                                    "<div class='sby_lb-loader'><a class='sby_lb-cancel'></a></div>"+
+                                    "</div>"+
+                                    "</div>"+
+                                    "<div class='sby_lb-dataContainer'>"+
+                                    "<div class='sby_lb-data'>"+
+                                    "<div class='sby_lb-details'>"+
+                                    "<div class='sby_lb-caption'></div>"+
+                                    "<div class='sby_lb-info'>"+
+                                    "<div class='sby_lb-number'></div>"+
+                                    "<div class='sby_lb-closeContainer'><a class='sby_lb-close'></a></div>"+
+                                    "</div>"+
+                                    "</div>"+
+                                    "</div>").appendTo(a("body")), this.$lightbox = a("#sby_lightbox"), this.$overlay = a("#sby_lightboxOverlay"), this.$outerContainer = this.$lightbox.find(".sby_lb-outerContainer"), this.$container = this.$lightbox.find(".sby_lb-container"), this.containerTopPadding = parseInt(this.$container.css("padding-top"), 10), this.containerRightPadding = parseInt(this.$container.css("padding-right"), 10), this.containerBottomPadding = parseInt(this.$container.css("padding-bottom"), 10), this.containerLeftPadding = parseInt(this.$container.css("padding-left"), 10), this.$overlay.hide().on("click", function() {
+                                    return b.end(), !1
+                                }), jQuery(document).on('click', function(event, b, c) {
+                                    //Fade out the lightbox if click anywhere outside of the two elements defined below
+                                    if (!jQuery(event.target).closest('.sby_lb-outerContainer').length) {
+                                        if (!jQuery(event.target).closest('.sby_lb-dataContainer').length) {
+                                            //Fade out lightbox
+                                            if (typeof window.sbyLightboxPlayer !== 'undefined') { window.sbyLightboxPlayer.pauseVideo(); }
+
+                                            jQuery('#sby_lightboxOverlay, #sby_lightbox').fadeOut();
+                                        }
+                                    }
+                                }), this.$lightbox.hide(),
+                                    jQuery('#sby_lightboxOverlay').on("click", function(c) {
+                                        if (typeof window.sbyLightboxPlayer !== 'undefined') { window.sbyLightboxPlayer.pauseVideo(); }
+
+                                        return "sby_lightbox" === a(c.target).attr("id") && b.end(), !1
+                                    }), this.$lightbox.find(".sby_lb-prev").on("click", function() {
+
+                                    if (typeof window.sbyLightboxPlayer !== 'undefined') { window.sbyLightboxPlayer.pauseVideo(); }
+
+                                    return b.changeImage(0 === b.currentImageIndex ? b.album.length - 1 : b.currentImageIndex - 1), !1
+                                }), this.$lightbox.find(".sby_lb-container").on("swiperight", function() {
+
+                                    if (typeof window.sbyLightboxPlayer !== 'undefined') { window.sbyLightboxPlayer.pauseVideo(); }
+
+                                    return b.changeImage(0 === b.currentImageIndex ? b.album.length - 1 : b.currentImageIndex - 1), !1
+                                }), this.$lightbox.find(".sby_lb-next").on("click", function() {
+
+                                    if (typeof window.sbyLightboxPlayer !== 'undefined') { window.sbyLightboxPlayer.pauseVideo(); }
+
+                                    return b.changeImage(b.currentImageIndex === b.album.length - 1 ? 0 : b.currentImageIndex + 1), !1
+                                }), this.$lightbox.find(".sby_lb-container").on("swipeleft", function() {
+
+                                    if (typeof window.sbyLightboxPlayer !== 'undefined') { window.sbyLightboxPlayer.pauseVideo(); }
+
+                                    return b.changeImage(b.currentImageIndex === b.album.length - 1 ? 0 : b.currentImageIndex + 1), !1
+                                }), this.$lightbox.find(".sby_lb-loader, .sby_lb-close").on("click", function() {
+
+                                    if (typeof window.sbyLightboxPlayer !== 'undefined') { window.sbyLightboxPlayer.pauseVideo(); }
+
+                                    return b.end(), !1
+                                })
+                            }, b.prototype.start = function(b) {
+                                function c(a) {
+                                    d.album.push({
+                                        link: a.attr("href"),
+                                        video: a.attr("data-video-id"),
+                                    })
+                                }
+                                var d = this,
+                                    e = a(window);
+                                e.on("resize", a.proxy(this.sizeOverlay, this)), a("select, object, embed").css({
+                                    visibility: "hidden"
+                                }), this.sizeOverlay(), this.album = [];
+                                var f, g = 0,
+                                    h = b.attr("data-sby-lightbox");
+                                if (h) {
+                                    f = a(b.prop("tagName") + '[data-sby-lightbox="' + h + '"]');
+                                    for (var i = 0; i < f.length; i = ++i) c(a(f[i])), f[i] === b[0] && (g = i)
+                                } else if ("lightbox" === b.attr("rel")) c(b);
+                                else {
+                                    f = a(b.prop("tagName") + '[rel="' + b.attr("rel") + '"]');
+                                    for (var j = 0; j < f.length; j = ++j) c(a(f[j])), f[j] === b[0] && (g = j)
+                                }
+                                var k = e.scrollTop() + this.options.positionFromTop,
+                                    l = e.scrollLeft();
+                                this.$lightbox.css({
+                                    top: k + "px",
+                                    left: l + "px"
+                                }).fadeIn(this.options.fadeDuration), this.changeImage(g)
+                            }, b.prototype.changeImage = function(b) {
+                                var c = this;
+                                this.disableKeyboardNav();
+                                var d = this.$lightbox.find(".sby_lb-image");
+                                this.$overlay.fadeIn(this.options.fadeDuration), a(".sby_lb-loader").fadeIn("slow"), this.$lightbox.find(".sby_lb-image, .sby_lb-nav, .sby_lb-prev, .sby_lb-next, .sby_lb-dataContainer, .sby_lb-numbers, .sby_lb-caption").hide(), this.$outerContainer.addClass("animating");
+                                var e = new Image;
+                                e.onload = function() {
+                                    var f, g, h, i, j, k, l;
+                                    d.attr("src", c.album[b].link), f = a(e), d.width(e.width), d.height(e.height), c.options.fitImagesInViewport && (l = a(window).width(), k = a(window).height(), j = l - c.containerLeftPadding - c.containerRightPadding - 20, i = k - c.containerTopPadding - c.containerBottomPadding - 150, (e.width > j || e.height > i) && (e.width / j > e.height / i ? (h = j, g = parseInt(e.height / (e.width / h), 10), d.width(h), d.height(g)) : (g = i, h = parseInt(e.width / (e.height / g), 10), d.width(h), d.height(g)))), c.sizeContainer(d.width(), d.height())
+                                }, e.src = this.album[b].link, this.currentImageIndex = b
+                            }, b.prototype.sizeOverlay = function() {
+                                this.$overlay.width(a(window).width()).height(a(document).height())
+                            }, b.prototype.sizeContainer = function(a, b) {
+                                function c() {
+                                    d.$lightbox.find(".sby_lb-dataContainer").width(g), d.$lightbox.find(".sby_lb-prevLink").height(h), d.$lightbox.find(".sby_lb-nextLink").height(h), d.showImage()
+                                }
+                                var d = this,
+                                    e = this.$outerContainer.outerWidth(),
+                                    f = this.$outerContainer.outerHeight(),
+                                    g = a + this.containerLeftPadding + this.containerRightPadding,
+                                    h = b + this.containerTopPadding + this.containerBottomPadding;
+                                e !== g || f !== h ? this.$outerContainer.animate({
+                                    width: g,
+                                    height: h
+                                }, this.options.resizeDuration, "swing", function() {
+                                    c()
+                                }) : c()
+                            }, b.prototype.showImage = function() {
+                                this.$lightbox.find(".sby_lb-loader").hide(), this.$lightbox.find(".sby_lb-image").fadeIn("slow"), this.updateNav(), this.updateDetails(), this.preloadNeighboringImages(), this.enableKeyboardNav()
+                            }, b.prototype.updateNav = function() {
+                                var a = !1;
+                                try {
+                                    document.createEvent("TouchEvent"), a = this.options.alwaysShowNavOnTouchDevices ? !0 : !1
+                                } catch (b) {}
+                                this.$lightbox.find(".sby_lb-nav").show(), this.album.length > 1 && (this.options.wrapAround ? (a && this.$lightbox.find(".sby_lb-prev, .sby_lb-next").css("opacity", "1"), this.$lightbox.find(".sby_lb-prev, .sby_lb-next").show()) : (this.currentImageIndex > 0 && (this.$lightbox.find(".sby_lb-prev").show(), a && this.$lightbox.find(".sby_lb-prev").css("opacity", "1")), this.currentImageIndex < this.album.length - 1 && (this.$lightbox.find(".sby_lb-next").show(), a && this.$lightbox.find(".sby_lb-next").css("opacity", "1"))))
+                            }, b.prototype.updateDetails = function() {
+                                var b = this;
+
+                                /** NEW PHOTO ACTION **/
+                                //Switch video when either a new popup or navigating to new one
+                                if( sby_supports_video() ){
+                                    jQuery('#sby_lightbox').removeClass('sby_video_lightbox');
+                                    if( this.album[this.currentImageIndex].video.length ){
+                                        var playerID = 'sby_lb-player';
+                                        jQuery('#sby_lightbox').addClass('sby_video_lightbox');
+
+                                        var videoID = this.album[this.currentImageIndex].video,
+                                            autoplay = sbyOptions.autoplay;
+                                        if (typeof window.sbyLightboxPlayer === 'undefined') {
+                                            var args = {
+                                                    host: window.location.protocol + '//www.youtube-nocookie.com',
+                                                    videoId: videoID,
+                                                    playerVars: {
+                                                        modestbranding: 1,
+                                                        rel: 0,
+                                                        autoplay: autoplay
+                                                    },
+                                                };
+
+                                            window.sbyLightboxPlayer = new window.YT.Player(playerID, args);
+                                        } else {
+                                            window.sbyLightboxPlayer.loadVideoById(videoID);
+                                        }
+
+                                    }
+                                }
+                            }, b.prototype.preloadNeighboringImages = function() {
+                                if (this.album.length > this.currentImageIndex + 1) {
+                                    var a = new Image;
+                                    a.src = this.album[this.currentImageIndex + 1].link
+                                }
+                                if (this.currentImageIndex > 0) {
+                                    var b = new Image;
+                                    b.src = this.album[this.currentImageIndex - 1].link
+                                }
+                            }, b.prototype.enableKeyboardNav = function() {
+                                a(document).on("keyup.keyboard", a.proxy(this.keyboardAction, this))
+                            }, b.prototype.disableKeyboardNav = function() {
+                                a(document).off(".keyboard")
+                            }, b.prototype.keyboardAction = function(a) {
+
+                                var KEYCODE_ESC        = 27;
+                                var KEYCODE_LEFTARROW  = 37;
+                                var KEYCODE_RIGHTARROW = 39;
+
+                                var keycode = event.keyCode;
+                                var key     = String.fromCharCode(keycode).toLowerCase();
+                                if (keycode === KEYCODE_ESC || key.match(/x|o|c/)) {
+                                    if( sby_supports_video() ) $('#sby_lightbox video.sby_video')[0].pause();
+                                    $('#sby_lightbox iframe').attr('src', '');
+                                    this.end();
+                                } else if (key === 'p' || keycode === KEYCODE_LEFTARROW) {
+                                    if (this.currentImageIndex !== 0) {
+                                        this.changeImage(this.currentImageIndex - 1);
+                                    } else if (this.options.wrapAround && this.album.length > 1) {
+                                        this.changeImage(this.album.length - 1);
+                                    }
+
+                                    if( sby_supports_video() ) $('#sby_lightbox video.sby_video')[0].pause();
+                                    $('#sby_lightbox iframe').attr('src', '');
+
+                                } else if (key === 'n' || keycode === KEYCODE_RIGHTARROW) {
+                                    if (this.currentImageIndex !== this.album.length - 1) {
+                                        this.changeImage(this.currentImageIndex + 1);
+                                    } else if (this.options.wrapAround && this.album.length > 1) {
+                                        this.changeImage(0);
+                                    }
+
+                                    if (typeof window.sbyLightboxPlayer !== 'undefined') { window.sbyLightboxPlayer.pauseVideo(); }
+                                }
+
+                            }, b.prototype.end = function() {
+                                this.disableKeyboardNav(), a(window).off("resize", this.sizeOverlay), this.$lightbox.fadeOut(this.options.fadeDuration), this.$overlay.fadeOut(this.options.fadeDuration), a("select, object, embed").css({
+                                    visibility: "visible"
+                                })
+                            }, b
+                        }();
+                    a(function() {
+                        {
+                            var a = new b;
+                            new c(a)
+
+                            //Lightbox hide photo function
+                            $('.sby_lightbox_action a').unbind().bind('click', function(){
+                                $(this).parent().find('.sby_lightbox_tooltip').toggle();
+                            });
+                        }
+                    })
+                }).call(this);
+            },
+            createFeeds: function (args) {
+                window.sby.createLightbox();
+                args.whenFeedsCreated(
+                    $('.sb_youtube').each(function (index) {
+                        $(this).attr('data-sby-index', index + 1);
+                        $(this).find('.sby_player').replaceWith('<div id="sby_player'+index+'"></div>');
+                        var $self = $(this),
+                            flags = typeof $self.attr('data-sby-flags') !== 'undefined' ? $self.attr('data-sby-flags').split(',') : [],
+                            general = typeof $self.attr('data-options') !== 'undefined' ? JSON.parse($self.attr('data-options')) : {};
+                        if (flags.indexOf('testAjax') > -1) {
+                            window.sby.triggeredTest = true;
+                            var submitData = {
+                                    'action' : 'sby_on_ajax_test_trigger'
+                                },
+                                onSuccess = function(data) {
+                                    console.log('did test');
+                                };
+                            sbyAjax(submitData,onSuccess)
+                        }
+                        var feedOptions = {
+                            cols : $self.attr('data-cols'),
+                            colsmobile : $self.attr('data-colsmobile') !== 'same' ? $self.attr('data-colsmobile') : $self.attr('data-cols'),
+                            num : $self.attr('data-num'),
+                            imgRes : $self.attr('data-res'),
+                            feedID : $self.attr('data-feedid'),
+                            shortCodeAtts : $self.attr('data-shortcode-atts'),
+                            resizingEnabled : (flags.indexOf('resizeDisable') === -1),
+                            imageLoadEnabled : (flags.indexOf('imageLoadDisable') === -1),
+                            debugEnabled : (flags.indexOf('debug') > -1),
+                            favorLocal : (flags.indexOf('favorLocal') > -1),
+                            ajaxPostLoad : (flags.indexOf('ajaxPostLoad') > -1),
+                            checkWPPosts : (flags.indexOf('checkWPPosts') > -1),
+                            lightboxEnabled : typeof $self.attr('data-sby-supports-lightbox') !== 'undefined',
+                            autoMinRes : 1,
+                            general : general
+                        };
+
+                        window.sby.feeds[index] = sbyGetNewFeed(this, index, feedOptions);
+                        window.sby.feeds[index].setResizedImages();
+                        window.sby.feeds[index].init();
+
+                        var evt = jQuery.Event('sbyafterfeedcreate');
+                        evt.feed = window.sby.feeds[index];
+                        jQuery(window).trigger(evt);
+
+                    })
+                );
+            },
+            afterFeedsCreated: function () {
+                // enable header hover action
+                $('.sb_instagram_header').each(function () {
+                    var $thisHeader = $(this);
+                    $thisHeader.find('.sby_header_link').hover(function () {
+                        $thisHeader.find('.sby_header_img_hover').addClass('sby_fade_in');
+                    }, function () {
+                        $thisHeader.find('.sby_header_img_hover').removeClass('sby_fade_in');
+                    });
+                });
+
+            },
+            encodeHTML: function(raw) {
+                // make sure passed variable is defined
+                if (typeof raw === 'undefined') {
+                    return '';
+                }
+                // replace greater than and less than symbols with html entity to disallow html in comments
+                var encoded = raw.replace(/(>)/g,'&gt;'),
+                    encoded = encoded.replace(/(<)/g,'&lt;');
+                encoded = encoded.replace(/(&lt;br\/&gt;)/g,'<br>');
+                encoded = encoded.replace(/(&lt;br&gt;)/g,'<br>');
+
+                return encoded;
+            },
+            urlDetect: function(text) {
+                var urlRegex = /https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{2,256}\.[a-z]{2,6}\b([-a-zA-Z0-9@:%_\+.~#?&//=]*)/g;
+                return text.match(urlRegex);
+            }
+        };
+
+        function SbyFeed(el, index, settings) {
+            this.el = el;
+            this.index = index;
+            this.settings = settings;
+            this.playerAPIReady = false;
+            this.consentGiven = true;
+            this.players = {};
+            this.minImageWidth = 0;
+            this.imageResolution = 150;
+            this.resizedImages = {};
+            this.needsResizing = [];
+            this.outOfPages = false;
+            this.isInitialized = false;
+        }
+
+        SbyFeed.prototype = {
+            init: function() {
+                var feed = this;
+                if (this.settings.ajaxPostLoad) {
+                    this.getNewPostSet();
+                } else {
+                    this.afterInitialImagesLoaded();
+                    //Only check the width once the resize event is over
+                }
+                var sby_delay = (function () {
+                    var sby_timer = 0;
+                    return function (sby_callback, sby_ms) {
+                        clearTimeout(sby_timer);
+                        sby_timer = setTimeout(sby_callback, sby_ms);
+                    };
+                })();
+                jQuery(window).resize(function () {
+                    sby_delay(function () {
+                        feed.afterResize();
+                    }, 500);
+                });
+            },
+            initLayout: function() {
+                var $self = $(this.el),
+                    feed = this;
+                if ($self.hasClass('sby_layout_gallery') && $self.find('.sby_player_outer_wrap').length) {
+                    this.maybeRaiseSingleImageResolution($self.find('.sby_player_outer_wrap'), 0, true);
+                    $self.find('.sby_player_outer_wrap .sby_video_thumbnail').off().click(function (event) {
+                        event.preventDefault();
+                        feed.onThumbnailClick($(this), true);
+                    });
+
+                    $self.mouseenter(function() {
+                        if (!feed.canCreatePlayer()) {
+                            return;
+                        }
+                        if (!$self.find('.sby_player_outer_wrap iframe').length) {
+                            $self.addClass('sby_player_added').find('.sby_player_outer_wrap').addClass('sby_player_loading');
+                            $self.find('.sby_player_outer_wrap .sby_video_thumbnail').find('.sby_loader').show().removeClass('sby_hidden');
+                            feed.createPlayer('sby_player'+feed.index);
+                        }
+                    });
+
+                }
+
+            },
+            createPlayer: function(playerID,videoID,autoplay,args) {
+                var $self = $(this.el),
+                    feed = this;
+                    videoID = typeof videoID !== 'undefined' ? videoID : this.getVideoID($self.find('.sby_item').first());
+                    autoplay = typeof autoplay !== 'undefined' ? autoplay : 0;
+
+                if (typeof args === 'undefined') {
+                    args = {
+                        host: window.location.protocol + '//www.youtube-nocookie.com',
+                        videoId: videoID,
+                        playerVars: {
+                            modestbranding: 1,
+                            rel: 0,
+                            autoplay: autoplay
+                        },
+                    }
+                }
+                if (typeof args.events === 'undefined') {
+                    args.events = {
+                        'onReady': function () {
+                            $self.find('.sby_player_outer_wrap').removeClass('sby_player_loading').find('.sby_video_thumbnail').css('z-index', -1).find('.sby_loader').hide().addClass('sby_hidden');
+                            if ($('#' + playerID).length && $('#' + playerID).closest('.sby_video_thumbnail_wrap').find('.sby_video_thumbnail').length) {
+                                $('#' + playerID).closest('.sby_video_thumbnail_wrap').find('.sby_video_thumbnail').fadeTo(0, 'slow', function () {
+                                    $(this).css('z-index', -1);
+                                    $(this).find('.sby_loader').hide().addClass('sby_hidden');
+                                    $(this).closest('.sby_item').removeClass('sby_player_loading');
+                                });
+                            }
+                        },
+                        'onStateChange': function(data) {
+                            if (data.data !== 1) return;
+                            if (typeof feed.players !== 'undefined') {
+                                $self.find('.sby_item').each(function() {
+                                    var itemVidID = feed.getVideoID($(this));
+                                    if (videoID !== itemVidID) {
+                                        if (typeof feed.players[itemVidID] !== 'undefined') {
+                                            feed.players[itemVidID].pauseVideo();
+                                        }
+                                    }
+                                });
+                            }
+
+                        },
+                    }
+                }
+                var newPlayer = new window.YT.Player(playerID, args);
+
+                if ($self.hasClass('sby_layout_list') && typeof this.players[videoID] === 'undefined') {
+                    this.players[videoID] = newPlayer;
+                } else if (typeof this.player === 'undefined') {
+                    this.player = newPlayer;
+                }
+
+                return newPlayer;
+            },
+            afterInitialImagesLoaded: function() {
+                this.initLayout();
+                this.loadMoreButtonInit();
+                this.hideExtraItemsForWidth();
+                this.beforeNewImagesRevealed();
+                this.revealNewImages();
+                this.afterNewImagesRevealed();
+            },
+            afterResize: function() {
+                this.setImageHeight();
+                this.setImageResolution();
+                this.maybeRaiseImageResolution();
+                this.setImageSizeClass();
+            },
+            afterLoadMoreClicked: function($button) {
+                $button.find('.sby_loader').removeClass('sby_hidden');
+                $button.find('.sby_btn_text').addClass('sby_hidden');
+                $button.closest('.sb_youtube').find('.sby_num_diff_hide').addClass('sby_transition').removeClass('sby_num_diff_hide');
+            },
+            afterNewImagesLoaded: function() {
+                var $self = $(this.el),
+                    feed = this;
+                this.beforeNewImagesRevealed();
+                this.revealNewImages();
+                this.afterNewImagesRevealed();
+                setTimeout(function () {
+                    //Hide the loader in the load more button
+                    $self.find('.sby_loader').addClass('sby_hidden');
+                    $self.find('.sby_btn_text').removeClass('sby_hidden');
+                    feed.maybeRaiseImageResolution();
+                }, 500);
+            },
+            beforeNewImagesRevealed: function() {
+                this.setImageHeight();
+                this.maybeRaiseImageResolution(true);
+                this.setImageSizeClass();
+            },
+            revealNewImages: function() {
+                var $self = $(this.el),
+                    feed = this;
+
+                // Call Custom JS if it exists
+                if (typeof sbyCustomJS == 'function') setTimeout(function(){ sbyCustomJS(); }, 100);
+
+                $self.find('.sby_item').each(function (index) {
+                    var $self = jQuery(this);
+
+                    //Photo links
+                    //If lightbox is disabled
+                    $self.find('.sby_video_thumbnail').hover(function () {
+                        jQuery(this).fadeTo(200, 0.85);
+                    }, function () {
+                        jQuery(this).stop().fadeTo(500, 1);
+                    });
+
+                    //init click
+                    $self.find('.sby_video_thumbnail').off().click(function(event) {
+                        event.preventDefault();
+
+                        feed.onThumbnailClick($(this), false);
+                    });
+                    $self.find('.sby_video_thumbnail').mouseenter(function() {
+                        feed.onThumbnailEnter($(this), false);
+                    });
+                    $self.find('.sby_player_wrap').mouseleave(function() {
+                        feed.onThumbnailLeave($(this), false);
+                    });
+
+                    // lightbox
+                    if (feed.settings.lightboxEnabled) {
+                        $self.find('.sby_video_thumbnail').attr('data-sby-lightbox',feed.index);
+                        if (typeof sbyOptions !== 'undefined' && typeof sbyOptions.lightboxPlaceholder !== 'undefined') {
+                            $self.find('.sby_video_thumbnail').attr('href',sbyOptions.lightboxPlaceholder);
+                        }
+                    }
+                }); //End .sby_item each
+
+                //Remove the new class after 500ms, once the sorting is done
+                setTimeout(function () {
+                    $self.find('.sby_item.sby_new').removeClass('sby_new');
+                    //Loop through items and remove class to reveal them
+                    var time = 10,
+                        num = $self.find('.sby_transition').length;
+                    $self.find('.sby_transition').each(function(index) {
+                        var $sby_item_transition_el = jQuery(this);
+
+                        setTimeout( function(){
+                            $sby_item_transition_el.removeClass('sby_transition');
+                        }, time);
+                        time += 10;
+                    });
+                }, 500);
+            },
+            afterNewImagesRevealed: function() {
+                this.listenForVisibilityChange();
+                this.sendNeedsResizingToServer();
+                this.sendCheckWPPostsToServer();
+                if (!this.settings.imageLoadEnabled) {
+                    $('.sby_no_resraise').removeClass('sby_no_resraise');
+                }
+
+                var evt = $.Event('sbyafterimagesloaded');
+                evt.el = $(this.el);
+                $(window).trigger(evt);
+            },
+            setResizedImages: function () {
+                if ($(this.el).find('.sby_resized_image_data').length
+                    && typeof $(this.el).find('.sby_resized_image_data').attr('data-resized') !== 'undefined'
+                    && $(this.el).find('.sby_resized_image_data').attr('data-resized').indexOf('{"') === 0) {
+                    this.resizedImages = JSON.parse($(this.el).find('.sby_resized_image_data').attr('data-resized'));
+                    $(this.el).find('.sby_resized_image_data').remove();
+                }
+            },
+            sendNeedsResizingToServer: function() {
+                var feed = this;
+                if (feed.needsResizing.length > 0 && feed.settings.resizingEnabled) {
+                    var itemOffset = $(this.el).find('.sby_item').length;
+
+                    var submitData = {
+                        action: 'sby_resized_images_submit',
+                        needs_resizing: feed.needsResizing,
+                        offset: itemOffset,
+                        feed_id: feed.settings.feedID,
+                        atts: feed.settings.shortCodeAtts,
+                    };
+                    var onSuccess = function(data) {
+                        if (data.trim().indexOf('{') === 0) {
+                            var response = JSON.parse(data);
+                            if (feed.settings.debugEnabled) {
+                                console.log(response);
+                            }
+                        }
+                    };
+                    sbyAjax(submitData,onSuccess);
+                }
+            },
+            sendCheckWPPostsToServer: function() {
+                var feed = this;
+                if (feed.settings.checkWPPosts) {
+                    var submitData = {
+                        action: 'sby_check_wp_submit',
+                        feed_id: feed.settings.feedID,
+                        atts: feed.settings.shortCodeAtts,
+                        offset: $(this.el).find('.sby_item').length,
+                    };
+                    var onSuccess = function(data) {
+                        if (data.trim().indexOf('{') === 0) {
+                            var response = JSON.parse(data);
+                            if (feed.settings.debugEnabled) {
+                                console.log(response);
+                            }
+                        }
+                    };
+                    sbyAjax(submitData,onSuccess);
+                }
+            },
+            loadMoreButtonInit: function () {
+                var $self = $(this.el),
+                    feed = this;
+                $self.find('.sby_footer .sby_load_btn').off().on('click', function () {
+                    feed.afterLoadMoreClicked(jQuery(this));
+                    feed.getNewPostSet();
+                }); //End click event
+            },
+            getNewPostSet: function () {
+                var $self = $(this.el),
+                    feed = this;
+                var itemOffset = $self.find('.sby_item').length,
+                    submitData = {
+                        action: 'sby_load_more_clicked',
+                        offset: itemOffset,
+                        feed_id: feed.settings.feedID,
+                        atts: feed.settings.shortCodeAtts,
+                        current_resolution: feed.imageResolution
+                    };
+                var onSuccess = function (data) {
+                    if (data.trim().indexOf('{') === 0) {
+                        var response = JSON.parse(data);
+                        if (feed.settings.debugEnabled) {
+                            console.log(response);
+                        }
+                        feed.appendNewPosts(response.html);
+                        feed.addResizedImages(response.resizedImages);
+                        if (feed.settings.ajaxPostLoad) {
+                            feed.settings.ajaxPostLoad = false;
+                            feed.afterInitialImagesLoaded();
+                        } else {
+                            feed.afterNewImagesLoaded();
+                        }
+
+                        if (!response.feedStatus.shouldPaginate) {
+                            feed.outOfPages = true;
+                            $self.find('.sby_load_btn').hide();
+                        } else {
+                            feed.outOfPages = false;
+                        }
+                        $('.sby_no_js').removeClass('sby_no_js');
+                    }
+
+                };
+                sbyAjax(submitData, onSuccess);
+            },
+            appendNewPosts: function (newPostsHtml) {
+                var $self = $(this.el),
+                    feed = this;
+                if ($self.find('.sby_items_wrap .sby_item').length) {
+                    $self.find('.sby_items_wrap .sby_item').last().after(newPostsHtml);
+                } else {
+                    $self.find('.sby_items_wrap').append(newPostsHtml);
+                }
+            },
+            addResizedImages: function (resizedImagesToAdd) {
+                for (var imageID in resizedImagesToAdd) {
+                    this.resizedImages[imageID] = resizedImagesToAdd[imageID];
+                }
+            },
+            setImageHeight: function() {
+            },
+            maybeRaiseSingleImageResolution: function ($item, index, forceChange) {
+                var feed = this,
+                    imgSrcSet = feed.getImageUrls($item),
+                    currentUrl = $item.find('.sby_video_thumbnail img').attr('src'),
+                    currentRes = 150,
+                    aspectRatio = 1, // all thumbnails are oriented the same so the best calculation uses 1
+                    forceChange = typeof forceChange !== 'undefined' ? forceChange : false;
+
+                if ($item.hasClass('sby_no_resraise')) {
+                    return;
+                }
+
+                $.each(imgSrcSet, function (index, value) {
+                    if (value === currentUrl) {
+                        currentRes = parseInt(index);
+                        // If the image has already been changed to an existing real source, don't force the change
+                        forceChange = false;
+                    }
+                });
+                //Image res
+                var newRes = 640;
+                switch (feed.settings.imgRes) {
+                    case 'thumb':
+                        newRes = 120;
+                        break;
+                    case 'medium':
+                        newRes = 320;
+                        break;
+                    case 'large':
+                        newRes = 480;
+                        break;
+                    case 'full':
+                        newRes = 640;
+                        break;
+                    default:
+                        var minImageWidth = Math.max(feed.settings.autoMinRes,$item.find('.sby_video_thumbnail').innerWidth()),
+                            thisImageReplace = feed.getBestResolutionForAuto(minImageWidth, aspectRatio, $(this.el).find('sby_item').first());
+                        switch (thisImageReplace) {
+                            case 480:
+                                newRes = 480;
+                                break;
+                            case 320:
+                                newRes = 320;
+                                break;
+                            case 120:
+                                newRes = 120;
+                                break;
+                        }
+                        break;
+                }
+
+                if (newRes > currentRes || currentUrl === window.sby.options.placeholder || forceChange) {
+                    if (feed.settings.debugEnabled) {
+                        var reason = currentUrl === window.sby.options.placeholder ? 'was placeholder' : 'too small';
+                        console.log('rais res for ' + currentUrl, reason);
+                    }
+                    var newUrl = imgSrcSet[newRes];
+                    $item.find('.sby_video_thumbnail img').attr('src', newUrl);
+                }
+
+                $item.find('img').on('error', function () {
+                    if (!$(this).hasClass('sby_img_error')) {
+                        $(this).addClass('sby_img_error');
+                        var sourceFromAPI = ($(this).attr('src').indexOf('i.ytimg.com') > -1);
+
+                        if (!sourceFromAPI) {
+                            if (typeof $(this).closest('.sby_video_thumbnail').attr('data-full-res') !== 'undefined') {
+                                //$(this).attr('src', $(this).closest('.sby_video_thumbnail').attr('data-full-res'));
+                                //$(this).closest('.sby_video_thumbnail').css('background-image', 'url(' + $(this).closest('.sby_video_thumbnail').attr('data-full-res') + ')');
+                            } else if ($(this).closest('.sby_video_thumbnail').attr('href') !== 'undefined') {
+                                //$(this).attr('src', $(this).closest('.sby_video_thumbnail').attr('href') + 'media?size=l');
+                                //$(this).closest('.sby_video_thumbnail').css('background-image', 'url(' + $(this).closest('.sby_video_thumbnail').attr('href') + 'media?size=l)');
+                            }
+                        } else {
+                            feed.settings.favorLocal = true;
+                            var srcSet = feed.getImageUrls($(this).closest('.sby_item'));
+                            if (typeof srcSet[640] !== 'undefined') {
+                                //$(this).attr('src', srcSet[640]);
+                                //$(this).closest('.sby_video_thumbnail').css('background-image', 'url(' + srcSet[640] + ')');
+                            }
+                        }
+                        setTimeout(function() {
+                            feed.afterResize();
+                        }, 1500)
+                    } else {
+                        console.log('unfixed error ' + $(this).attr('src'));
+                    }
+                });
+            },
+            maybeRaiseImageResolution: function (justNew) {
+                var feed = this,
+                    itemsSelector = typeof justNew !== 'undefined' && justNew === true ? '.sby_item.sby_new' : '.sby_item',
+                    forceChange = !feed.isInitialized ? true : false;
+                $(feed.el).find(itemsSelector).each(function (index) {
+                    if (!$(this).hasClass('sby_num_diff_hide')
+                        && $(this).find('.sby_video_thumbnail').length
+                        && typeof $(this).find('.sby_video_thumbnail').attr('data-img-src-set') !== 'undefined') {
+                        feed.maybeRaiseSingleImageResolution($(this),index,forceChange);
+                    }
+                }); //End .sby_item each
+                feed.isInitialized = true;
+            },
+            getBestResolutionForAuto: function(colWidth, aspectRatio, $item) {
+                if (isNaN(aspectRatio) || aspectRatio < 1) {
+                    aspectRatio = 1;
+                }
+                var bestWidth = colWidth * aspectRatio,
+                    bestWidthRounded = Math.ceil(bestWidth / 10) * 10,
+                    customSizes = [120, 320, 480, 640];
+
+                if ($item.hasClass('sby_highlighted')) {
+                    bestWidthRounded = bestWidthRounded *2;
+                }
+
+                if (customSizes.indexOf(parseInt(bestWidthRounded)) === -1) {
+                    var done = false;
+                    $.each(customSizes, function (index, item) {
+                        if (item > parseInt(bestWidthRounded) && !done) {
+                            bestWidthRounded = item;
+                            done = true;
+                        }
+                    });
+                }
+
+                return bestWidthRounded;
+            },
+            hideExtraItemsForWidth: function() {
+                if (this.layout === 'carousel') {
+                    return;
+                }
+                var $self = $(this.el),
+                    num = typeof $self.attr('data-num') !== 'undefined' && $self.attr('data-num') !== '' ? parseInt($self.attr('data-num')) : 1,
+                    nummobile = typeof $self.attr('data-nummobile') !== 'undefined' && $self.attr('data-nummobile') !== '' ? parseInt($self.attr('data-nummobile')) : num;
+
+                if ($(window).width() < 480) {
+                    if (nummobile < $self.find('.sby_item').length) {
+                        $self.find('.sby_item').slice(nummobile - $self.find('.sby_item').length).addClass('sby_num_diff_hide');
+                    }
+                } else {
+                    if (num < $self.find('.sby_item').length) {
+                        $self.find('.sby_item').slice(num - $self.find('.sby_item').length).addClass('sby_num_diff_hide');
+                    }
+                }
+            },
+            setImageSizeClass: function () {
+                var $self = $(this.el);
+                $self.removeClass('sby_small sby_medium');
+                var feedWidth = $self.innerWidth(),
+                    photoPadding = parseInt(($self.find('.sby_items_wrap').outerWidth() - $self.find('.sby_items_wrap').width())) / 2,
+                    cols = this.getColumnCount(),
+                    feedWidthSansPadding = feedWidth - (photoPadding * (cols+2)),
+                    colWidth = (feedWidthSansPadding / cols);
+                if (colWidth > 120 && colWidth < 240) {
+                    $self.addClass('sby_medium');
+                } else if (colWidth <= 120) {
+                    $self.addClass('sby_small');
+                }
+            },
+            setMinImageWidth: function () {
+                if ($(this.el).find('.sby_item .sby_video_thumbnail').first().length) {
+                    this.minImageWidth = $(this.el).find('.sby_item .sby_video_thumbnail').first().innerWidth();
+                } else {
+                    this.minImageWidth = 150;
+                }
+            },
+            setImageResolution: function () {
+                if (this.settings.imgRes === 'auto') {
+                    this.imageResolution = 'auto';
+                } else {
+                    switch (this.settings.imgRes) {
+                        case 'thumb':
+                            this.imageResolution = 150;
+                            break;
+                        case 'medium':
+                            this.imageResolution = 320;
+                            break;
+                        default:
+                            this.imageResolution = 640;
+                    }
+                }
+            },
+            getImageUrls: function ($item) {
+                var srcSet = JSON.parse($item.find('.sby_video_thumbnail').attr('data-img-src-set').replace(/\\\//g, '/')),
+                    id = $item.attr('id').replace('sby_', '').replace('player_','');
+                if (typeof this.resizedImages[id] !== 'undefined'
+                    && this.resizedImages[id] !== 'video'
+                    && this.resizedImages[id] !== 'pending'
+                    && this.resizedImages[id].id !== 'error'
+                    && this.resizedImages[id].id !== 'video'
+                    && this.resizedImages[id].id !== 'pending') {
+
+                    if (typeof this.resizedImages[id]['sizes'] !== 'undefined') {
+                        var foundSizes = [];
+                        if (typeof this.resizedImages[id]['sizes']['full'] !== 'undefined') {
+                            foundSizes.push(640);
+                            srcSet[640] = sbyOptions.resized_url + this.resizedImages[id].id + 'full.jpg';
+                            $item.find('.sby_link_area').attr( 'href', sbyOptions.resized_url + this.resizedImages[id].id + 'full.jpg' );
+                            $item.find('.sby_video_thumbnail').attr( 'data-full-res', sbyOptions.resized_url + this.resizedImages[id].id + 'full.jpg' );
+                        }
+                        if (typeof this.resizedImages[id]['sizes']['low'] !== 'undefined') {
+                            foundSizes.push(320);
+                            srcSet[320] = sbyOptions.resized_url + this.resizedImages[id].id + 'low.jpg';
+                            if (this.settings.favorLocal && typeof this.resizedImages[id]['sizes']['full'] === 'undefined') {
+                                $item.find('.sby_link_area').attr( 'href', sbyOptions.resized_url + this.resizedImages[id].id + 'low.jpg' );
+                                $item.find('.sby_video_thumbnail').attr( 'data-full-res', sbyOptions.resized_url + this.resizedImages[id].id + 'low.jpg' );
+                            }
+                        }
+                        if (typeof this.resizedImages[id]['sizes']['thumb'] !== 'undefined') {
+                            foundSizes.push(150);
+                            srcSet[150] = sbyOptions.resized_url + this.resizedImages[id].id + 'thumb.jpg';
+                        }
+                        if (this.settings.favorLocal) {
+                            if (foundSizes.indexOf(640) === -1) {
+                                if (foundSizes.indexOf(320) > -1) {
+                                    srcSet[640] = sbyOptions.resized_url + this.resizedImages[id].id + 'low.jpg';
+                                }
+                            }
+                            if (foundSizes.indexOf(320) === -1) {
+                                if (foundSizes.indexOf(640) > -1) {
+                                    srcSet[320] = sbyOptions.resized_url + this.resizedImages[id].id + 'full.jpg';
+                                } else if (foundSizes.indexOf(150) > -1) {
+                                    srcSet[320] = sbyOptions.resized_url + this.resizedImages[id].id + 'thumb.jpg';
+                                }
+                            }
+                            if (foundSizes.indexOf(150) === -1) {
+                                if (foundSizes.indexOf(320) > -1) {
+                                    srcSet[150] = sbyOptions.resized_url + this.resizedImages[id].id + 'low.jpg';
+                                } else if (foundSizes.indexOf(640) > -1) {
+                                    srcSet[150] = sbyOptions.resized_url + this.resizedImages[id].id + 'full.jpg';
+                                }
+                            }
+                        }
+                    }
+                } else if (typeof this.resizedImages[id] === 'undefined'
+                    || (typeof this.resizedImages[id]['id'] !== 'undefined' && this.resizedImages[id]['id'] !== 'pending' && this.resizedImages[id]['id'] !== 'error')) {
+                    this.addToNeedsResizing(id);
+                }
+
+                return srcSet;
+            },
+            getVideoID: function ($el) {
+                if ($el.hasClass('sby_item') || $el.hasClass('sby_player_item')) {
+                    if (typeof $el.find('.sby_video_thumbnail').attr('data-video-id') !== 'undefined') {
+                        return $el.find('.sby_video_thumbnail').attr('data-video-id');
+                    }
+                } else if ($el.closest('sby_item').length || $el.closest('sby_player_item').length) {
+                    var $targeEl = $el.closest('sby_item').length ? $el.closest('sby_item') : $el.closest('sby_player_item');
+                    if (typeof $targeEl.find('.sby_video_thumbnail').attr('data-video-id') !== 'undefined') {
+                        return $targeEl.find('.sby_video_thumbnail').attr('data-video-id');
+                    }
+                } else if ($el.hasClass('sb_youtube')) {
+                    return $el.find('.sby_item').first().find('.sby_video_thumbnail').attr('data-video-id');
+                }
+                console.log('no id');
+                return '';
+            },
+            getAvatarUrl: function (username,favorType) {
+                if (username === '') {
+                    return '';
+                }
+
+                var availableAvatars = this.settings.general.avatars,
+                    favorType = typeof favorType !== 'undefined' ? favorType : 'local';
+
+                if (favorType === 'local') {
+                    if (typeof availableAvatars['LCL'+username] !== 'undefined' && parseInt(availableAvatars['LCL'+username]) === 1) {
+                        return sbyOptions.resized_url + username + '.jpg';
+                    } else if (typeof availableAvatars[username] !== 'undefined') {
+                        return availableAvatars[username];
+                    } else {
+                        return '';
+                    }
+                } else {
+                    if (typeof availableAvatars[username] !== 'undefined') {
+                        return availableAvatars[username];
+                    } else if (typeof availableAvatars['LCL'+username] !== 'undefined' && parseInt(availableAvatars['LCL'+username]) === 1)  {
+                        return sbyOptions.resized_url + username + '.jpg';
+                    } else {
+                        return '';
+                    }
+                }
+            },
+            addToNeedsResizing: function (id) {
+                if (this.needsResizing.indexOf(id) === -1) {
+                    this.needsResizing.push(id);
+                }
+            },
+            listenForVisibilityChange: function() {
+                var feed = this;
+                sbyAddVisibilityListener();
+                if (typeof $(this.el).filter(':hidden').sbyVisibilityChanged == 'function') {
+                    //If the feed is initially hidden (in a tab for example) then check for when it becomes visible and set then set the height
+                    $(this.el).filter(':hidden').sbyVisibilityChanged({
+                        callback: function (element, visible) {
+                            feed.afterResize();
+                        },
+                        runOnLoad: false
+                    });
+                }
+            },
+            getColumnCount: function() {
+                var $self = $(this.el),
+                    cols = this.settings.cols,
+                    colsmobile = this.settings.colsmobile,
+                    returnCols = cols;
+
+                sbyWindowWidth = window.innerWidth;
+
+                if ($self.hasClass('sby_mob_col_auto')) {
+                    if (sbyWindowWidth < 640 && (parseInt(cols) > 2 && parseInt(cols) < 7)) returnCols = 2;
+                    if (sbyWindowWidth < 640 && (parseInt(cols) > 6 && parseInt(cols) < 11)) returnCols = 4;
+                    if (sbyWindowWidth <= 480 && parseInt(cols) > 2) returnCols = 1;
+                } else if (sbyWindowWidth <= 480) {
+                    returnCols = colsmobile;
+                }
+
+                return parseInt(returnCols);
+            },
+            onThumbnailClick: function($clicked,isPlayer) {
+                if (!this.canCreatePlayer()) {
+                    return;
+                }
+                var $self = $(this.el);
+                if ($self.hasClass('sby_layout_gallery')) {
+
+                    $self.addClass('sby_player_added').find('.sby_player_outer_wrap').addClass('sby_player_loading');
+                    $self.find('.sby_player_outer_wrap .sby_video_thumbnail').find('.sby_loader').show().removeClass('sby_hidden');
+                    if (!$self.find('.sby_player_outer_wrap iframe').length) {
+                        if (isPlayer) {
+                            this.createPlayer('sby_player'+this.index);
+                        } else {
+                            this.createPlayer('sby_player'+this.index,this.getVideoID($clicked.closest('.sby_item')));
+                        }
+                    } else {
+                        if (isPlayer) {
+                            this.playVideoInPlayer(this.getVideoID($self.find('.sby_item').first()));
+                        } else {
+                            this.playVideoInPlayer(this.getVideoID($clicked.closest('.sby_item')));
+                            this.afterVideoChanged();
+                        }
+                    }
+
+                } else if ($(this.el).hasClass('sby_layout_grid')) {
+                    var $sbyItem = $clicked.closest('.sby_item'),
+                        videoID = this.getVideoID($sbyItem);
+                    this.playVideoInPlayer(videoID);
+                    this.afterVideoChanged();
+                } else if ($(this.el).hasClass('sby_layout_list')) {
+                    var $sbyItem = $clicked.closest('.sby_item'),
+                        videoID = this.getVideoID($sbyItem);
+                    if (!$sbyItem.find('iframe').length) {
+                        $sbyItem.find('.sby_loader').show().removeClass('sby_hidden');
+                        $sbyItem.addClass('sby_player_loading sby_player_loaded');
+                        this.createPlayer('sby_player_'+videoID,videoID);
+                    }
+                }
+            },
+            onThumbnailEnter: function($hovered) {
+                if (!this.canCreatePlayer()) {
+                    return;
+                }
+                var $self = $(this.el);
+                if ($self.hasClass('sby_layout_list')) {
+                    var $sbyItem = $hovered.closest('.sby_item'),
+                        videoID = this.getVideoID($sbyItem);
+                    if (!$sbyItem.find('iframe').length) {
+                        $sbyItem.find('.sby_loader').show().removeClass('sby_hidden');
+                        $sbyItem.addClass('sby_player_loading sby_player_loaded');
+                        this.createPlayer('sby_player_'+videoID,videoID,0);
+                    }
+                }
+            },
+            onThumbnailLeave: function($hovered) {
+            },
+            canCreatePlayer: function() {
+                return (this.playerAPIReady && this.consentGiven);
+            },
+            playVideoInPlayer: function(videoID) {
+                if (typeof this.player !== 'undefined' && typeof this.player.loadVideoById !== 'undefined') {
+                    this.player.loadVideoById(videoID);
+                }
+            },
+            afterVideoChanged: function() {
+                if ($(this.el).hasClass('sby_layout_gallery')) {
+                    $(this.el).find('.sby_player_outer_wrap').removeClass('sby_player_loading');
+                    $(this.el).find('.sby_player_outer_wrap .sby_video_thumbnail').find('.sby_loader').hide().addClass('sby_hidden');
+
+                    if ($(window).width() < 480) {
+                        $('html, body').animate({
+                            scrollTop: $(this.el).find('.sby_player_outer_wrap').offset().top
+                        }, 300);
+                    }
+
+                }
+            }
+        };
+
+        window.sby_init = function() {
+            window.sby = new Sby();
+            window.sby.createPage( window.sby.createFeeds, {whenFeedsCreated: window.sby.afterFeedsCreated});
+        };
+
+        function sbyGetNewFeed(feed,index,feedOptions) {
+            return new SbyFeed(feed,index,feedOptions);
+        }
+
+        function sbyAjax(submitData,onSuccess) {
+            $.ajax({
+                url: sbyOptions.adminAjaxUrl,
+                type: 'post',
+                data: submitData,
+                success: onSuccess
+            });
+        }
+
+        function sbyIsTouch() {
+            if ("ontouchstart" in document.documentElement) {
+                return true;
+            }
+            return false;
+        }
+
+    })(jQuery);
+
+    jQuery(document).ready(function($) {
+        sby_init();
+    });
+
+} // if sby_js_exists
+
+window.onYouTubeIframeAPIReady = function() {
+    var numFeeds = document.getElementsByClassName('sb_youtube').length;
+    if (numFeeds > 0) {
+        for (var i = 0; i < numFeeds; i++) {
+            window.sby.feeds[i].playerAPIReady = true;
+        }
+    }
+};

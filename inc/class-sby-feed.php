@@ -1,0 +1,1191 @@
+<?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+	die( '-1' );
+}
+
+class SBY_Feed
+{
+	/**
+	 * @var string
+	 */
+	private $regular_feed_transient_name;
+
+	/**
+	 * @var string
+	 */
+	private $header_transient_name;
+
+	/**
+	 * @var string
+	 */
+	private $backup_feed_transient_name;
+
+	/**
+	 * @var string
+	 */
+	private $backup_header_transient_name;
+
+	private $channels_data;
+
+	/**
+	 * @var array
+	 */
+	private $post_data;
+
+	/**
+	 * @var
+	 */
+	private $header_data;
+
+	/**
+	 * @var array
+	 */
+	private $next_pages;
+
+	/**
+	 * @var array
+	 */
+	private $transient_atts;
+
+	/**
+	 * @var int
+	 */
+	private $last_retrieve;
+
+	/**
+	 * @var bool
+	 */
+	private $should_paginate;
+
+	/**
+	 * @var int
+	 */
+	private $num_api_calls;
+
+	/**
+	 * @var int
+	 */
+	private $max_api_calls;
+
+	/**
+	 * @var array
+	 */
+	private $image_ids_post_set;
+
+	/**
+	 * @var bool
+	 */
+	private $should_use_backup;
+
+	/**
+	 * @var array
+	 */
+	private $report;
+
+	private $successful_video_api_request_made;
+
+	/**
+	 * SBY_Feed constructor.
+	 *
+	 * @param string $transient_name ID of this feed
+	 *  generated in the SBY_Settings class
+	 */
+	public function __construct( $transient_name ) {
+		$this->regular_feed_transient_name = $transient_name;
+		$this->backup_feed_transient_name = SBY_BACKUP_PREFIX . $transient_name;
+
+		$sby_header_transient_name = str_replace( 'sby_', 'sby_header_', $transient_name );
+		$sby_header_transient_name = substr($sby_header_transient_name, 0, 44);
+		$this->header_transient_name = $sby_header_transient_name;
+		$this->backup_header_transient_name = SBY_BACKUP_PREFIX . $sby_header_transient_name;
+
+		$this->channels_data = array();
+
+		$this->post_data = array();
+		$this->next_pages = array();
+		$this->should_paginate = true;
+
+		// this is a count of how many api calls have been made for each feed
+		// type and term.
+		// By default the limit is 10
+		$this->num_api_calls = 0;
+		$this->max_api_calls = apply_filters( 'sby_max_concurrent_api_calls', 10 );
+		$this->should_use_backup = false;
+
+		// used for errors and the sby_debug report
+		$this->report = array();
+		$this->successful_video_api_request_made = false;
+	}
+
+	/**
+	 * @return array
+	 *
+	 * @since 1.0
+	 */
+	public function get_post_data() {
+		return $this->post_data;
+	}
+
+	/**
+	 * @return array
+	 *
+	 * @since 1.0
+	 */
+	public function set_post_data( $post_data ) {
+		$this->post_data = $post_data;
+	}
+
+	/**
+	 * @return array
+	 *
+	 * @since 1.0
+	 */
+	public function get_next_pages() {
+		return $this->next_pages;
+	}
+
+	/**
+	 * Checks the database option related the transient expiration
+	 * to ensure it will be available when the page loads
+	 *
+	 * @return bool
+	 *
+	 * @since 2.0/4.0
+	 */
+	public function regular_cache_exists() {
+		//Check whether the cache transient exists in the database and is available for more than one more minute
+		$transient_exists = get_transient( $this->regular_feed_transient_name );
+
+		return $transient_exists;
+	}
+
+	/**
+	 * Checks the database option related the header transient
+	 * expiration to ensure it will be available when the page loads
+	 *
+	 * @return bool
+	 *
+	 * @since 1.0
+	 */
+	public function regular_header_cache_exists() {
+		$header_transient = get_transient( $this->header_transient_name );
+
+		return $header_transient;
+	}
+
+	/**
+	 * @return bool
+	 *
+	 * @since 1.0
+	 */
+	public function should_use_backup() {
+		return $this->should_use_backup || empty( $this->post_data );
+	}
+
+	/**
+	 * The header is only displayed when the setting is enabled and
+	 * an account has been connected
+	 *
+	 * Overwritten in the Pro version
+	 *
+	 * @param array $settings settings specific to this feed
+	 * @param array $feed_types_and_terms organized settings related to feed data
+	 *  (ex. 'user' => array( 'smashballoon', 'customyoutubefeed' )
+	 *
+	 * @return bool
+	 *
+	 * @since 1.0
+	 */
+	public function need_header( $settings, $feed_types_and_terms ) {
+		$showheader = ($settings['showheader'] === 'on' || $settings['showheader'] === 'true' || $settings['showheader'] === true);
+		return ($showheader && isset( $feed_types_and_terms['channels'] ));
+	}
+
+	/**
+	 * Use the transient name to retrieve cached data for header
+	 *
+	 * @since 1.0
+	 */
+	public function set_header_data_from_cache() {
+		$header_cache = get_transient( $this->header_transient_name );
+
+		$header_cache = json_decode( $header_cache, true );
+
+		if ( ! empty( $header_cache ) ) {
+			$this->header_data = $header_cache;
+		}
+	}
+
+	public function set_header_data( $header_data ) {
+		$this->header_data = $header_data;
+	}
+
+	/**
+	 * @since 1.0
+	 */
+	public function get_header_data() {
+		return $this->header_data;
+	}
+
+	/**
+	 * Sets the post data, pagination data, shortcode atts used (cron cache),
+	 * and timestamp of last retrieval from transient (cron cache)
+	 *
+	 * @param array $atts available for cron caching
+	 *
+	 * @since 1.0
+	 */
+	public function set_post_data_from_cache( $atts = array() ) {
+		$transient_data = get_transient( $this->regular_feed_transient_name );
+
+		$transient_data = json_decode( $transient_data, true );
+
+		if ( $transient_data ) {
+			$post_data = isset( $transient_data['data'] ) ? $transient_data['data'] : array();
+			$this->post_data = $post_data;
+			$this->next_pages = isset( $transient_data['pagination'] ) ? $transient_data['pagination'] : array();
+
+			if ( isset( $transient_data['atts'] ) ) {
+				$this->transient_atts = $transient_data['atts'];
+				$this->last_retrieve = $transient_data['last_retrieve'];
+			}
+		}
+	}
+
+	/**
+	 * Sets post data from a permanent database backup of feed
+	 * if it was created
+	 *
+	 * @since 1.0
+	 */
+	public function maybe_set_post_data_from_backup() {
+		$args = array(
+			'post_type'		=>	SBY_CPT,
+			'post_status' => array( 'publish', 'pending', 'draft' ),
+			'orderby' => 'date',
+			'order'   => 'DESC',
+			'posts_per_page' => 50,
+			'meta_query'	=>	array(
+				array(
+					'value'	=>	sby_strip_after_hash( $this->regular_feed_transient_name ),
+                    'key'	=>	'sby_feed_id'
+				)
+			)
+		);
+		$feed_videos = new WP_Query( $args );
+
+		if ( $feed_videos->have_posts() ) {
+			$posts = array();
+		    while ( $feed_videos->have_posts() ) {
+			    $feed_videos->the_post();
+		        $json = get_post_meta( get_the_ID(), 'sby_json', true );
+
+		        if ( $json ) {
+			        $posts[] = json_decode( $json, true );
+                }
+            }
+
+			wp_reset_postdata();
+
+		    $this->post_data = $posts;
+			return true;
+		} else {
+			$this->add_report( 'no backup post data found' );
+			wp_reset_postdata();
+
+			return false;
+		}
+	}
+
+	/**
+	 * Sets header data from a permanent database backup of feed
+	 * if it was created
+	 *
+	 * @since 1.0
+	 */
+	public function maybe_set_header_data_from_backup() {
+		$backup_header_data = get_option( $this->backup_header_transient_name, false );
+
+		if ( ! empty( $backup_header_data ) ) {
+			$backup_header_data = json_decode( $backup_header_data, true );
+			$this->header_data = $backup_header_data;
+
+			return true;
+		} else {
+			$this->add_report( 'no backup header data found' );
+
+			return false;
+		}
+	}
+
+	/**
+	 * Returns recorded image IDs for this post set
+	 * for use with image resizing
+	 *
+	 * @return array
+	 *
+	 * @since 1.0
+	 */
+	public function get_image_ids_post_set() {
+		return $this->image_ids_post_set;
+	}
+
+	/**
+	 * Cron caching needs additional data saved in the transient
+	 * to work properly. This function checks to make sure it's present
+	 *
+	 * @return bool
+	 *
+	 * @since 1.0
+	 */
+	public function need_to_start_cron_job() {
+		return (( ! empty( $this->post_data ) && ! isset( $this->transient_atts )) || empty( $this->post_data ));
+	}
+
+	/**
+	 * Checks to see if there are enough posts available to create
+	 * the current page of the feed
+	 *
+	 * @param int $num
+	 * @param int $offset
+	 *
+	 * @return bool
+	 *
+	 * @since 1.0
+	 */
+	public function need_posts( $num, $offset = 0 ) {
+		$num_existing_posts = is_array( $this->post_data ) ? count( $this->post_data ) : 0;
+		$num_needed_for_page = (int)$num + (int)$offset;
+
+		($num_existing_posts < $num_needed_for_page) ? $this->add_report( 'need more posts' ) : $this->add_report( 'have enough posts' );
+
+		return ($num_existing_posts < $num_needed_for_page);
+	}
+
+	/**
+	 * Checks to see if there are additional pages available for any of the
+	 * accounts in the feed and that the max conccurrent api request limit
+	 * has not been reached
+	 *
+	 * @return bool
+	 *
+	 * @since 1.0
+	 */
+	public function can_get_more_posts() {
+		$one_type_and_term_has_more_ages = $this->next_pages !== false;
+		$max_concurrent_api_calls_not_met = $this->num_api_calls < $this->max_api_calls;
+		$max_concurrent_api_calls_not_met ? $this->add_report( 'max conccurrent requests not met' ) : $this->add_report( 'max concurrent met' );
+		$one_type_and_term_has_more_ages ? $this->add_report( 'more pages available' ) : $this->add_report( 'no next page' );
+
+		return ($one_type_and_term_has_more_ages && $max_concurrent_api_calls_not_met);
+	}
+
+	/**
+	 * Appends one filtered API request worth of posts for each feed term
+	 *
+	 * @param $settings
+	 * @param array $feed_types_and_terms organized settings related to feed data
+	 *  (ex. 'user' => array( 'smashballoon', 'customyoutubefeed' )
+	 * @param array $connected_accounts_for_feed connected account data for the
+	 *  feed types and terms
+	 *
+	 * @since 1.0
+	 */
+	public function add_remote_posts( $settings, $feed_types_and_terms, $connected_accounts_for_feed ) {
+		$new_post_sets = array();
+		$next_pages = $this->next_pages;
+		global $sby_posts_manager;
+
+		/**
+		 * Number of posts to retrieve in each API call
+		 *
+		 * @param int               Minimum number of posts needed in each API request
+		 * @param array $settings   Settings for this feed
+		 *
+		 * @since 1.0
+		 */
+		$num = apply_filters( 'sby_num_in_request', (int)$settings['minnum'], $settings );
+
+		$params = array(
+			'num' => $num
+		);
+
+		$one_successful_connection = false;
+		$next_page_found = false;
+		$one_api_request_delayed = false;
+
+		foreach ( $feed_types_and_terms as $type => $terms ) {
+			if ( is_array( $terms ) && count( $terms ) > 5 ) {
+				shuffle( $terms );
+			}
+			foreach ( $terms as $term_and_params ) {
+				$term = $term_and_params['term'];
+				$params = array_merge( $params, $term_and_params['params'] );
+
+				$connected_account_for_term = $connected_accounts_for_feed[ $term ];
+				$api_requests_delayed = $sby_posts_manager->are_current_api_request_delays( $connected_account_for_term['channel_id'] );
+
+				if ( $connected_account_for_term['expires'] < time() + 5 ) {
+					$new_token_data = SBY_API_Connect::refresh_token( sby_get_account_bottom(), $connected_account_for_term['refresh_token'], sby_get_account_top() );
+
+					if ( isset( $new_token_data['access_token'] ) ) {
+						$connected_account_for_term['access_token'] = $new_token_data['access_token'];
+						$connected_accounts_for_feed[ $term ]['access_token'] = $new_token_data['access_token'];
+						$connected_account_for_term['expires'] = $new_token_data['expires_in'] + time();
+						$connected_accounts_for_feed[ $term ]['expires'] = $new_token_data['expires_in'] + time();
+
+						sby_update_or_connect_account( $connected_account_for_term );
+
+						$this->add_report( 'refreshing access token for ' . $connected_account_for_term['channel_id'] );
+					} else {
+						$this->add_report( 'refresh failed for ' . $connected_account_for_term['channel_id'] );
+					}
+                }
+
+				if ( ! $api_requests_delayed
+				     && (! isset( $next_pages[ $term . '_' . $type ] ) || $next_pages[ $term . '_' . $type ] !== false) ) {
+
+					if ( empty( $this->channels_data[ $term ] ) ) {
+						$channel_data         = array();
+						$api_connect_channels = new SBY_API_Connect( $connected_account_for_term, 'channels', $params );
+
+						$this->add_report( 'api call made for ' . $term . ' - ' . $type );
+
+						$api_connect_channels->connect();
+						if ( ! $api_connect_channels->is_wp_error() && ! $api_connect_channels->is_youtube_error() ) {
+							$channel_data = $api_connect_channels->get_data();
+						} else {
+						    if ( ! $api_connect_channels->is_wp_error() ) {
+							    $return = SBY_API_Connect::handle_youtube_error( $api_connect_channels->get_data(), $connected_account_for_term );
+							    if ( $return && isset( $return['access_token'] ) ) {
+								    $connected_account_for_term['access_token'] = $return['access_token'];
+								    $connected_accounts_for_feed[ $term ]['access_token'] = $return['access_token'];
+								    $connected_account_for_term['expires'] = $return['expires_in'] + time();
+								    $connected_accounts_for_feed[ $term ]['expires'] = $return['expires_in'] + time();
+
+								    sby_update_or_connect_account( $connected_account_for_term );
+								    $this->add_report( 'refreshing access token for ' . $connected_account_for_term['channel_id'] );
+
+								    $sby_api_connect_channel = new SBY_API_Connect( $connected_account_for_term, 'channels', $params );
+								    $sby_api_connect_channel->connect();
+								    if ( ! $sby_api_connect_channel->is_youtube_error() ) {
+									    $channel_data = $sby_api_connect_channel->get_data();
+								    }
+							    } else {
+								    $this->add_report( 'error connecting to channel' );
+							    }
+                            } else {
+							    $api_connect_channels->handle_wp_remote_get_error( $api_connect_channels->get_data() );
+                            }
+
+
+						}
+						$this->channels_data[ $term ] = $channel_data;
+					}
+
+					$first_playlist = isset( $this->channels_data[ $term ]['items'][0]['contentDetails']['relatedPlaylists']['uploads'] ) ? $this->channels_data[ $term ]['items'][0]['contentDetails']['relatedPlaylists']['uploads'] : false;
+					if ( $first_playlist ) {
+
+					    $params = array( 'playlist_id' => $first_playlist );
+						if ( ! empty( $next_pages[ $term . '_' . $type ] ) ) {
+							$params['nextPageToken'] = $next_pages[ $term . '_' . $type ];
+						}
+
+						$api_connect_playlist_items = new SBY_API_Connect( $connected_account_for_term, 'playlistItems', $params );
+						$api_connect_playlist_items->connect();
+						if ( ! $api_connect_playlist_items->is_wp_error() && ! $api_connect_playlist_items->is_youtube_error() ) {
+							$one_successful_connection = true;
+
+							$data = $api_connect_playlist_items->get_data();
+
+							if ( isset( $data['items'][0] ) ) {
+								$post_set = $this->filter_posts( $data, $settings );
+
+								$this->successful_video_api_request_made = true;
+
+								$new_post_sets[] = $post_set;
+							}
+
+							$next_page = $api_connect_playlist_items->get_next_page();
+							if ( ! empty( $next_page ) ) {
+								$next_pages[ $term . '_' . $type ] = $next_page;
+								$next_page_found = true;
+							} else {
+								$next_pages[ $term . '_' . $type ] = false;
+							}
+						}
+					} else {
+						$this->add_report( 'no first playlist' );
+					}
+
+
+					$this->num_api_calls++;
+
+				}
+
+			}
+		}
+
+		if ( ! $one_successful_connection || ($one_api_request_delayed && empty( $new_post_sets )) ) {
+			$this->should_use_backup = true;
+		}
+		$posts = $this->merge_posts( $new_post_sets, $settings );
+
+		$posts = $this->sort_posts( $posts, $settings );
+
+		if ( ! empty( $this->post_data ) && is_array( $this->post_data ) ) {
+			$posts = array_merge( $this->post_data, $posts );
+		}
+
+		$this->post_data = $posts;
+
+		if ( isset( $next_page_found ) && $next_page_found ) {
+			$this->next_pages = $next_pages;
+		} else {
+			$this->next_pages = false;
+		}
+	}
+
+	/**
+	 * Connects to the YouTube API and records returned data. Will use channel data if already
+     * set by the regular feed
+	 *
+	 * @param $settings
+	 * @param array $feed_types_and_terms organized settings related to feed data
+	 *  (ex. 'user' => array( 'smashballoon', 'customyoutubefeed' )
+	 * @param array $connected_accounts_for_feed connected account data for the
+	 *  feed types and terms
+	 *
+	 * @since 1.0
+	 */
+	public function set_remote_header_data( $settings, $feed_types_and_terms, $connected_accounts_for_feed ) {
+		$first_user = $this->get_first_user( $feed_types_and_terms );
+		$this->header_data = false;
+
+		if ( isset( $this->channels_data[ $first_user ] ) ) {
+			$this->header_data = $this->channels_data[ $first_user ];
+		} elseif ( isset( $connected_accounts_for_feed[ $first_user ] ) ) {
+			$connection = new SBY_API_Connect( $connected_accounts_for_feed[ $first_user ], 'channels', array() );
+
+			$connection->connect();
+
+			if ( ! $connection->is_wp_error() && ! $connection->is_youtube_error() ) {
+				$this->header_data = $connection->get_data();
+
+				if ( isset( $connected_accounts_for_feed[ $first_user ]['local_avatar'] ) && $connected_accounts_for_feed[ $first_user ]['local_avatar'] ) {
+					$upload = wp_upload_dir();
+					$resized_url = trailingslashit( $upload['baseurl'] ) . trailingslashit( SBY_UPLOADS_NAME );
+
+					$full_file_name = $resized_url . $this->header_data['username']  . '.jpg';
+					$this->header_data['local_avatar'] = $full_file_name;
+				}
+			} else {
+				if ( $connection->is_wp_error() ) {
+					SBY_API_Connect::handle_wp_remote_get_error( $connection->get_wp_error() );
+				} else {
+					SBY_API_Connect::handle_youtube_error( $connection->get_data(), $connected_accounts_for_feed[ $first_user ], 'header' );
+				}
+			}
+		}
+	}
+
+	/**
+	 * Stores feed data in a transient for a specified time
+	 *
+	 * @param int $cache_time
+	 *
+	 * @since 1.0
+	 */
+	public function cache_feed_data( $cache_time ) {
+		if ( ! empty( $this->post_data ) || ! empty( $this->next_pages ) ) {
+			$this->remove_duplicate_posts();
+			$this->trim_posts_to_max();
+
+			$to_cache = array(
+				'data' => $this->post_data,
+				'pagination' => $this->next_pages
+			);
+
+			set_transient( $this->regular_feed_transient_name, wp_json_encode( $to_cache ), $cache_time );
+
+		} else {
+			$this->add_report( 'no data not caching' );
+		}
+	}
+
+	/**
+	 * Stores feed data with additional data specifically for cron caching
+	 *
+	 * @param array $to_cache feed data with additional things like the shortcode
+	 *  settings, when the cache was last requested, when new posts were last retrieved
+	 * @param int $cache_time how long the cache will last
+	 *
+	 * @since 1.0
+	 */
+	public function set_cron_cache( $to_cache, $cache_time ) {
+		if ( ! empty( $this->post_data )
+		     || ! empty( $this->next_pages )
+		     || ! empty( $to_cache['data'] ) ) {
+			$this->remove_duplicate_posts();
+			$this->trim_posts_to_max();
+
+			$to_cache['data'] = isset( $to_cache['data'] ) ? $to_cache['data'] : $this->post_data;
+			$to_cache['pagination'] = isset( $to_cache['next_pages'] ) ? $to_cache['next_pages'] : $this->next_pages;
+			$to_cache['atts'] = isset( $to_cache['atts'] ) ? $to_cache['atts'] : $this->transient_atts;
+			$to_cache['last_requested'] = isset( $to_cache['last_requested'] ) ? $to_cache['last_requested'] : time();
+			$to_cache['last_retrieve'] = isset( $to_cache['last_retrieve'] ) ? $to_cache['last_retrieve'] : $this->last_retrieve;
+
+			set_transient( $this->regular_feed_transient_name, wp_json_encode( $to_cache ), $cache_time );
+		} else {
+			$this->add_report( 'no data not caching' );
+		}
+
+	}
+
+	/**
+	 * Stores header data for a specified time as a transient
+	 *
+	 * @param int $cache_time
+	 * @param bool $save_backup
+	 *
+	 * @since 1.0
+	 */
+	public function cache_header_data( $cache_time, $save_backup = true ) {
+		if ( $this->header_data ) {
+			set_transient( $this->header_transient_name, wp_json_encode( $this->header_data ), $cache_time );
+
+			if ( $save_backup ) {
+				update_option( $this->backup_header_transient_name, wp_json_encode( $this->header_data ), false );
+			}
+		}
+	}
+
+	/**
+	 * Used to randomly trigger an updating of the last requested data for cron caching
+	 *
+	 * @return bool
+	 *
+	 * @since 1.0
+	 */
+	public function should_update_last_requested() {
+		return (rand( 1, 20 ) === 20);
+	}
+
+	/**
+	 * Determines if pagination can and should be used based on settings and available feed data
+	 *
+	 * @param array $settings
+	 * @param int $offset
+	 *
+	 * @return bool
+	 *
+	 * @since 1.0
+	 */
+	public function should_use_pagination( $settings, $offset = 0 ) {
+		$posts_available = count( $this->post_data ) - ($offset + $settings['num']);
+		$show_loadmore_button_by_settings = ($settings['showbutton'] == 'on' || $settings['showbutton'] == 'true' || $settings['showbutton'] == true ) && $settings['showbutton'] !== 'false';
+
+		if ( $show_loadmore_button_by_settings ) {
+			// used for permanent and whitelist feeds
+			if ( $this->feed_is_complete( $settings, $offset ) ) {
+				$this->add_report( 'no pagination, feed complete' );
+				return false;
+			}
+			if ( $posts_available > 0 ) {
+				$this->add_report( 'do pagination, posts available' );
+				return true;
+			}
+			$pages = $this->next_pages;
+
+			if ( $pages && ! $this->should_use_backup() ) {
+				foreach ( $pages as $page ) {
+					if ( ! empty( $page ) ) {
+						return true;
+					}
+				}
+			}
+
+		}
+
+
+		$this->add_report( 'no pagination, no posts available' );
+
+		return false;
+	}
+
+	/**
+	 * Generates the HTML for the feed if post data is available. Although it seems
+	 * some of the variables ar not used they are set here to hide where they
+	 * come from when used in the feed templates.
+	 *
+	 * @param array $settings
+	 * @param array $atts
+	 * @param array $feed_types_and_terms organized settings related to feed data
+	 *  (ex. 'user' => array( 'smashballoon', 'customyoutubefeed' )
+	 * @param array $connected_accounts_for_feed connected account data for the
+	 *  feed types and terms
+	 *
+	 * @return false|string
+	 *
+	 * @since 1.0
+	 */
+	public function get_the_feed_html( $settings, $atts, $feed_types_and_terms, $connected_accounts_for_feed ) {
+		global $sby_posts_manager;
+
+		if ( empty( $this->post_data ) && ! empty( $connected_accounts_for_feed ) ) {
+			$error = '<p><b>' . __( 'Error: No videos found.', SBY_TEXT_DOMAIN ) . '</b>';
+			$error .= '<p>' . __( 'Make sure this is a valid channel ID and that the channel has videos available on youtube.com.', SBY_TEXT_DOMAIN ) . '</p>';
+
+			$sby_posts_manager->add_frontend_error( 'noposts', $error );
+		}
+
+		$posts = array_slice( $this->post_data, 0, $settings['minnum'] );
+		$header_data = ! empty( $this->header_data ) ? $this->header_data : false;
+
+		$first_username = false;
+		if ( $header_data ) {
+			$first_username = SBY_Parse::get_channel_id( $header_data );
+		} elseif ( isset( $this->post_data[0] ) ) { // in case no connected account for feed
+			$first_username = SBY_Parse::get_channel_id( $this->post_data[0] );
+		}
+
+		$use_pagination = $this->should_use_pagination( $settings, 0 );
+
+		$feed_id = $this->regular_feed_transient_name;
+		$shortcode_atts = ! empty( $atts ) ? wp_json_encode( $atts ) : '{}';
+
+		$settings['header_outside'] = false;
+		$settings['header_inside'] = false;
+		if ( $header_data && $settings['showheader'] ) {
+			$settings['header_inside'] = true;
+		}
+
+		$other_atts = '';
+
+		$classes = array();
+		if ( empty( $settings['widthresp'] ) || $settings['widthresp'] == 'on' || $settings['widthresp'] == 'true' || $settings['widthresp'] === true ) {
+			if ( $settings['widthresp'] !== 'false' ) {
+				$classes[] = 'sby_width_resp';
+			}
+		}
+		if ( ! empty( $settings['class'] ) ) {
+			$classes[] = esc_attr( $settings['class'] );
+		}
+		if ( ! empty( $settings['height'] )
+		     && (((int)$settings['height'] < 100 && $settings['heightunit'] === '%') || $settings['heightunit'] === 'px') ) {
+			$classes[] = 'sby_fixed_height';
+		}
+		if ( ! empty( $settings['disablemobile'] )
+		     && ($settings['disablemobile'] == 'on' || $settings['disablemobile'] == 'true' || $settings['disablemobile'] == true) ) {
+			if ( $settings['disablemobile'] !== 'false' ) {
+				$classes[] = 'sby_disable_mobile';
+			}
+		}
+
+		$additional_classes = '';
+		if ( ! empty( $classes ) ) {
+			$additional_classes = ' ' . implode( ' ', $classes );
+		}
+
+		$other_atts = $this->add_other_atts( $other_atts, $settings );
+
+		$flags = array();
+
+		if ( $this->successful_video_api_request_made && ! empty( $posts ) ) {
+		    if ( $settings['storage_process'] === 'page' ) {
+		        foreach ( $posts as $post ) {
+			        $wp_post = new SBY_WP_Post( $post, $this->regular_feed_transient_name );
+			        $wp_post->update_post();
+                }
+            } elseif ( $settings['storage_process'] === 'background' ) {
+			    $flags[] = 'checkWPPosts';
+		    }
+		}
+
+		if ( $settings['disable_resize'] ) {
+			$flags[] = 'resizeDisable';
+		} elseif ( $settings['favor_local'] ) {
+			$flags[] = 'favorLocal';
+		}
+
+		if ( $settings['disable_js_image_loading'] ) {
+			$flags[] = 'imageLoadDisable';
+		}
+		if ( $settings['ajax_post_load'] ) {
+			$flags[] = 'ajaxPostLoad';
+		}
+		if ( isset( $_GET['sby_debug'] ) ) {
+			$flags[] = 'debug';
+		}
+
+		if ( ! empty( $flags ) ) {
+			$other_atts .= ' data-sby-flags="' . implode(',', $flags ) . '"';
+		}
+
+		if ( $settings['layout'] === 'grid' ) {
+			$other_atts .= ' data-sby-supports-lightbox="1"';
+		}
+		$icon_type = $settings['font_method'];
+
+
+		ob_start();
+		include sby_get_feed_template_part( 'feed', $settings );
+		$html = ob_get_contents();
+		ob_get_clean();
+
+		if ( $settings['ajaxtheme'] ) {
+			$html .= $this->get_ajax_page_load_html();
+		}
+
+		return $html;
+	}
+
+	/**
+	 * Generates HTML for individual sby_item elements
+	 *
+	 * @param array $settings
+	 * @param int $offset
+	 * @param array $feed_types_and_terms organized settings related to feed data
+	 *  (ex. 'user' => array( 'smashballoon', 'customyoutubefeed' )
+	 * @param array $connected_accounts_for_feed connected account data for the
+	 *  feed types and terms
+	 *
+	 * @return false|string
+	 *
+	 * @since 1.0
+	 */
+	public function get_the_items_html( $settings, $offset, $feed_types_and_terms, $connected_accounts_for_feed ) {
+		if ( empty( $this->post_data ) ) {
+			ob_start();
+			$html = ob_get_contents();
+			ob_get_clean();		?>
+			<p><?php _e( 'No posts found.', SBY_TEXT_DOMAIN ); ?></p>
+			<?php
+			$html = ob_get_contents();
+			ob_get_clean();
+			return $html;
+		}
+
+		$posts = array_slice( $this->post_data, $offset, $settings['num'] );
+
+		ob_start();
+
+		$this->posts_loop( $posts, $settings, $offset );
+
+		$html = ob_get_contents();
+		ob_get_clean();
+
+		return $html;
+	}
+
+	/**
+	 * Overwritten in the Pro version
+	 *
+	 * @return object
+	 */
+	public function make_api_connection( $connected_account_or_page, $type = NULL, $params = NULL ) {
+		return new SBY_API_Connect( $connected_account_or_page, $type, $params );
+	}
+
+	/**
+	 * When the feed is loaded with AJAX, the JavaScript for the plugin
+	 * needs to be triggered again. This function is a workaround that adds
+	 * the file and settings to the page whenever the feed is generated.
+	 *
+	 * @return string
+	 *
+	 * @since 1.0
+	 */
+	public static function get_ajax_page_load_html() {
+        global $sby_settings;
+
+		$js_options = array(
+			'adminAjaxUrl' => admin_url( 'admin-ajax.php' ),
+			'placeholder' => trailingslashit( SBY_PLUGIN_URL ) . 'img/placeholder.png',
+			'lightboxPlaceholder' => trailingslashit( SBY_PLUGIN_URL ) . 'img/lightbox-placeholder.png',
+			'autoplay' => $sby_settings['playvideo'] === 'automatically'
+		);
+
+		$encoded_options = wp_json_encode( $js_options );
+
+		$js_option_html = '<script type="text/javascript">if (typeof sbyOptions === "undefined") var sbyOptions = ' . $encoded_options . ';</script>';
+		$js_option_html .= "<script type='text/javascript' src='" . trailingslashit( SBY_PLUGIN_URL ) . 'js/sb-youtube.min.js?ver=' . SBYVER . "'></script>";
+
+		return $js_option_html;
+	}
+
+	/**
+	 * Overwritten in the Pro version
+	 *
+	 * @param $feed_types_and_terms
+	 *
+	 * @return string
+	 *
+	 * @since 2.1/5.2
+	 */
+	public function get_first_user( $feed_types_and_terms ) {
+		if ( isset( $feed_types_and_terms['channels'][0] ) ) {
+			return $feed_types_and_terms['channels'][0]['term'];
+		} else {
+			return '';
+		}
+	}
+
+	/**
+	 * Adds recorded strings to an array
+	 *
+	 * @param $to_add
+	 *
+	 * @since 1.0
+	 */
+	public function add_report( $to_add ) {
+		$this->report[] = $to_add;
+	}
+
+	/**
+	 * @return array
+	 *
+	 * @since 1.0
+	 */
+	public function get_report() {
+		return $this->report;
+	}
+
+	/**
+	 * Additional options/settings added to the main div
+	 * for the feed
+	 *
+	 * Overwritten in the Pro version
+	 *
+	 * @param $other_atts
+	 * @param $settings
+	 *
+	 * @return string
+	 */
+	protected function add_other_atts( $other_atts, $settings ) {
+		return '';
+	}
+
+	/**
+	 * Used for filtering a single API request worth of posts
+	 *
+	 * Overwritten in the Pro version
+	 *
+	 * @param array $post_set a single set of post data from the api
+	 *
+	 * @return mixed|array
+	 *
+	 * @since 1.0
+	 */
+	protected function filter_posts( $post_set, $settings = array() ) {
+		// array_unique( $post_set, SORT_REGULAR);
+
+		return $post_set['items'];
+	}
+
+	protected function remove_duplicate_posts() {
+		$posts = $this->post_data;
+		$ids_in_feed = array();
+		$non_duplicate_posts = array();
+		$removed = array();
+
+		foreach ( $posts as $post ) {
+			$post_id = SBY_Parse::get_post_id( $post );
+			if ( ! in_array( $post_id, $ids_in_feed, true ) ) {
+				$ids_in_feed[] = $post_id;
+				$non_duplicate_posts[] = $post;
+			} else {
+				$removed[] = $post_id;
+			}
+		}
+
+		$this->add_report( 'removed duplicates: ' . implode(', ', $removed ) );
+		$this->set_post_data( $non_duplicate_posts );
+	}
+
+	/**
+	 * Used for limiting the cache size
+	 *
+	 * @since 2.0/5.1.1
+	 */
+	protected function trim_posts_to_max() {
+		if ( ! is_array( $this->post_data ) ) {
+			return;
+		}
+
+		$max = apply_filters( 'sby_max_cache_size', 500 );
+		$this->set_post_data( array_slice( $this->post_data , 0, $max ) );
+
+	}
+
+	/**
+	 * Used for permanent feeds or white list feeds to
+	 * stop pagination if all posts are already added
+	 *
+	 * Overwritten in the Pro version
+	 *
+	 * @param array $settings
+	 * @param int $offset
+	 *
+	 * @return bool
+	 *
+	 * @since 1.0
+	 */
+	protected function feed_is_complete( $settings, $offset = 0 ) {
+		return false;
+	}
+
+	/**
+	 * Iterates through post data and tracks the index of the current post.
+	 * The actual post ids of the posts are stored in an array so the plugin
+	 * can search for local images that may be available.
+	 *
+	 * @param array $posts final filtered post data for the feed
+	 * @param array $settings
+	 * @param int $offset
+	 *
+	 * @since 1.0
+	 */
+	private function posts_loop( $posts, $settings, $offset = 0 ) {
+
+		$image_ids = array();
+		$post_index = $offset;
+		$icon_type = $settings['font_method'];
+
+		foreach ( $posts as $post ) {
+			$image_ids[] = SBY_Parse::get_post_id( $post );
+			include sby_get_feed_template_part( 'item', $settings );
+			$post_index++;
+		}
+
+		$this->image_ids_post_set = $image_ids;
+	}
+
+	/**
+	 * Uses array of API request results and merges them based on how
+	 * the feed should be sorted. Mixed feeds are always sorted alternating
+	 * since there is no post date for hashtag feeds.
+	 *
+	 * @param array $post_sets an array of single API request worth
+	 *  of posts
+	 * @param array $settings
+	 *
+	 * @return array
+	 *
+	 * @since 1.0
+	 */
+	private function merge_posts( $post_sets, $settings ) {
+		$merged_posts = array();
+		if ( $settings['sortby'] === 'alternate' ) {
+			// don't bother merging posts if there is only one post set
+			if ( isset( $post_sets[1] ) ) {
+				$min_cycles = max( 1, (int)$settings['num'] );
+				for( $i = 0; $i <= $min_cycles; $i++ ) {
+					foreach ( $post_sets as $post_set ) {
+						if ( isset( $post_set[ $i ] ) && isset( $post_set[ $i ]['id'] ) ) {
+							$merged_posts[] = $post_set[ $i ];
+						}
+					}
+				}
+			} else {
+				$merged_posts = isset( $post_sets[0] ) ? $post_sets[0] : array();
+			}
+		} else {
+			// don't bother merging posts if there is only one post set
+			if ( isset( $post_sets[1] ) ) {
+				foreach ( $post_sets as $post_set ) {
+					if ( isset( $post_set[0]['id'] ) ) {
+						$merged_posts = array_merge( $merged_posts, $post_set );
+					}
+				}
+			} else {
+				$merged_posts = isset( $post_sets[0] ) ? $post_sets[0] : array();
+			}
+		}
+
+
+		return $merged_posts;
+	}
+
+	/**
+	 * Sorts a post set based on sorting settings. Sorting by "alternate"
+	 * is done when merging posts for efficiency's sake so the post set is
+	 * just returned as it is.
+	 *
+	 * @param array $post_set
+	 * @param array $settings
+	 *
+	 * @return mixed|array
+	 *
+	 * @since 1.0
+	 */
+	private function sort_posts( $post_set, $settings ) {
+		if ( empty( $post_set ) ) {
+			return $post_set;
+		}
+
+		// sorting done with "merge_posts" to be more efficient
+		if ( $settings['sortby'] === 'alternate' ) {
+			$return_post_set = $post_set;
+		} elseif ( $settings['sortby'] === 'random' ) {
+			/*
+             * randomly selects posts in a random order. Cache saves posts
+             * in this random order so paginating does not cause some posts to show up
+             * twice or not at all
+             */
+			usort($post_set, 'sby_rand_sort' );
+			$return_post_set = $post_set;
+
+		} else {
+			// compares posted on dates of posts
+			usort($post_set, 'sby_date_sort' );
+			$return_post_set = $post_set;
+		}
+
+		/**
+		 * Apply a custom sorting of posts
+		 *
+		 * @param array $return_post_set    Ordered set of filtered posts
+		 * @param array $settings           Settings for this feed
+		 *
+		 * @since 1.0
+		 */
+
+		return apply_filters( 'sby_sorted_posts', $return_post_set, $settings );
+	}
+
+	/**
+	 * Can trigger a second attempt at getting posts from the API
+	 *
+	 * Overwritten in the Pro version
+	 *
+	 * @param string $type
+	 * @param array $connected_account_with_error
+	 * @param int $attempts
+	 *
+	 * @return bool
+	 *
+	 * @since 1.0
+	 */
+	protected function can_try_another_request( $type, $connected_account_with_error, $attempts = 0 ) {
+		return false;
+	}
+
+	/**
+	 * returns a second connected account if it exists
+	 *
+	 * Overwritten in the Pro version
+	 *
+	 * @param string $type
+	 * @param array $attempted_connected_accounts
+	 *
+	 * @return bool
+	 *
+	 * @since 1.0
+	 */
+	protected function get_different_connected_account( $type, $attempted_connected_accounts ) {
+		return false;
+	}
+
+}

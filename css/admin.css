@@ -1,0 +1,701 @@
+#sbspf_admin h2{
+    padding: 15px 0 0 0;
+    clear: both;
+}
+#sbspf_admin hr {
+    border: none;
+    margin: 15px 0;
+    border-bottom: 1px solid #ccc;
+}
+#sbspf_admin .sbspf_spinner {
+    float: none;
+}
+#sbspf_admin .sbspf_success {
+    display: inline-block;
+    position: relative;
+    margin: 4px 12px 0;
+}
+#sbspf_admin .sbspf_success svg {
+    vertical-align: bottom;
+    width: 16px;
+    color: #7ad03a;
+}
+
+/* Tooltips */
+#sbspf_admin .sbspf_tooltip {
+    display: none;
+}
+#sbspf_admin .sbspf_tooltip_link {
+    font-size: 13px;
+    margin-left: 10px;
+}
+#sbspf_admin .sbspf_tooltip_link svg,
+#sbspf_admin .sbspf_layouts svg,
+.sbspf_small_svg {
+    width: 13px;
+}
+#sbspf_admin .sbspf_more_info{
+    clear: both;
+    padding: 10px 15px;
+    margin: 10px 0;
+    font-size: 13px;
+    background: #f9f9f9;
+    background: rgba(255,255,255,0.8);
+    -moz-border-radius: 8px;
+    -webkit-border-radius: 8px;
+    border-radius: 8px;
+}
+#sbspf_admin .postbox .sbspf_more_info{
+    background: #eee;
+    background: rgba(0,0,0,0.05);
+}
+#sbspf_admin .sbspf_more_info p{
+    font-size: 13px;
+}
+#sbspf_admin .sbspf_tooltip_link {
+    vertical-align: top;
+}
+#sbspf_admin .sbspf_tooltip_link svg {
+    vertical-align: bottom;
+}
+#sbspf_admin .sbspf-highlight{
+    background: #ffed51;
+    font-weight: bold;
+    color: black;
+}
+
+/* Quick Start */
+#sbspf_admin .sbspf-quick-start{
+    display: block;
+    float: left;
+    clear: both;
+    min-width: 808px;
+    margin: 15px 0 0 0;
+    padding: 15px 20px;
+
+    border: 1px solid #ccc;
+    background: #eee;
+    background: rgba(255,255,255,0.5);
+
+    -moz-border-radius: 5px;
+    -webkit-border-radius: 5px;
+    border-radius: 5px;
+}
+#sbspf_admin .sbspf-quick-start h3,
+#sbspf_admin .sbspf-quick-start p{
+    margin: 0;
+    padding: 5px 0;
+}
+#sbspf_admin .sbspf-success{
+    font-size: 14px;
+}
+#sbspf_admin .sbspf-footnote{
+    width: 100%;
+    float: left;
+    clear: both;
+    padding: 20px 0 0 0;
+    border-top: 1px solid #ccc;
+    margin: 20px 0 0 0;
+}
+#sbspf_have_own_tokens {
+    margin: 1px 6px 0 0;
+}
+#sbspf_width_options {
+    margin-top: 8px;
+}
+/* Pro Notice */
+#sbspf_admin .sbspf-pro-notice,
+#sbspf_admin .sbspf-pro-notice img{
+    display: block;
+    float: left;
+    clear: both;
+    margin: 20px 0 0 0;
+    overflow: hidden;
+
+    -moz-border-radius: 4px;
+    -webkit-border-radius: 4px;
+    border-radius: 4px;
+
+    -moz-transition: all 0.5s ease-in-out;
+    -webkit-transition: all 0.5s ease-in-out;
+    -o-transition: all 0.5s ease-in-out;
+    transition: all 0.5s ease-in-out;
+}
+#sbspf_admin .sbspf-pro-notice img{
+    margin: 0;
+}
+#sbspf_admin .sbspf-pro-notice:hover{
+    opacity: 0.95;
+
+    -moz-transition: all 0.1s ease-in-out;
+    -webkit-transition: all 0.1s ease-in-out;
+    -o-transition: all 0.1s ease-in-out;
+    transition: all 0.1s ease-in-out;
+}
+
+/* General Formatting */
+#sbspf_admin .sbspf_note {
+    font-size: 12px;
+    font-style: italic;
+    margin-left: 5px;
+}
+#sbspf_admin .sbspf_shortcode {
+    position: absolute;
+    z-index: 10;
+    font-size: 11px;
+    float: left;
+    width: auto;
+    white-space: pre-line;
+    line-height: 1.4;
+    max-width: 195px;
+}
+.sbspf_size_4 {
+    max-width: 60px;
+}
+#sbspf_admin td textarea {
+    width: 100%;
+    max-width: 700px;
+}
+/* Types */
+#sbspf_admin .sbspf_row{
+    width: 100%;
+    float: left;
+    clear: both;
+    margin-bottom: 5px;
+}
+#sbspf_admin .sbspf_col{
+    float: left;
+}
+#sbspf_admin .sbspf_col.sbspf_one{
+    width: 138px;
+}
+#sbspf_admin .sbspf_col.sbspf_two{
+    width: 73%;
+}
+#sbspf_admin .sbspf_row input[type=radio]{
+    margin: 5px 2px 0 0;
+}
+#sbspf_admin .sbspf_radio_label {
+    padding-top: 4px;
+    display: -moz-inline-stack;
+    display: inline-block;
+    vertical-align: top;
+    zoom: 1;
+    *display: inline;
+}
+
+/* Log In Get Access Token Button */
+#sbspf_admin #sbspf_get_token{
+    display: block;
+    float: left;
+    clear: both;
+    padding: 0 21px;
+    height: 47px;
+    line-height: 47px;
+    font-size: 14px;
+
+    background: #386793;
+
+    color: #e9eef3;
+    text-decoration: none;
+
+    -moz-border-radius: 5px;
+    -webkit-border-radius: 5px;
+    border-radius: 5px;
+
+    -moz-transition: all 0.5s ease-in-out;
+    -webkit-transition: all 0.5s ease-in-out;
+    -o-transition: all 0.5s ease-in-out;
+    transition: all 0.5s ease-in-out;
+}
+
+/* Connected Accounts */
+#sbspf_get_token svg {
+    width: 29px;
+    margin-right: 10px;
+    position: relative;
+    top: 7px;
+}
+#sbspf_admin .sbspf_connected_account {
+    position: relative;
+    box-sizing: border-box;
+    padding: 10px 35px 10px 10px;
+    border-radius: 5px;
+    background: #fff;
+    margin-bottom: 5px;
+    overflow: hidden;
+    clear: both;
+    border: 1px solid #ddd;
+}
+#sbspf_admin .sbspf_connected_account .sbspf_ca_accesstoken input {
+    min-height: auto;
+    line-height: 1;
+}
+#sbspf_admin .sbspf_ca_user_id{
+    width: 275px;
+}
+#sbspf_admin .sbspf_ca_refresh_token {
+    width: 510px;
+}
+#sbspf_admin .sbspf_connected_account svg {
+    vertical-align: bottom;
+}
+#sbspf_admin .sbspf_ca_username {
+    line-height: 1.4;
+    margin-left: 15px;
+    float: left;
+    font-size: 18px;
+}
+#sbspf_admin .sbspf_connected_account .sbspf_ca_avatar{
+    margin-right: 15px;
+}
+#sbspf_admin .sbspf_connected_account .sbspf_ca_username {
+    margin-left: 0;
+    margin-right: 15px;
+}
+#sbspf_admin .sbspf_connected_account .sbspf_ca_username strong{
+    float: left;
+}
+#sbspf_admin .sbspf_connected_account .sbspf_ca_username span{
+    font-size: 10px;
+    font-weight: normal;
+    text-transform: uppercase;
+    padding: 0;
+    margin: 0;
+    display: block;
+}
+
+#sbspf_admin .sbspf_ca_actions {
+    display: inline-block;
+}
+#sbspf_admin .sbspf_ca_actions .fa,
+#sbspf_admin .sbspf_ca_actions svg{
+    margin-right: 5px;
+}
+#sbspf_admin .sbspf_ca_actions a.button-primary,
+#sbspf_admin .sbspf_ca_actions a.button-secondary,
+#sbspf_admin .sbspf_ca_accesstoken a.sbspf_ca_token_shortcode {
+    font-size: 12px;
+    padding: 6px;
+    height: auto;
+    line-height: 1;
+    margin: 7px 5px 0 0;
+    vertical-align: top;
+}
+#sbspf_admin .sbspf_ca_at_is_valid {
+    margin-top: 10px;
+    display: none;
+}
+
+@-webkit-keyframes sbspf_flash {
+    0% {
+        background-color: #cae2a5;
+        opacity:1;
+        border: 1px solid #b2ce88;
+    }
+    100% {
+        background-color: #fff;
+    }
+}
+#sbspf_admin .sbspf_account_updated{
+    border: 1px solid #ddd;
+    background: #fff;
+
+    -webkit-animation-name: sbspf_flash;
+    -webkit-animation-duration: 700ms;
+    -webkit-animation-iteration-count: 1;
+    -webkit-animation-timing-function: linear;
+    -moz-animation-name: sbspf_flash;
+    -moz-animation-duration: 700ms;
+    -moz-animation-iteration-count: 1;
+    -moz-animation-timing-function: linear;
+}
+
+#sbspf_admin .sbspf_account_active{
+    border: 1px solid #b2ce88;
+    background: #ecf2e3;
+}
+
+#sbspf_admin .sbspf_ca_alert {
+    display: none;
+}
+#sbspf_admin .sbspf_account_invalid .sbspf_ca_alert {
+    display: block;
+}
+#sbspf_admin .sbspf_ca_avatar{
+    float: left;
+    width: 40px;
+    height: 40px;
+    border-radius: 5px;
+}
+#sbspf_admin .sbspf_ca_accesstoken{
+    display: none;
+    width: 100%;
+    float: left;
+    clear: both;
+    margin-top: 10px;
+}
+#sbspf_admin .sbspf_ca_token_label{
+    display: inline-block;
+    position: relative;
+    background: #f9f9f9;
+    color: #555;
+    padding: 3px 5px;
+    font-size: 12px;
+    border: 1px solid #d6d6d6;
+    height: 16px;
+    line-height: 15px;
+    border-radius: 4px 0 0 4px;
+    min-width: 80px;
+    margin-bottom: 2px;
+}
+#sbspf_admin .sbspf_permissions_desc,
+#sbspf_admin .sbspf_ca_token,
+#sbspf_admin .sbspf_ca_refresh_token,
+#sbspf_admin .sbspf_ca_user_id {
+    padding: 3px 10px;
+}
+
+#sbspf_admin .sbspf_ca_token,
+#sbspf_admin .sbspf_ca_user_id,
+#sbspf_admin .sbspf_ca_refresh_token{
+    position: relative;
+    top: 1px;
+    border: 1px solid #d6d6d6;
+    border-left: none;
+    font-size: 13px;
+    border-radius: 0 4px 4px 0;
+    background: rgba(255,255,255,0.8);
+    display: inline-block;
+    margin-left: 0;
+}
+#sbspf_admin .sbspf_ca_token {
+    width: 510px;
+}
+#sbspf_admin .sbspf_ca_accesstoken a.sbspf_ca_token_shortcode{
+    margin: 0 8px 8px;
+    padding: 6px;
+    height: auto;
+    line-height: 1;
+}
+
+#sbspf_admin .sbspf_delete_account{
+    position: absolute;
+    right: 10px;
+    top: 10px;
+
+    padding: 5px 10px;
+    background: rgba(0,0,0,0.05);
+    color: #666;
+    border-radius: 50px;
+    text-decoration: none;
+    font-size: 12px;
+}
+#sbspf_admin .sbspf_delete_account:hover,
+#sbspf_admin .sbspf_delete_account:focus{
+    background: #333;
+    color: #ddd;
+}
+#sbspf_admin .sbspf_ca_delete a {
+    display: block;
+    height: 13px;
+    padding: 5px 6px;
+}
+#sbspf_admin .sbspf_ca_delete svg {
+    height: 12px;
+    line-height: 1;
+    padding-bottom: 2px;
+}
+#sbspf_admin .sbspf_delete_account .sbspf_remove_text{
+    margin-left: 5px;
+}
+
+.sbspf_connected_accounts_wrap{
+    vertical-align: top;
+}
+#sbspf_admin .sbspf_no_accounts{
+    display: inline-block;
+    padding: 4px 15px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.8);
+    margin-bottom: 3px;
+}
+#sbspf_admin #sbspf_manual_submit:active{
+    vertical-align: unset;
+}
+#sbspf_admin .sbspf_manually_connect_wrap{
+    padding-top: 5px;
+}
+#sbspf_admin .sbspf_user_feed_account_wrap:first-child,
+#sbspf_admin .sbspf_tagged_feed_account_wrap:first-child{
+    padding-top: 5px;
+}
+#sbspf_admin .sbspf_user_feed_account_wrap:last-child,
+#sbspf_admin .sbspf_tagged_feed_account_wrap:last-child{
+    padding-bottom: 6px;
+}
+#sbspf_admin .sbspf_user_feed_account_wrap,
+#sbspf_admin .sbspf_tagged_feed_account_wrap{
+    padding-bottom: 5px;
+    padding-left: 2px;
+}
+#sbspf_admin .sbspf_user_feed_account_wrap span,
+#sbspf_admin .sbspf_tagged_feed_account_wrap span{
+    font-size: 13px;
+}
+#sbspf_admin .sbspf_manual_account_id_toggle label{
+    display: block;
+    margin: 10px 0 0 0;
+    font-size: 13px;
+}
+#sbspf_admin .sbspf_business_profile_tag{
+    display: none;
+    padding: 8px 10px;
+    background: rgba(0,0,0,0.05);
+    border-radius: 0 5px 5px 0;
+    margin: 0 0 0 -2px;
+    font-size: 13px;
+    height: 15px;
+    line-height: 15px;
+    box-shadow: inset 0 0 1px rgba(0,0,0,.5);
+}
+#sbspf_admin .sbspf_ca_info{
+    overflow: hidden;
+}
+#sbspf_admin .sbspf_ca_show_token .fa,
+#sbspf_admin .sbspf_ca_show_token svg{
+    margin-right: 0;
+}
+#sbspf_admin .sbspf_ca_show_token{
+    display: inline-block;
+    padding: 10px 5px 0px 5px;
+    margin: 0;
+    font-size: 12px;
+    vertical-align: top;
+}
+#sbspf_admin .sbspf_ca_shortcode{
+    display: none;
+    padding: 0;
+    width: 100%;
+    float: left;
+    clear: both;
+    margin: 10px 0 0 0;
+}
+#sbspf_admin .sbspf_ca_shortcode p{
+    padding-bottom: 10px;
+    font-size: 13px;
+}
+#sbspf_admin .sbspf_ca_shortcode code{
+    margin-top: 5px;
+    display: inline-block;
+}
+#sbspf_admin .sbspf_user_feed_ids_wrap .sbspf_ca_avatar{
+    width: 20px;
+    height: 20px;
+    position: relative;
+    top: 5px;
+    margin-right: 8px;
+    border-radius: 4px;
+}
+
+
+@media all and (max-width: 1200px){
+    #sbspf_admin .sbspf_delete_account .sbspf_remove_text{
+        display: none;
+    }
+    #sbspf_admin .sbspf_ca_token,
+    #sbspf_admin .sbspf_ca_user_id{
+        border-left: 1px solid #d6d6d6;
+        border-radius: 4px;
+    }
+}
+@media all and (max-width: 800px){
+    #sbspf_admin .sbspf_col.sbspf_one {
+        width: 25%;
+        margin-right: 5%;
+    }
+    #sbspf_admin .sbspf_col.sbspf_two{
+        width: 70%;
+    }
+}
+
+/* Configure */
+#sbspf_config {
+    float: left;
+    width: 100%;
+    clear: both;
+    margin: 10px 0 10px 0;
+}
+#sbspf_config .sbspf_not_working {
+    position: relative;
+    top: 14px;
+    left: 15px;
+}
+/* Caching settings */
+#sbspf_admin #sbspf-caching-time-settings{
+    display: inline-block;
+}
+#sbspf_admin .sbspf-caching-cron-options .submit{
+    display: inline-block;
+    margin: 0;
+    padding: 0;
+}
+#sbspf_admin .sbspf-caching-sched-notice{
+    font-size: 11px;
+    display: block;
+    width: 100%;
+}
+#sbspf_admin .sbspf-caching-sched-notice span{
+    color: green;
+    background: #e5eae1;
+    padding: 5px 10px;
+    border-radius: 5px;
+    border: 1px solid #ccd3c6;
+    display: inline-block;
+}
+#sbspf_admin .sbspf_cron_cache_opts .sbspf_row{
+    padding: 3px 0;
+}
+#sbspf_admin .sbspf_cron_cache_opts .sbspf_row label {
+    display: inline-block;
+    margin: 5px 2px 0 0;
+}
+
+/* Layout */
+.form-table .sbspf_layout_type {
+    display: inline-block;
+    margin-left: 20px;
+}
+.form-table .sbspf_layout_type:first-child {
+    margin-left: 0;
+}
+.sbspf_layout_setting,
+.sbspf_box_setting{
+    margin-bottom: 20px;
+}
+.sbspf_layout_setting:last-child,
+.sbspf_box_setting:last-child {
+    margin-bottom: 0;
+}
+.sbspf_layout_setting label,
+.sbspf_box_setting label {
+    display: inline-block;
+    font-weight: bold;
+    font-size: 14px;
+    padding-bottom: 5px;
+    padding-right: 5px;
+}
+#sbspf_admin .sbspf_layout_options_wrap .sbspf_shortcode_symbol{
+    bottom: 4px;
+    right: -20px;
+}
+#sbspf_admin .sbspf_layout_options_wrap .sbspf_shortcode,
+#sbspf_admin .sbspf_box_setting .sbspf_shortcode{
+    position: relative;
+    float: none;
+    top: -4px
+}
+.sbspf_layout_cell {
+    padding: 0;
+    display: inline-block;
+    float: left;
+    width: 155px;
+    padding: 15px 15px 10px 15px;
+    margin-right: 10px;
+    background: #f6f6f6;
+    border: 1px solid #ddd;
+    -moz-border-radius: 5px;
+    -webkit-border-radius: 5px;
+    border-radius: 5px;
+    vertical-align: top;
+}
+.sbspf_layout_cell:nth-child(4) {
+    margin-right: 0;
+}
+@media all and (max-width: 1200px){
+    .sbspf_layout_cell{
+        width: 21%;
+        padding: 1%;
+        margin-right: 1%;
+    }
+}
+@media all and (max-width: 480px){
+    .sbspf_layout_cell{
+        width: 98%;
+        padding: 1%;
+        margin: 5px 0;
+    }
+}
+.sbspf_label {
+    font-size: 16px;
+    font-weight: bold;
+    padding-left: 2px;
+}
+.sbspf_layout_cell:hover,
+.sbspf_layout_cell:focus{
+    background: #fcfcfc;
+    cursor: pointer;
+}
+.sbspf_layout_cell.sbspf_layout_selected{
+    background: #f7faf1;
+    border: 1px solid #7ad03a;
+}
+.sbspf_layout_cell h3{
+    font-size: 15px;
+    margin-top: 0;
+}
+.sbspf_layout_cell img{
+    width: 100%;
+    border: 1px solid #ddd;
+    margin-top: 5px;
+}
+#sbspf_admin .sbspf_layout_settings{
+    float: left;
+    clear: both;
+    width: 96%;
+    max-width: 700px;
+
+    padding: 20px 2%;
+    margin: 10px 0;
+    font-size: 13px;
+    background: #f9f9f9;
+    background: rgba(255,255,255,0.8);
+
+    -moz-border-radius: 8px;
+    -webkit-border-radius: 8px;
+    border-radius: 8px;
+}
+.sbspf_layout_setting {
+    clear:left;
+    margin-bottom: 10px;
+}
+#sbspf_admin .sbspf_layout_options_wrap .sbspf-tooltip{
+    width: 98%;
+    padding: 10px 1%;
+    background: #eee;
+    background: rgba(0,0,0,0.05);
+}
+#sbspf_admin .sbspf_layout_mobile_layout_setting {
+    width: auto;
+}
+
+/* Display Tab */
+#sbspf_admin table.sbspf_shortcode_table{
+    border-collapse: collapse;
+}
+#sbspf_admin table.sbspf_shortcode_table th,
+#sbspf_admin table.sbspf_shortcode_table td{
+    border: 1px solid #999;
+    padding: 0.5rem;
+    text-align: left;
+}
+#sbspf_admin table.sbspf_shortcode_table th{
+    background: rgba(0,0,0,0.1);
+}
+#sbspf_admin table.sbspf_shortcode_table td{
+    background: rgba(255,255,255,0.5);
+}
+#sbspf_admin .sbspf_table_header{
+    background: #ddd;
+    font-weight: bold;
+}
