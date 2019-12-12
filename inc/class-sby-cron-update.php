@@ -199,12 +199,7 @@ class SBY_Cron_Updater
 			}
 
 		} else {
-
-			if ( $sby_cache_cron_interval === '30mins' ) {
-				wp_schedule_event( time(), 'sby30mins', 'sby_feed_update' );
-			} else {
-				wp_schedule_event( time(), 'hourly', 'sby_feed_update' );
-			}
+			wp_schedule_event( time(), 'hourly', 'sby_feed_update' );
 		}
 
 	}

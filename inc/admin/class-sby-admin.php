@@ -342,10 +342,18 @@ class SBY_Admin extends SB_YOUTUBE_Admin {
 		$social_network = $this->vars->social_network();
 		$type_selected = isset( $this->settings['caching_type'] ) ? $this->settings['caching_type'] : 'page';
 		$caching_time = isset( $this->settings['caching_time'] ) ? $this->settings['caching_time'] : 1;
-		$cache_time_unit_selected = isset( $this->settings['cache_time_unit'] ) ? $this->settings['cache_time_unit'] : 'hours';
+		$cache_time_unit_selected = isset( $this->settings['caching_time_unit'] ) ? $this->settings['caching_time_unit'] : 'hours';
 		$cache_cron_interval_selected = isset( $this->settings['cache_cron_interval'] ) ? $this->settings['cache_cron_interval'] : '';
 		$cache_cron_time = isset( $this->settings['cache_cron_time'] ) ? $this->settings['cache_cron_time'] : '';
 		$cache_cron_am_pm = isset( $this->settings['cache_cron_am_pm'] ) ? $this->settings['cache_cron_am_pm'] : '';
+
+		if ( $cache_time_unit_selected === 'minutes' ) {
+			$cache_time_unit_selected = 'hours';
+			$caching_time = 1;
+        }
+		if ( $cache_cron_interval_selected === '30mins' ) {
+			$cache_cron_interval_selected = '1hour';
+		}
 
 		?>
 		<div class="sbspf_cache_settings_wrap">
@@ -362,7 +370,6 @@ class SBY_Admin extends SB_YOUTUBE_Admin {
 				<?php _e ( 'Every', $this->vars->text_domain() ); ?>:
 				<input name="<?php echo $this->option_name.'[caching_time]'; ?>" type="text" value="<?php echo esc_attr( $caching_time ); ?>" size="4">
 				<select name="<?php echo $this->option_name.'[caching_time_unit]'; ?>">
-					<option value="minutes"<?php if ( $cache_time_unit_selected === 'minutes' ) echo ' selected'?>><?php _e ( 'Minutes', $this->vars->text_domain() ); ?></option>
 					<option value="hours"<?php if ( $cache_time_unit_selected === 'hours' ) echo ' selected'?>><?php _e ( 'Hours', $this->vars->text_domain() ); ?></option>
 					<option value="days"<?php if ( $cache_time_unit_selected === 'days' ) echo ' selected'?>><?php _e ( 'Days', $this->vars->text_domain() ); ?></option>
 				</select>
@@ -377,7 +384,6 @@ class SBY_Admin extends SB_YOUTUBE_Admin {
 			<div class="sbspf_row sbspf-caching-cron-options" style="display: block;">
 
 				<select name="<?php echo $this->option_name.'[cache_cron_interval]'; ?>" id="sbspf_cache_cron_interval">
-					<option value="30mins"<?php if ( $cache_cron_interval_selected === '30mins' ) echo ' selected'?>><?php _e ( 'Every 30 minutes', $this->vars->text_domain() ); ?></option>
 					<option value="1hour"<?php if ( $cache_cron_interval_selected === '1hour' ) echo ' selected'?>><?php _e ( 'Every hour', $this->vars->text_domain() ); ?></option>
 					<option value="12hours"<?php if ( $cache_cron_interval_selected === '12hours' ) echo ' selected'?>><?php _e ( 'Every 12 hours', $this->vars->text_domain() ); ?></option>
 					<option value="24hours"<?php if ( $cache_cron_interval_selected === '24hours' ) echo ' selected'?>><?php _e ( 'Every 24 hours', $this->vars->text_domain() ); ?></option>

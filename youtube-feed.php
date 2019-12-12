@@ -3,7 +3,7 @@
 Plugin Name: Feeds for YouTube
 Plugin URI: http://smashballoon.com/youtube-feed
 Description: The Feeds for YouTube plugin allows you to display completely customizable YouTube feeds from any channel.
-Version: 1.0
+Version: 1.0.1
 Author: Smash Balloon
 Author URI: http://smashballoon.com/
 Text Domain: feeds-for-youtube
@@ -26,10 +26,10 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 if ( ! defined( 'SBYVER' ) ) {
-	define( 'SBYVER', 1.0 );
+	define( 'SBYVER', '1.0.1' );
 }
 if ( ! defined( 'SBY_DBVERSION' ) ) {
-	define( 'SBY_DBVERSION', 1.1 );
+	define( 'SBY_DBVERSION', 1.2 );
 }
 // Upload folder name for local image files for posts
 if ( ! defined( 'SBY_UPLOADS_NAME' ) ) {
@@ -79,6 +79,9 @@ if ( function_exists( 'sby_init' ) ) {
 		}
 		if ( ! defined( 'SBY_USE_BACKUP_PREFIX' ) ) {
 			define( 'SBY_USE_BACKUP_PREFIX', '&' );
+		}
+		if ( ! defined( 'SBY_CHANNEL_CACHE_PREFIX' ) ) {
+			define( 'SBY_CHANNEL_CACHE_PREFIX', '~sby_' );
 		}
 		// Max Records in Database for Image Resizing
 		if ( ! defined( 'SBY_MAX_RECORDS' ) ) {
@@ -272,7 +275,7 @@ if ( function_exists( 'sby_init' ) ) {
 
 			if ( ! isset( $sby_statuses_option['first_install'] ) ) {
 
-				$options_set = get_option( 'sby_options', false );
+				$options_set = get_option( 'sby_settings', false );
 
 				if ( $options_set ) {
 					$sby_statuses_option['first_install'] = 'from_update';
@@ -298,6 +301,13 @@ if ( function_exists( 'sby_init' ) ) {
 				update_option( 'sby_statuses', $sby_statuses_option, false );
 
 			}
+
+			update_option( 'sby_db_version', SBY_DBVERSION );
+		}
+
+		if ( (float) $db_ver < 1.2 ) {
+			$options = get_option( 'sby_settings', false );
+			sby_reset_cron( $options );
 
 			update_option( 'sby_db_version', SBY_DBVERSION );
 		}

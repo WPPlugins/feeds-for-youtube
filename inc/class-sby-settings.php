@@ -320,7 +320,9 @@ class SBY_Settings {
 			if ( $cache_time_unit == 'hours' ) $cache_time_unit = 60*60;
 			if ( $cache_time_unit == 'days' ) $cache_time_unit = 60*60*24;
 
-			return $cache_time * $cache_time_unit;
+			$cache_time = max( 3600, $cache_time * $cache_time_unit );
+
+			return $cache_time;
 		}
 	}
 }

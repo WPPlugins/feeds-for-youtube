@@ -174,6 +174,23 @@ class SBY_Feed
 		return $header_transient;
 	}
 
+	public function get_channel_cache( $channel ) {
+	    $maybe_cache = get_option( SBY_CHANNEL_CACHE_PREFIX . $channel );
+	    if ( $maybe_cache !== false ) {
+		    $maybe_cache = json_decode( $maybe_cache, true );
+        }
+
+	    return $maybe_cache;
+    }
+
+    public function set_channel_cache( $channel, $cache ) {
+	    if ( is_array( $cache ) ) {
+	        $cache = wp_json_encode( $cache );
+        }
+
+	    update_option( SBY_CHANNEL_CACHE_PREFIX . $channel, $cache, false );
+    }
+
 	/**
 	 * @return bool
 	 *
@@ -446,6 +463,12 @@ class SBY_Feed
 				if ( ! $api_requests_delayed
 				     && (! isset( $next_pages[ $term . '_' . $type ] ) || $next_pages[ $term . '_' . $type ] !== false) ) {
 
+				    $existing_channel_cache = $this->get_channel_cache( $term );
+
+				    if ( $existing_channel_cache ) {
+					    $this->channels_data[ $term ] = $existing_channel_cache;
+				    }
+
 					if ( empty( $this->channels_data[ $term ] ) ) {
 						$channel_data         = array();
 						$api_connect_channels = new SBY_API_Connect( $connected_account_for_term, 'channels', $params );
@@ -455,6 +478,8 @@ class SBY_Feed
 						$api_connect_channels->connect();
 						if ( ! $api_connect_channels->is_wp_error() && ! $api_connect_channels->is_youtube_error() ) {
 							$channel_data = $api_connect_channels->get_data();
+							$this->set_channel_cache( $term, $channel_data );
+
 						} else {
 						    if ( ! $api_connect_channels->is_wp_error() ) {
 							    $return = SBY_API_Connect::handle_youtube_error( $api_connect_channels->get_data(), $connected_account_for_term );
@@ -493,6 +518,7 @@ class SBY_Feed
 						}
 
 						$api_connect_playlist_items = new SBY_API_Connect( $connected_account_for_term, 'playlistItems', $params );
+
 						$api_connect_playlist_items->connect();
 						if ( ! $api_connect_playlist_items->is_wp_error() && ! $api_connect_playlist_items->is_youtube_error() ) {
 							$one_successful_connection = true;

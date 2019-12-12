@@ -147,23 +147,11 @@ class SBY_API_Connect
 			}
 			$access_credentials = isset( $connected_account['api_key'] ) ? 'key=' . $connected_account['api_key'] : 'access_token=' . $connected_account['access_token'];
 
-			$url = 'https://www.googleapis.com/youtube/v3/channels?part=id,snippet,status,statistics,brandingSettings,contentDetails&'.$channel_param.'&' . $access_credentials . $next_page;
-		} elseif ( $endpoint_slug === 'search' ) {
-			$q_param = '';
-			if ( isset( $params['q'] ) ) {
-				$q_param = $params['q'];
-			}
-			$type = '';
-			if ( isset( $params['type'] ) ) {
-				$type = '&type='. $params['type'];
-			}
-			$access_credentials = isset( $connected_account['api_key'] ) ? 'key=' . $connected_account['api_key'] : 'access_token=' . $connected_account['access_token'];
-
-			$url = 'https://www.googleapis.com/youtube/v3/search?part=snippet&q='.$q_param.'&maxResults='.$num.$type.'&'.$access_credentials;
+			$url = 'https://www.googleapis.com/youtube/v3/channels?part=id,snippet,contentDetails&'.$channel_param.'&' . $access_credentials . $next_page;
 		} elseif ( $endpoint_slug === 'playlistItems' ) {
 			$access_credentials = isset( $connected_account['api_key'] ) ? 'key=' . $connected_account['api_key'] : 'access_token=' . $connected_account['access_token'];
 
-			$url = 'https://www.googleapis.com/youtube/v3/playlistItems?part=id,snippet,contentDetails,status&maxResults='.$num.'&playlistId='.$params['playlist_id'].'&' . $access_credentials;
+			$url = 'https://www.googleapis.com/youtube/v3/playlistItems?part=id,snippet&maxResults='.$num.'&playlistId='.$params['playlist_id'].'&' . $access_credentials;
 		} else {
 			$channel_param = 'mine=true';
 			if ( isset( $params['username'] ) ) {

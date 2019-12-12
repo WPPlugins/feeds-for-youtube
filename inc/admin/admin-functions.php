@@ -52,11 +52,15 @@ function sby_admin_init() {
 	$admin = new SBY_Admin( $vars, $base_path, $slug, $plugin_name, $capability, $icon, $position, $tabs, $sby_settings, $active_tab, 'sby_settings' );
 	$admin->access_token_listener();
 
+	$first_connected = sby_get_first_connected_account();
+	$first_channel_id = isset( $first_connected['channel_id'] ) ? $first_connected['channel_id'] : '';
+
 	$types = array(
 		array(
 			'slug' => 'channel',
 			'label' => __( 'Channel', SBY_TEXT_DOMAIN ),
 			'input_type' => 'text',
+			'default' => $first_channel_id,
 			'note' => __( 'Eg: UCNrD5PWitIbhVK8ID or smashballoon.', SBY_TEXT_DOMAIN ),
 			'tooltip' => '<p><ul>
                                     <li><b>' . __( 'Channel ID or User Name', SBY_TEXT_DOMAIN ).'</b><br>
@@ -345,7 +349,7 @@ function sby_attempt_connection() {
 			$account_info['username'] = $data['items'][0]['snippet']['title'];
 			$account_info['channel_id'] = $data['items'][0]['id'];
 			$account_info['profile_picture'] = $data['items'][0]['snippet']['thumbnails']['default']['url'];
-			$account_info['privacy'] = $data['items'][0]['status']['privacyStatus'];
+			$account_info['privacy'] = '';
 			$account_info['expires'] = $expires;
 			//privacyStatus
 			SBY_Admin::connect_account( $account_info );
@@ -403,6 +407,7 @@ add_action( 'wp_ajax_sbspf_account_search', 'sbspf_account_search' );
 function sby_reset_cron( $settings ) {
 	$sbi_caching_type = isset( $settings['caching_type'] ) ? $settings['caching_type'] : '';
 	$sbi_cache_cron_interval = isset( $settings['cache_cron_interval'] ) ? $settings['cache_cron_interval'] : '';
+	$sbi_cache_cron_interval = $sbi_cache_cron_interval === '30mins' ? '1hour' : $sbi_cache_cron_interval;
 	$sbi_cache_cron_time = isset( $settings['cache_cron_time'] ) ? $settings['cache_cron_time'] : '';
 	$sbi_cache_cron_am_pm = isset( $settings['cache_cron_am_pm'] ) ? $settings['cache_cron_am_pm'] : '';
 

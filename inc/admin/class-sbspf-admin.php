@@ -508,7 +508,7 @@ class SB_YOUTUBE_Admin {
 
 		foreach ( $args['types'] as $type ) :
 			$input_type = isset( $type['input_type'] ) ? $type['input_type'] : 'connected_account';
-			$selected = isset( $this->settings[ $type['slug'] ] ) ? $this->settings[ $type['slug'] ] : '';
+			$selected = ! empty( $this->settings[ $type['slug'] ] ) ? $this->settings[ $type['slug'] ] : $type['default'];
 			if ( $input_type === 'connected_account' ) {
 				$selected = isset( $this->settings[ $type['slug'] . '_ids' ] ) ? $this->settings[ $type['slug'] . '_ids' ] : array();
 			}

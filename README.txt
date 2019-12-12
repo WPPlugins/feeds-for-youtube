@@ -5,7 +5,7 @@ Support Website: http://smashballoon/youtube-feed/
 Tags: YouTube, YouTube feed, YouTube widget, YouTube channel, YouTube gallery
 Requires at least: 3.4
 Tested up to: 5.3
-Stable tag: 1.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -133,10 +133,6 @@ This free plugin has several layout options built into it. Use the settings in t
 
 Yep, you can choose to display between 1-50 YouTube videos in your feed by using the following setting: Feeds for YouTube > Customize > Layout > Number of Videos. The plugin also contains a "Load More" button to allow you to infinitely load more YouTube videos into your feed.
 
-= How often will the plugin check YouTube for new content? =
-
-The short answer is; as often as you'd like! Use the "Check for new posts" setting on the "Feeds for YouTube" settings page to set the plugin to check YouTube for new YouTube videos as often as you'd like. The recommended setting is once per hour.
-
 == Screenshots ==
 
 1. By default the plugin inherits styles from your theme
@@ -148,5 +144,9 @@ The short answer is; as often as you'd like! Use the "Check for new posts" setti
 7. To display a YouTube feed just copy and paste the [youtube-feed] shortcode into a widget or page
 
 == Changelog ==
+= 1.0.1 =
+* Fix: Optimized API calls to reduce requests.
+* Fix: Minor bug fixes.
+
 = 1.0 =
 * Launched the Feeds for YouTube plugin!
