@@ -20,7 +20,18 @@
     width: 16px;
     color: #7ad03a;
 }
-
+#sbspf_admin .sbspf_fade {
+    opacity: .6;
+}
+#sbspf_admin .sbspf_aside {
+    font-style: italic;
+    font-weight: normal;
+    font-size: 12px;
+    margin: .3em 0;
+}
+#sbspf_admin .sbspf_red {
+    color: #eb381c;
+}
 /* Tooltips */
 #sbspf_admin .sbspf_tooltip {
     display: none;
@@ -698,4 +709,34 @@
 #sbspf_admin .sbspf_table_header{
     background: #ddd;
     font-weight: bold;
+}
+
+
+/* SBY Specific */
+#sbspf_admin .sby_mode_option {
+    position: relative;
+    margin-bottom: 20px;
+}
+#sbspf_admin .sby_mode_option label {
+    display: inline-block;
+    font-weight: bold;
+}
+#sbspf_admin .sby_mode_option .sbspf_note {
+    display: block;
+    margin-left: 0;
+}
+#sbspf_admin .sby_mode_option .sbspf_note,
+#sbspf_admin .sby_mode_option label {
+    margin-bottom: 5px;
+}
+#sbspf_admin .sby_mode_option input[type=radio] {
+    position: absolute;
+    top: 6px;
+}
+#sbspf_admin .sby_mode_option_text {
+    margin-left: 22px;
+}
+#sbspf_admin .sby_mode_option.sbspf_fade .sby_important,
+#sbspf_admin .sby_mode_option.sbspf_fade .sbspf_note {
+    opacity: 1;
 }

@@ -59,6 +59,25 @@ class SBY_WP_Post
 		return true;
 	}
 
+	public static function maybe_get_channel_id_for_channel_title( $title ) {
+		global $wpdb;
+
+		$channel_id = $wpdb->get_col( $wpdb->prepare( "
+        SELECT Max(CASE 
+			WHEN m.meta_key = 'sby_channel_id' THEN m.meta_value 
+			ELSE NULL 
+			END) AS sby_channel_id
+        FROM $wpdb->postmeta as m
+        WHERE m.post_id IN (SELECT m2.post_id FROM $wpdb->postmeta as m2 WHERE m2.meta_key = 'sby_channel_title' AND m2.meta_value = %s )
+        GROUP BY m.post_id
+        LIMIT 1", $title ) );
+
+		if ( isset( $channel_id[0] ) ) {
+			return $channel_id[0];
+		}
+		return false;
+	}
+
 	protected function get_wp_post_id() {
 		if ( isset( $this->wp_post_id ) ) {
 			return $this->wp_post_id;

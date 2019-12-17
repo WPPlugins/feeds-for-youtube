@@ -3,7 +3,7 @@
 Plugin Name: Feeds for YouTube
 Plugin URI: http://smashballoon.com/youtube-feed
 Description: The Feeds for YouTube plugin allows you to display completely customizable YouTube feeds from any channel.
-Version: 1.0.1
+Version: 1.0.2
 Author: Smash Balloon
 Author URI: http://smashballoon.com/
 Text Domain: feeds-for-youtube
@@ -26,10 +26,10 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 if ( ! defined( 'SBYVER' ) ) {
-	define( 'SBYVER', '1.0.1' );
+	define( 'SBYVER', '1.0.2' );
 }
 if ( ! defined( 'SBY_DBVERSION' ) ) {
-	define( 'SBY_DBVERSION', 1.2 );
+	define( 'SBY_DBVERSION', 1.1 );
 }
 // Upload folder name for local image files for posts
 if ( ! defined( 'SBY_UPLOADS_NAME' ) ) {
@@ -130,6 +130,7 @@ if ( function_exists( 'sby_init' ) ) {
 		require_once trailingslashit( SBY_PLUGIN_DIR ) . 'inc/class-sby-feed.php';
 		require_once trailingslashit( SBY_PLUGIN_DIR ) . 'inc/class-sby-parse.php';
 		require_once trailingslashit( SBY_PLUGIN_DIR ) . 'inc/class-sby-posts-manager.php';
+		require_once trailingslashit( SBY_PLUGIN_DIR ) . 'inc/class-sby-rss-connect.php';
 		require_once trailingslashit( SBY_PLUGIN_DIR ) . 'inc/class-sby-settings.php';
 		require_once trailingslashit( SBY_PLUGIN_DIR ) . 'inc/class-sby-wp-post.php';
 		require_once trailingslashit( SBY_PLUGIN_DIR ) . 'inc/widget.php';
@@ -213,6 +214,8 @@ if ( function_exists( 'sby_init' ) ) {
 		$sby_settings = get_option( 'sby_settings', array() );
 		if ( isset( $sby_settings['caching_type'] ) && $sby_settings['caching_type'] === 'background' ) {
 			require_once trailingslashit( plugin_dir_path( __FILE__ ) ) . 'inc/class-sby-cron-update.php';
+			require_once trailingslashit( plugin_dir_path( __FILE__ ) ) . 'inc/sby-functions.php';
+
 			SBY_Cron_Updater::start_cron_job( $sby_settings['cache_cron_interval'], $sby_settings['cache_cron_time'], $sby_settings['cache_cron_am_pm'] );
 		}
 
@@ -301,13 +304,6 @@ if ( function_exists( 'sby_init' ) ) {
 				update_option( 'sby_statuses', $sby_statuses_option, false );
 
 			}
-
-			update_option( 'sby_db_version', SBY_DBVERSION );
-		}
-
-		if ( (float) $db_ver < 1.2 ) {
-			$options = get_option( 'sby_settings', false );
-			sby_reset_cron( $options );
 
 			update_option( 'sby_db_version', SBY_DBVERSION );
 		}

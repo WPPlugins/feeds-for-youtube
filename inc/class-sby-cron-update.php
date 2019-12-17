@@ -60,10 +60,12 @@ class SBY_Cron_Updater
 					if ( ! $last_requested || $last_requested > (time() - 60*60*24*30) ) {
 						$sby_settings_obj = new SBY_Settings( $atts, $database_settings );
 
-						if ( empty( $settings['connected_accounts'] ) && empty( $database_settings['api_key'] ) ) {
+						if ( empty( $database_settings['connected_accounts'] ) && empty( $database_settings['api_key'] ) ) {
 							$report[ $feed_id ]['did_update'] = 'no - no connected account';
 						} else {
-							SBY_Cron_Updater::do_single_feed_cron_update( $sby_settings_obj, $feed_data, $atts );
+							if ( SBY_Cron_Updater::can_update( $sby_settings_obj, $feed_data, $atts, count( $feed_caches ) ) ) {
+								SBY_Cron_Updater::do_single_feed_cron_update( $sby_settings_obj, $feed_data, $atts );
+							}
 
 							$report[ $feed_id ]['did_update'] = 'yes';
 						}
@@ -83,6 +85,54 @@ class SBY_Cron_Updater
 		}
 
 		update_option( 'sby_cron_report', $report, false );
+	}
+
+	public static function can_update( $sby_settings_obj, $feed_data, $atts ) {
+		$can_update_return = array(
+			'can_update' => false,
+			'reason' => '',
+		);
+
+		// if no one has visited the page in the last 2 days, don't update
+		if ( (int)$feed_data['last_requested'] < (time() - 60*60*24*2) ) {
+			$can_update_return['reason'] = 'no one viewing feed';
+			return $can_update_return;
+		}
+
+		// get what the person said frequency should be
+
+		// use that for the first 3 days
+
+		// get factor, if different use that
+
+		$last_five = array_slice( $feed_data['data'], 0, 5 );
+		$last_of_sample_index = count( $last_five ) - 1;
+		//'last_requested' => int 1576097737
+  //'last_retrieve' => int 1576114290
+
+		// get time of last post
+		$last_post_time = SBY_Parse::get_timestamp( $last_five[0] ) ;
+		// get time since last update
+		$time_since_last_post = time() - $last_post_time;
+		// get average time between last 5 posts.
+		$post_frequency = ($last_post_time - SBY_Parse::get_timestamp( $last_five[ $last_of_sample_index ] )) / $last_of_sample_index + 1;
+
+		$delay_factor = 0;
+
+		// how recently was the last video posted
+		$hours_since_last_post = $time_since_last_post/60/60;
+		$delay_factor += min( $hours_since_last_post/12, 3 );
+
+		// how often is the typical video posted
+		$normal_post_frequency = $post_frequency/60/60;
+		$delay_factor += min( $normal_post_frequency/12, 3 );
+
+		// Minimum 12 hours
+		// Maximum 1 week if still active
+		// stop updating and add notice if no new posts found by the plugin for a month
+		var_dump( $delay_factor, date( 'm-d-Y H:i', $last_post_time ), $time_since_last_post/60/60, $post_frequency/60/60);
+		die();
+		return $can_update_return;
 	}
 
 	/**
@@ -199,9 +249,12 @@ class SBY_Cron_Updater
 			}
 
 		} else {
-			wp_schedule_event( time(), 'hourly', 'sby_feed_update' );
+			if ( $sby_cache_cron_interval === '30mins' ) {
+				wp_schedule_event( time(), 'sby30mins', 'sby_feed_update' );
+			} else {
+				wp_schedule_event( time(), 'hourly', 'sby_feed_update' );
+			}
 		}
 
 	}
-
 }

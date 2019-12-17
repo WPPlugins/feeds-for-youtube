@@ -407,7 +407,6 @@ add_action( 'wp_ajax_sbspf_account_search', 'sbspf_account_search' );
 function sby_reset_cron( $settings ) {
 	$sbi_caching_type = isset( $settings['caching_type'] ) ? $settings['caching_type'] : '';
 	$sbi_cache_cron_interval = isset( $settings['cache_cron_interval'] ) ? $settings['cache_cron_interval'] : '';
-	$sbi_cache_cron_interval = $sbi_cache_cron_interval === '30mins' ? '1hour' : $sbi_cache_cron_interval;
 	$sbi_cache_cron_time = isset( $settings['cache_cron_time'] ) ? $settings['cache_cron_time'] : '';
 	$sbi_cache_cron_am_pm = isset( $settings['cache_cron_am_pm'] ) ? $settings['cache_cron_am_pm'] : '';
 

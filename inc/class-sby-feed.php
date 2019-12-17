@@ -85,6 +85,8 @@ class SBY_Feed
 
 	private $successful_video_api_request_made;
 
+	private $do_page_cache_all;
+
 	/**
 	 * SBY_Feed constructor.
 	 *
@@ -116,6 +118,7 @@ class SBY_Feed
 		// used for errors and the sby_debug report
 		$this->report = array();
 		$this->successful_video_api_request_made = false;
+		$this->do_page_cache_all = false;
 	}
 
 	/**
@@ -175,6 +178,10 @@ class SBY_Feed
 	}
 
 	public function get_channel_cache( $channel ) {
+	    if ( $this->is_pageable() ) {
+	        return false;
+        }
+
 	    $maybe_cache = get_option( SBY_CHANNEL_CACHE_PREFIX . $channel );
 	    if ( $maybe_cache !== false ) {
 		    $maybe_cache = json_decode( $maybe_cache, true );
@@ -440,115 +447,240 @@ class SBY_Feed
 				$term = $term_and_params['term'];
 				$params = array_merge( $params, $term_and_params['params'] );
 
-				$connected_account_for_term = $connected_accounts_for_feed[ $term ];
-				$api_requests_delayed = $sby_posts_manager->are_current_api_request_delays( $connected_account_for_term['channel_id'] );
+				if ( ! $this->is_pageable()
+                     && isset( $params['channel_id'] )
+                     && (! isset( $next_pages[ $term . '_' . $type ] ) || $next_pages[ $term . '_' . $type ] !== 'rss') ) {
+					$rss_connect_playlist_items = new SBY_RSS_Connect( 'playlistItems', $params );
+					$this->add_report( 'RSS call made for ' . $term );
 
-				if ( $connected_account_for_term['expires'] < time() + 5 ) {
-					$new_token_data = SBY_API_Connect::refresh_token( sby_get_account_bottom(), $connected_account_for_term['refresh_token'], sby_get_account_top() );
+					$rss_connect_playlist_items->connect();
 
-					if ( isset( $new_token_data['access_token'] ) ) {
-						$connected_account_for_term['access_token'] = $new_token_data['access_token'];
-						$connected_accounts_for_feed[ $term ]['access_token'] = $new_token_data['access_token'];
-						$connected_account_for_term['expires'] = $new_token_data['expires_in'] + time();
-						$connected_accounts_for_feed[ $term ]['expires'] = $new_token_data['expires_in'] + time();
+					$one_successful_connection = true;
 
-						sby_update_or_connect_account( $connected_account_for_term );
+					$data = $rss_connect_playlist_items->get_data();
 
-						$this->add_report( 'refreshing access token for ' . $connected_account_for_term['channel_id'] );
-					} else {
-						$this->add_report( 'refresh failed for ' . $connected_account_for_term['channel_id'] );
-					}
-                }
+					if ( isset( $data[0] ) ) {
+						$data = array(
+                            'items' => $data
+                        );
+						$post_set = $this->filter_posts( $data, $settings );
 
-				if ( ! $api_requests_delayed
-				     && (! isset( $next_pages[ $term . '_' . $type ] ) || $next_pages[ $term . '_' . $type ] !== false) ) {
+						$this->successful_video_api_request_made = true;
 
-				    $existing_channel_cache = $this->get_channel_cache( $term );
-
-				    if ( $existing_channel_cache ) {
-					    $this->channels_data[ $term ] = $existing_channel_cache;
-				    }
-
-					if ( empty( $this->channels_data[ $term ] ) ) {
-						$channel_data         = array();
-						$api_connect_channels = new SBY_API_Connect( $connected_account_for_term, 'channels', $params );
-
-						$this->add_report( 'api call made for ' . $term . ' - ' . $type );
-
-						$api_connect_channels->connect();
-						if ( ! $api_connect_channels->is_wp_error() && ! $api_connect_channels->is_youtube_error() ) {
-							$channel_data = $api_connect_channels->get_data();
-							$this->set_channel_cache( $term, $channel_data );
-
+						if ( count( $post_set ) > 14 ) {
+							if ( (int)self::get_channel_status( $term ) !== 1 ) {
+								$next_pages[ $term . '_' . $type ] = 'rss';
+								$next_page_found = true;
+							} else {
+								$this->add_report( 'RSS update only for ' . $term );
+								$post_set = $this->merge_cached_posts( $post_set, $term );
+								$next_pages[ $term . '_' . $type ] = false;
+							}
 						} else {
-						    if ( ! $api_connect_channels->is_wp_error() ) {
-							    $return = SBY_API_Connect::handle_youtube_error( $api_connect_channels->get_data(), $connected_account_for_term );
-							    if ( $return && isset( $return['access_token'] ) ) {
-								    $connected_account_for_term['access_token'] = $return['access_token'];
-								    $connected_accounts_for_feed[ $term ]['access_token'] = $return['access_token'];
-								    $connected_account_for_term['expires'] = $return['expires_in'] + time();
-								    $connected_accounts_for_feed[ $term ]['expires'] = $return['expires_in'] + time();
-
-								    sby_update_or_connect_account( $connected_account_for_term );
-								    $this->add_report( 'refreshing access token for ' . $connected_account_for_term['channel_id'] );
-
-								    $sby_api_connect_channel = new SBY_API_Connect( $connected_account_for_term, 'channels', $params );
-								    $sby_api_connect_channel->connect();
-								    if ( ! $sby_api_connect_channel->is_youtube_error() ) {
-									    $channel_data = $sby_api_connect_channel->get_data();
-								    }
-							    } else {
-								    $this->add_report( 'error connecting to channel' );
-							    }
-                            } else {
-							    $api_connect_channels->handle_wp_remote_get_error( $api_connect_channels->get_data() );
-                            }
-
-
+							$next_pages[ $term . '_' . $type ] = false;
 						}
-						$this->channels_data[ $term ] = $channel_data;
+
+						$new_post_sets[] = $post_set;
+
+					}
+                } elseif ( isset( $connected_account_for_term['rss_only'] ) ) {
+					$rss_connect_playlist_items = new SBY_RSS_Connect( 'playlistItems', $params );
+					$this->add_report( 'RSS Only call made for ' . $term );
+
+					$rss_connect_playlist_items->connect();
+
+					$one_successful_connection = true;
+
+					$data = $rss_connect_playlist_items->get_data();
+					$next_pages[ $term . '_' . $type ] = false;
+
+					if ( isset( $data[0] ) ) {
+						$data = array(
+							'items' => $data
+						);
+						$post_set = $this->filter_posts( $data, $settings );
+
+						$this->successful_video_api_request_made = true;
+						$new_post_sets[] = $post_set;
+					}
+				} else {
+					$connected_account_for_term = $connected_accounts_for_feed[ $term ];
+					$api_requests_delayed = $sby_posts_manager->are_current_api_request_delays( $connected_account_for_term['channel_id'] );
+
+					if ( $connected_account_for_term['expires'] < time() + 5 ) {
+						$new_token_data = SBY_API_Connect::refresh_token( sby_get_account_bottom(), $connected_account_for_term['refresh_token'], sby_get_account_top() );
+
+						if ( isset( $new_token_data['access_token'] ) ) {
+							$connected_account_for_term['access_token'] = $new_token_data['access_token'];
+							$connected_accounts_for_feed[ $term ]['access_token'] = $new_token_data['access_token'];
+							$connected_account_for_term['expires'] = $new_token_data['expires_in'] + time();
+							$connected_accounts_for_feed[ $term ]['expires'] = $new_token_data['expires_in'] + time();
+
+							sby_update_or_connect_account( $connected_account_for_term );
+
+							$this->add_report( 'refreshing access token for ' . $connected_account_for_term['channel_id'] );
+						} else {
+							$this->add_report( 'refresh failed for ' . $connected_account_for_term['channel_id'] );
+						}
 					}
 
-					$first_playlist = isset( $this->channels_data[ $term ]['items'][0]['contentDetails']['relatedPlaylists']['uploads'] ) ? $this->channels_data[ $term ]['items'][0]['contentDetails']['relatedPlaylists']['uploads'] : false;
-					if ( $first_playlist ) {
+					if ( ! $api_requests_delayed
+					     && (! isset( $next_pages[ $term . '_' . $type ] ) || $next_pages[ $term . '_' . $type ] !== false) ) {
 
-					    $params = array( 'playlist_id' => $first_playlist );
-						if ( ! empty( $next_pages[ $term . '_' . $type ] ) ) {
-							$params['nextPageToken'] = $next_pages[ $term . '_' . $type ];
+						$existing_channel_cache = $this->get_channel_cache( $term );
+
+						if ( $existing_channel_cache ) {
+							$this->channels_data[ $term ] = $existing_channel_cache;
 						}
 
-						$api_connect_playlist_items = new SBY_API_Connect( $connected_account_for_term, 'playlistItems', $params );
+						if ( empty( $this->channels_data[ $term ] ) ) {
+							$channel_data         = array();
+							$api_connect_channels = new SBY_API_Connect( $connected_account_for_term, 'channels', $params );
 
-						$api_connect_playlist_items->connect();
-						if ( ! $api_connect_playlist_items->is_wp_error() && ! $api_connect_playlist_items->is_youtube_error() ) {
+							$this->add_report( 'channel api call made for ' . $term . ' - ' . $type );
+
+							$api_connect_channels->connect();
+							if ( ! $api_connect_channels->is_wp_error() && ! $api_connect_channels->is_youtube_error() ) {
+								$channel_data = $api_connect_channels->get_data();
+								$channel_id = SBY_Parse::get_channel_id( $channel_data );
+								$this->set_channel_cache( $channel_id, $channel_data );
+
+								if ( isset( $params['channel_name'] ) ) {
+									sby_set_channel_id_from_channel_name( $params['channel_name'], $channel_id );
+									$this->set_channel_cache( $params['channel_name'], $channel_data );
+								}
+
+								$params = array( 'channel_id' => $channel_id );
+								$this->channels_data[ $channel_id ] = $channel_data;
+								$this->channels_data[ $term ] = $channel_data;
+							} else {
+								if ( ! $api_connect_channels->is_wp_error() ) {
+									$return = SBY_API_Connect::handle_youtube_error( $api_connect_channels->get_data(), $connected_account_for_term );
+									if ( $return && isset( $return['access_token'] ) ) {
+										$connected_account_for_term['access_token'] = $return['access_token'];
+										$connected_accounts_for_feed[ $term ]['access_token'] = $return['access_token'];
+										$connected_account_for_term['expires'] = $return['expires_in'] + time();
+										$connected_accounts_for_feed[ $term ]['expires'] = $return['expires_in'] + time();
+
+										sby_update_or_connect_account( $connected_account_for_term );
+										$this->add_report( 'refreshing access token for ' . $connected_account_for_term['channel_id'] );
+
+										$sby_api_connect_channel = new SBY_API_Connect( $connected_account_for_term, 'channels', $params );
+										$sby_api_connect_channel->connect();
+										if ( ! $sby_api_connect_channel->is_youtube_error() ) {
+											$channel_data = $sby_api_connect_channel->get_data();
+											$channel_id = SBY_Parse::get_channel_id( $channel_data );
+											$this->set_channel_cache( $channel_id, $channel_data );
+
+											if ( isset( $params['channel_name'] ) ) {
+												sby_set_channel_id_from_channel_name( $params['channel_name'], $channel_id );
+												$this->set_channel_cache( $params['channel_name'], $channel_data );
+											}
+
+											$params = array( 'channel_id' => $channel_id );
+											$this->channels_data[ $channel_id ] = $channel_data;
+											$this->channels_data[ $term ] = $channel_data;
+
+										}
+									} else {
+										$this->add_report( 'error connecting to channel' );
+									}
+								} else {
+									$api_connect_channels->handle_wp_remote_get_error( $api_connect_channels->get_data() );
+								}
+							}
+						}
+
+						if ( ! $this->is_pageable()
+                                && empty( $next_pages[ $term . '_' . $type ] ) ) {
+							$this->add_report( 'using RSS to get first 15' );
+
+							$rss_connect_playlist_items = new SBY_RSS_Connect( 'playlistItems', $params );
+
+							$rss_connect_playlist_items->connect();
+
 							$one_successful_connection = true;
 
-							$data = $api_connect_playlist_items->get_data();
+							$data = $rss_connect_playlist_items->get_data();
 
-							if ( isset( $data['items'][0] ) ) {
+							if ( isset( $data[0] ) ) {
+								$data = array(
+									'items' => $data
+								);
 								$post_set = $this->filter_posts( $data, $settings );
 
 								$this->successful_video_api_request_made = true;
 
+
+								if ( count( $post_set ) > 14 ) {
+								    if ( (int)self::get_channel_status( $term ) !== 1 ) {
+									    $next_pages[ $term . '_' . $type ] = 'rss';
+									    $next_page_found = true;
+								    } else {
+									    $this->add_report( 'RSS Only' . $term );
+									    $post_set = $this->merge_cached_posts( $post_set, $term );
+									    $next_pages[ $term . '_' . $type ] = false;
+								    }
+                                } else {
+									$next_pages[ $term . '_' . $type ] = false;
+                                }
+
 								$new_post_sets[] = $post_set;
-							}
 
-							$next_page = $api_connect_playlist_items->get_next_page();
-							if ( ! empty( $next_page ) ) {
-								$next_pages[ $term . '_' . $type ] = $next_page;
-								$next_page_found = true;
+							}
+                        } else {
+							$first_playlist = isset( $this->channels_data[ $term ]['items'][0]['contentDetails']['relatedPlaylists']['uploads'] ) ? $this->channels_data[ $term ]['items'][0]['contentDetails']['relatedPlaylists']['uploads'] : false;
+							if ( $first_playlist ) {
+
+								$params = array( 'playlist_id' => $first_playlist );
+								if ( ! empty( $next_pages[ $term . '_' . $type ] ) && $next_pages[ $term . '_' . $type ] !== 'rss' ) {
+									$params['nextPageToken'] = $next_pages[ $term . '_' . $type ];
+								}
+
+								if ( isset( $next_pages[ $term . '_' . $type ] ) && $next_pages[ $term . '_' . $type ] === 'rss' ) {
+									self::update_channel_status( $term, 1 );
+									$this->do_page_cache_all = true;
+									$this->add_report( 'using API request to get first 50 videos' );
+								} else {
+									$this->add_report( 'using API request to get more videos' );
+								}
+
+								$api_connect_playlist_items = new SBY_API_Connect( $connected_account_for_term, 'playlistItems', $params );
+
+								$api_connect_playlist_items->connect();
+
+								if ( ! $api_connect_playlist_items->is_wp_error() && ! $api_connect_playlist_items->is_youtube_error() ) {
+									$one_successful_connection = true;
+									$data = $api_connect_playlist_items->get_data();
+
+									if ( isset( $data['items'][0] ) ) {
+										$post_set = $this->filter_posts( $data, $settings );
+
+										$this->successful_video_api_request_made = true;
+
+										$new_post_sets[] = $post_set;
+									}
+
+									$next_page = $this->is_pageable() ? $api_connect_playlist_items->get_next_page() : false;
+									if ( ! empty( $next_page ) ) {
+										$next_pages[ $term . '_' . $type ] = $next_page;
+										$next_page_found = true;
+									} else {
+										$next_pages[ $term . '_' . $type ] = false;
+									}
+								}
 							} else {
-								$next_pages[ $term . '_' . $type ] = false;
+								$this->add_report( 'no first playlist' );
 							}
-						}
-					} else {
-						$this->add_report( 'no first playlist' );
+
+
+							$this->num_api_calls++;
+                        }
+
 					}
+                }
 
 
-					$this->num_api_calls++;
-
-				}
 
 			}
 		}
@@ -573,6 +705,53 @@ class SBY_Feed
 		}
 	}
 
+	private function is_pageable() {
+	    global $sby_settings;
+
+	    return ! empty( $sby_settings['api_key'] );
+    }
+
+    public function merge_cached_posts( $current_posts, $channel_id ) {
+	    $args = array(
+		    'post_type'		=>	SBY_CPT,
+		    'post_status' => array( 'publish', 'pending', 'draft' ),
+		    'orderby' => 'date',
+		    'order'   => 'DESC',
+		    'posts_per_page' => 80,
+		    'meta_query'	=>	array(
+			    array(
+				    'value'	=>	$channel_id,
+				    'key'	=>	'sby_channel_id'
+			    )
+		    )
+	    );
+	    $feed_videos = new WP_Query( $args );
+
+	    if ( $feed_videos->have_posts() ) {
+		    $posts = array();
+		    while ( $feed_videos->have_posts() ) {
+			    $feed_videos->the_post();
+			    $json = get_post_meta( get_the_ID(), 'sby_json', true );
+
+			    if ( $json ) {
+				    $posts[] = json_decode( $json, true );
+			    }
+		    }
+
+		    wp_reset_postdata();
+		    $this->add_report( 'merging cached posts' );
+
+		    $posts = array_merge( $current_posts, $posts );
+
+		    return $posts;
+	    } else {
+		    $this->add_report( 'no cached posts found' );
+		    wp_reset_postdata();
+
+		    return $current_posts;
+	    }
+    }
+
 	/**
 	 * Connects to the YouTube API and records returned data. Will use channel data if already
      * set by the regular feed
@@ -588,16 +767,27 @@ class SBY_Feed
 	public function set_remote_header_data( $settings, $feed_types_and_terms, $connected_accounts_for_feed ) {
 		$first_user = $this->get_first_user( $feed_types_and_terms );
 		$this->header_data = false;
+		$existing_channel_cache = $this->get_channel_cache( $first_user );
+
+		if ( $existing_channel_cache ) {
+			$this->channels_data[ $first_user ] = $existing_channel_cache;
+			$this->add_report( 'header data for ' . $first_user . ' exists in cache' );
+		}
 
 		if ( isset( $this->channels_data[ $first_user ] ) ) {
 			$this->header_data = $this->channels_data[ $first_user ];
-		} elseif ( isset( $connected_accounts_for_feed[ $first_user ] ) ) {
-			$connection = new SBY_API_Connect( $connected_accounts_for_feed[ $first_user ], 'channels', array() );
+		} elseif ( isset( $feed_types_and_terms['channels'][0] ) ) {
+			$connection = new SBY_API_Connect( sby_get_first_connected_account(), 'channels', $feed_types_and_terms['channels'][0]['params'] );
 
 			$connection->connect();
+			$this->add_report( 'api call made for header - ' . $first_user );
 
 			if ( ! $connection->is_wp_error() && ! $connection->is_youtube_error() ) {
 				$this->header_data = $connection->get_data();
+				$channel_id = SBY_Parse::get_channel_id( $this->header_data );
+				$this->set_channel_cache( $channel_id, $this->header_data );
+				$this->channels_data[ $channel_id ] = $this->header_data;
+				$this->channels_data[ $feed_types_and_terms['channels'][0]['term'] ] = $this->header_data;
 
 				if ( isset( $connected_accounts_for_feed[ $first_user ]['local_avatar'] ) && $connected_accounts_for_feed[ $first_user ]['local_avatar'] ) {
 					$upload = wp_upload_dir();
@@ -740,6 +930,24 @@ class SBY_Feed
 		return false;
 	}
 
+	public static function get_channel_status( $channel ) {
+		$channel_setting = get_option( 'sby_channel_status', array() );
+
+		if ( isset( $channel_setting[ $channel ] ) ) {
+		    return $channel_setting[ $channel ];
+        }
+
+		return 0;
+	}
+
+	public static function update_channel_status( $channel, $status ) {
+	    $channel_setting = get_option( 'sby_channel_status', array() );
+
+	    $channel_setting[ $channel ] = $status;
+
+	    update_option( 'sby_channel_status', $channel_setting, false );
+    }
+
 	/**
 	 * Generates the HTML for the feed if post data is available. Although it seems
 	 * some of the variables ar not used they are set here to hide where they
@@ -843,6 +1051,11 @@ class SBY_Feed
 		}
 		if ( isset( $_GET['sby_debug'] ) ) {
 			$flags[] = 'debug';
+		}
+
+		if ( $this->do_page_cache_all ) {
+			$this->add_report( 'Adding videos to wp_posts ' . count( $this->post_data ) );
+			$flags[] = 'cacheAll';
 		}
 
 		if ( ! empty( $flags ) ) {
@@ -958,6 +1171,14 @@ class SBY_Feed
 		}
 	}
 
+	public function do_page_cache_all() {
+	    return $this->do_page_cache_all;
+    }
+
+    public function successful_video_api_request_made() {
+	    return $this->successful_video_api_request_made;
+    }
+
 	/**
 	 * Adds recorded strings to an array
 	 *
@@ -1017,7 +1238,7 @@ class SBY_Feed
 		$removed = array();
 
 		foreach ( $posts as $post ) {
-			$post_id = SBY_Parse::get_post_id( $post );
+			$post_id = SBY_Parse::get_video_id( $post );
 			if ( ! in_array( $post_id, $ids_in_feed, true ) ) {
 				$ids_in_feed[] = $post_id;
 				$non_duplicate_posts[] = $post;

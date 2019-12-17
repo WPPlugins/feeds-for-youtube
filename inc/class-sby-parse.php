@@ -14,7 +14,11 @@ class SBY_Parse
 	 * @since 1.0
 	 */
 	public static function get_post_id( $post ) {
-		return $post['id'];
+		if ( isset( $post['id'] ) ) {
+			return $post['id'];
+		} else {
+			return SBY_Parse::get_channel_id( $post ) . '_' . SBY_Parse::get_video_id( $post );
+		}
 	}
 
 	public static function get_video_id( $post ) {
@@ -30,10 +34,9 @@ class SBY_Parse
 	 */
 	public static function get_timestamp( $post ) {
 		$timestamp = 0;
-		// contentDetails->videoPublishedAt gives same result
 		if ( isset( $post['snippet']['publishedAt'] ) ) {
-			$remove_plus = trim( str_replace( array( 'T', '+', '.000Z' ), ' ', $post['snippet']['publishedAt'] ) );
-			$timestamp = strtotime( $remove_plus );
+			$remove_extra = str_replace( array( 'T', '+00:00', '.000Z', '+' ), ' ', $post['snippet']['publishedAt'] );
+			$timestamp = strtotime( $remove_extra );
 		}
 
 		return $timestamp;

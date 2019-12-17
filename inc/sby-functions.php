@@ -4,7 +4,6 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 add_shortcode('youtube-feed', 'sby_youtube_feed');
 function sby_youtube_feed( $atts = array() ) {
-
 	$database_settings = sby_get_database_settings();
 	if ( !$database_settings['ajaxtheme'] ) {
 		wp_enqueue_script( 'sby_scripts' );
@@ -14,26 +13,28 @@ function sby_youtube_feed( $atts = array() ) {
 		wp_enqueue_style( 'sby_styles' );
 	}
 
-	if ( empty( $database_settings['connected_accounts'] ) && empty( $database_settings['api_key'] ) ) {
-		$style = current_user_can( 'manage_youtube_feed_options' ) ? ' style="display: block;"' : '';
-		ob_start(); ?>
-        <div id="sbi_mod_error" <?php echo $style; ?>>
-            <span><?php _e('This error message is only visible to WordPress admins', 'youtube-feed' ); ?></span><br />
-            <p><b><?php _e( 'Error: No API key.', 'youtube-feed' ); ?></b>
-            <p><?php _e( 'Please go to the YouTube Feed settings page to enter an API key.', 'youtube-feed' ); ?></p>
-        </div>
-		<?php
-		$html = ob_get_contents();
-		ob_get_clean();
-		return $html;
-	}
-
 	$youtube_feed_settings = new SBY_Settings( $atts, $database_settings );
 	$youtube_feed_settings->set_feed_type_and_terms();
 	$youtube_feed_settings->set_transient_name();
 	$transient_name = $youtube_feed_settings->get_transient_name();
 	$settings = $youtube_feed_settings->get_settings();
 	$feed_type_and_terms = $youtube_feed_settings->get_feed_type_and_terms();
+
+	if ( empty( $database_settings['connected_accounts'] )
+	     && empty( $database_settings['api_key'] )
+         && ! isset( $feed_type_and_terms['channels'][0]['channel_id'] ) ) {
+		$style = current_user_can( 'manage_youtube_feed_options' ) ? ' style="display: block;"' : '';
+		ob_start(); ?>
+        <div id="sbi_mod_error" <?php echo $style; ?>>
+            <span><?php _e('This error message is only visible to WordPress admins', 'youtube-feed' ); ?></span><br />
+            <p><b><?php _e( 'Error: No connected account or API key.', 'youtube-feed' ); ?></b>
+            <p><?php _e( 'Please go to the YouTube Feed settings page to enter an API key or connect an account.', 'youtube-feed' ); ?></p>
+        </div>
+		<?php
+		$html = ob_get_contents();
+		ob_get_clean();
+		return $html;
+	}
 
 	$youtube_feed = new SBY_Feed( $transient_name );
 
@@ -172,7 +173,7 @@ function sby_get_next_post_set() {
 	}
 
 	$youtube_feed_settings->set_feed_type_and_terms();
-	$youtube_feed_settings->set_transient_name();
+	$youtube_feed_settings->set_transient_name( $feed_id );
 	$transient_name = $youtube_feed_settings->get_transient_name();
 
 	if ( $transient_name !== $feed_id ) {
@@ -248,14 +249,24 @@ function sby_get_next_post_set() {
 			$youtube_feed->cache_feed_data( $youtube_feed_settings->get_cache_time_in_seconds(), $settings['backup_cache_enabled'] );
 		}
 	}
-/*
-	$settings['feed_avatars'] = array();
-	if ( $youtube_feed->need_avatars( $settings ) ) {
-		$youtube_feed->set_up_feed_avatars( $youtube_feed_settings->get_connected_accounts_in_feed(), $feed_type_and_terms );
-		$settings['feed_avatars'] = $youtube_feed->get_username_avatars();
+
+	$feed_status = array( 'shouldPaginate' => $youtube_feed->should_use_pagination( $settings, $offset ), );
+
+	$feed_status['cacheAll'] = $youtube_feed->do_page_cache_all();
+
+	$post_data = $youtube_feed->get_post_data();
+
+	if ( $youtube_feed->successful_video_api_request_made() && ! empty( $post_data ) ) {
+		if ( $settings['storage_process'] === 'page' ) {
+			foreach ( $youtube_feed->get_post_data() as $post ) {
+				$wp_post = new SBY_WP_Post( $post, $this->regular_feed_transient_name );
+				$wp_post->update_post();
+			}
+		} elseif ( $settings['storage_process'] === 'background' ) {
+			$feed_status['checkWPPosts'] = true;
+			$feed_status['cacheAll'] = true;
+		}
 	}
-*/
-	$feed_status = array( 'shouldPaginate' => $youtube_feed->should_use_pagination( $settings, $offset ) );
 
 	/*if ( $settings['disable_js_image_loading'] || $settings['imageres'] !== 'auto' ) {
 		global $sby_posts_manager;
@@ -316,6 +327,18 @@ function sby_process_wp_posts() {
 
 	$offset = isset( $_POST['offset'] ) ? (int)$_POST['offset'] : 0;
 
+	$cache_all = isset( $_POST['cache_all'] ) ? $_POST['cache_all'] === 'true' : false;
+
+	if ( $cache_all ) {
+		$database_settings = sby_get_database_settings();
+		$youtube_feed_settings = new SBY_Settings( $atts, $database_settings );
+		$youtube_feed_settings->set_feed_type_and_terms();
+		$youtube_feed_settings->set_transient_name( $feed_id );
+		$transient_name = $youtube_feed_settings->get_transient_name();
+
+		$feed_id = $transient_name;
+    }
+
 	$database_settings = sby_get_database_settings();
 	$sby_settings = new SBY_Settings( $atts, $database_settings );
 
@@ -325,7 +348,11 @@ function sby_process_wp_posts() {
 	if ( $youtube_feed->regular_cache_exists() ) {
 		$youtube_feed->set_post_data_from_cache();
 
-		$posts = array_slice( $youtube_feed->get_post_data(), max( 0, $offset - $settings['minnum'] ), $settings['minnum'] );
+		if ( !$cache_all ) {
+			$posts = array_slice( $youtube_feed->get_post_data(), max( 0, $offset - $settings['minnum'] ), $settings['minnum'] );
+		} else {
+			$posts = $youtube_feed->get_post_data();
+        }
 
 		foreach ( $posts as $post ) {
 			$wp_post = new SBY_WP_Post( $post, $feed_id );
@@ -338,11 +365,54 @@ function sby_process_wp_posts() {
 	//global $sby_posts_manager;
 
 	//$sby_posts_manager->update_successful_ajax_test();
-
+    if ( $cache_all ) {
+        die( 'cache all' );
+    }
 	die( 'check success' );
 }
 add_action( 'wp_ajax_sby_check_wp_submit', 'sby_process_wp_posts' );
 add_action( 'wp_ajax_nopriv_sby_check_wp_submit', 'sby_process_wp_posts' );
+
+function sby_debug_report( $youtube_feed, $feed_id ) {
+
+	if ( ! isset( $_GET['sby_debug'] ) ) {
+		return;
+	}
+
+	?>
+    <p>Status</p>
+    <ul>
+        <li>Time: <?php echo date( "Y-m-d H:i:s", time() ); ?></li>
+		<?php foreach ( $youtube_feed->get_report() as $item ) : ?>
+            <li><?php echo esc_html( $item ); ?></li>
+		<?php endforeach; ?>
+
+    </ul>
+
+	<?php
+	$database_settings = sby_get_database_settings();
+
+	$public_settings_keys = SBY_Settings::get_public_db_settings_keys();
+	?>
+    <p>Settings</p>
+    <ul>
+		<?php foreach ( $public_settings_keys as $key ) : if ( isset( $database_settings[ $key ] ) ) : ?>
+            <li>
+                <small><?php echo esc_html( $key ); ?>:</small>
+				<?php if ( ! is_array( $database_settings[ $key ] ) ) :
+					echo $database_settings[ $key ];
+				else : ?>
+                    <pre>
+<?php var_export( $database_settings[ $key ] ); ?>
+</pre>
+				<?php endif; ?>
+            </li>
+
+		<?php endif; endforeach; ?>
+    </ul>
+	<?php
+}
+add_action( 'sby_before_feed_end', 'sby_debug_report', 11, 2 );
 
 function sby_clear_cache() {
 	//Delete all transients
@@ -450,7 +520,7 @@ function sby_get_first_connected_account() {
 	global $sby_settings;
 	$an_account = array();
 
-	if ( $sby_settings['have_own_tokens'] && ! empty( $sby_settings['api_key'] ) ) {
+	if ( ! empty( $sby_settings['api_key'] ) ) {
 		$an_account = array(
 			'access_token' => '',
 			'refresh_token' => '',
@@ -472,8 +542,11 @@ function sby_get_first_connected_account() {
 		}
 	}
 
-	return $an_account;
+	if ( empty( $an_account ) ) {
+		$an_account = array( 'rss_only' => true );
+	}
 
+	return $an_account;
 }
 
 function sby_get_feed_template_part( $part, $settings = array() ) {
@@ -542,6 +615,25 @@ function sby_get_database_settings() {
 	$defaults = sby_settings_defaults();
 
 	return array_merge( $defaults, $sby_settings );
+}
+
+
+function sby_get_channel_id_from_channel_name( $channel_name ) {
+	$channel_ids = get_option( 'sby_channel_ids', array() );
+
+	if ( isset( $channel_ids[ strtolower( $channel_name ) ] ) ) {
+		return $channel_ids[ strtolower( $channel_name ) ];
+	}
+
+	return false;
+}
+
+function sby_set_channel_id_from_channel_name( $channel_name, $channel_id ) {
+	$channel_ids = get_option( 'sby_channel_ids', array() );
+
+	$channel_ids[ strtolower( $channel_name ) ] = $channel_id;
+
+	update_option( 'sby_channel_ids', $channel_ids, false );
 }
 
 function sby_icon( $icon, $class = '' ) {

@@ -1,6 +1,7 @@
 <?php
 $connected_accounts = $this->get_connected_accounts();
 $connected_channels = array();
+if ( ! empty( $connected_accounts ) ) :
 ?>
 <table class="form-table sbspf_connected-accounts-wrap" role="presentation">
 	<tbody>
@@ -40,3 +41,4 @@ $connected_channels = array();
         </tr>
 	</tbody>
 </table>
+<?php endif; ?>

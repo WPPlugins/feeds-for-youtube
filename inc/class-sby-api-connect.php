@@ -18,6 +18,8 @@ class SBY_API_Connect
 	public function __construct( $connected_account_or_url, $endpoint = '', $params = array() ) {
 		if ( is_array( $connected_account_or_url ) && isset( $connected_account_or_url['access_token'] ) ) {
 			$this->set_url( $connected_account_or_url, $endpoint, $params );
+		} elseif ( is_array( $connected_account_or_url ) ) {
+			$this->set_url( $connected_account_or_url, $endpoint, $params );
 		} elseif ( strpos( $connected_account_or_url, 'https' ) !== false ) {
 			$this->url = $connected_account_or_url;
 		} else {
@@ -130,7 +132,7 @@ class SBY_API_Connect
 	}
 
 	protected function set_url( $connected_account, $endpoint_slug, $params ) {
-		$num = ! empty( $params['num'] ) ? (int)$params['num'] : 50;
+		$num = ! empty( $params['num'] ) && isset( $connected_account['api_key'] ) ? (int)$params['num'] : 50;
 
 		if ( $endpoint_slug === 'tokeninfo' ) {
 			$url = 'https://www.googleapis.com/oauth2/v1/tokeninfo?access_token=' . $connected_account['access_token'];
@@ -141,17 +143,18 @@ class SBY_API_Connect
 			} elseif ( isset( $params['channel_id'] ) ) {
 				$channel_param = 'id=' . $params['channel_id'];
 			}
-			$next_page = '';
-			if ( isset( $params['nextPageToken'] ) ) {
-				$next_page = 'pageToken=' . $params['nextPageToken'];
-			}
+
 			$access_credentials = isset( $connected_account['api_key'] ) ? 'key=' . $connected_account['api_key'] : 'access_token=' . $connected_account['access_token'];
 
-			$url = 'https://www.googleapis.com/youtube/v3/channels?part=id,snippet,contentDetails&'.$channel_param.'&' . $access_credentials . $next_page;
+			$url = 'https://www.googleapis.com/youtube/v3/channels?part=id,snippet,contentDetails&'.$channel_param.'&' . $access_credentials;
 		} elseif ( $endpoint_slug === 'playlistItems' ) {
 			$access_credentials = isset( $connected_account['api_key'] ) ? 'key=' . $connected_account['api_key'] : 'access_token=' . $connected_account['access_token'];
+			$next_page = '';
+			if ( isset( $params['nextPageToken'] ) ) {
+				$next_page = '&pageToken=' . $params['nextPageToken'];
+			}
 
-			$url = 'https://www.googleapis.com/youtube/v3/playlistItems?part=id,snippet&maxResults='.$num.'&playlistId='.$params['playlist_id'].'&' . $access_credentials;
+			$url = 'https://www.googleapis.com/youtube/v3/playlistItems?part=id,snippet&maxResults='.$num.'&playlistId='.$params['playlist_id'].'&' . $access_credentials . $next_page;
 		} else {
 			$channel_param = 'mine=true';
 			if ( isset( $params['username'] ) ) {

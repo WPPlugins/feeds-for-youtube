@@ -1,11 +1,11 @@
-=== Feeds for YouTube ===
+=== Feeds for YouTube (YouTube video, channel, and gallery plugin) ===
 Author: Smash Balloon
 Contributors: smashballoon, craig-at-smash-balloon
 Support Website: http://smashballoon/youtube-feed/
 Tags: YouTube, YouTube feed, YouTube widget, YouTube channel, YouTube gallery
 Requires at least: 3.4
 Tested up to: 5.3
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -72,6 +72,29 @@ We're Smash Balloon; a fun-loving WordPress plugin development company birthed i
 
 To find out more about the team, see [here](https://smashballoon.com/about/ "Team Smash Balloon").
 
+### YouTube Feed Shortcode Settings
+
+You can edit the settings globally for all YouTube feeds on your site using the plugin settings page, but if you want to change settings for specific YouTube feeds then you can do so by using the shortcode settings listed below:
+
+**channel** - Display videos from a YouTube channel. Eg: [youtube-feed channel="smashballoon"]
+**width** - The width of your YouTube feed. Any number with a unit like "px" or "%". Eg: [youtube-feed width="300px"]
+**height** - The height of your YouTube feed. Any number with a unit like "px" or "em". Eg: [youtube-feed height="500px"]
+**background** - Background color for your YouTube feed. Any hex color code. Eg: [youtube-feed background="#f00"]
+**playvideo** - What the user needs to do to play a YouTube video: **onclick**, **automatically**. Eg: [youtube-feed playvideo="onclick"]
+**layout** - How your YouTube videos are displayed visually. Eg: [youtube-feed layout="list"]
+**num** - The number of YouTube videos in the feed. Eg: [youtube-feed num="5"]
+**itemspacing** - The spacing/padding around the YouTube videos in the feed. Any number with a unit like "px" or "em". Eg: [youtube-feed itemspacing="5px"]
+**showheader** - Include a header for this YouTube feed. Eg: [youtube-feed showheader="false"]
+**showdescription**	Include the channel description in the YouTube feed header. Eg: [youtube-feed showdescription="false"]
+**showbutton** - Include a "Load More" button at the bottom of the feed to load more YouTube videos. Eg: [youtube-feed showbutton="false"]
+**buttoncolor** - Background color for the "Load More" button at the bottom of the YouTube feed. Any hex color code Eg: [youtube-feed buttoncolor="#0f0"]
+**buttontextcolor** - Text color for the "Load More" button. Any hex color code. Eg: [youtube-feed buttontextcolor="#00f"]
+**buttontext** - The text that appers on the "Load More" button. Eg: [youtube-feed buttontext=""More Videos""]
+**showsubscribe** - Include a "Subscribe" button at the bottom of the YouTube feed to load more YouTube videos. Eg: [youtube-feed showsubscribe="false"]
+**subscribecolor** - Background color for the YouTube "Subscribe" button. Any hex color code.	Eg: [youtube-feed subscribecolor="#0f0"]
+**subscribetextcolor** - Text color for the YouTube "Subscribe" button. Any hex color code. Eg: [youtube-feed subscribetextcolor="#00f"]
+**subscribetext** - The text that appers on the YouTube "Subscribe" button. Eg: [youtube-feed subscribetext=""Subscribe to My Channel""]
+
 == Installation ==
 1. Install the Feeds for YouTube plugin either via the WordPress plugin directory, or by uploading the files to your web server (in the /wp-content/plugins/ directory).
 2. Activate the plugin through the 'Plugins' menu in WordPress.
@@ -133,6 +156,30 @@ This free plugin has several layout options built into it. Use the settings in t
 
 Yep, you can choose to display between 1-50 YouTube videos in your feed by using the following setting: Feeds for YouTube > Customize > Layout > Number of Videos. The plugin also contains a "Load More" button to allow you to infinitely load more YouTube videos into your feed.
 
+= Will my YouTube gallery be responsive to accommodate mobile visitors? =
+
+Yes. All YouTube feed layouts are completely mobile responsive. Using the plugin's gallery layout will automatically scroll visitors to the YouTube video player to view the video when the video thumbnail is clicked.
+
+= Will videos from my YouTube channel be cached? =
+
+Yes. The Feeds for YouTube plugin will cache all of the posts collected from the YouTube API. Your YouTube videos and information about your YouTube channel can then be retrieved and used for future page loads.
+
+= How do I find the nickname of channel ID for different YouTube channels? =
+
+You can display videos from any YouTube channel using the unique YouTube channel ID. This can be found by viewing the channel page on YouTube and looking at the end of the URL. ex: https://www.youtube.com/channel/UC1a2b3c4D5F6g7i8j9k. You can also use the channel nickname.
+
+= How does the plugin retrieve my YouTube videos? =
+
+The plugin connects to YouTube and requests data about videos from your YouTube channel in three ways: The RSS feed associated with each YouTube Channel, using the Smash Balloon app and the YouTube API, and using an API Key to connect to the YouTube API. The plugin uses each connection type in certain circumstances with the main concern of optimizing API calls overall.
+
+= Will displaying my YouTube channel affect the time it takes to load the page? =
+
+The Feeds for YouTube plugin has a few features to minimize the impact it has on page load time. For example, iframes for playing YouTube videos are not loaded until the feed is interacted with by a visitor. Thumbnails of your YouTube videos are the smallest resolution necessary relative to the size of the feed. Also, these video thumbnails are not loaded until the rest of the content on the page is loaded.
+
+= How often do new videos from my YouTube channel appear in the YouTube gallery? =
+
+By default, the plugin retrieves new YouTube videos for your YouTube gallery once every hour. You can reduce this to as little as 15 minutes if needed. You can even set your YouTube gallery to update using WordPress cron in the background so the caching process is not relying on the page with your YouTube gallery being visited.
+
 == Screenshots ==
 
 1. By default the plugin inherits styles from your theme
@@ -144,6 +191,12 @@ Yep, you can choose to display between 1-50 YouTube videos in your feed by using
 7. To display a YouTube feed just copy and paste the [youtube-feed] shortcode into a widget or page
 
 == Changelog ==
+= 1.0.2 =
+* New: Changed the method used to update feeds to reduce YouTube API requests.
+* Tweak: More posts cached in the wp_posts table when a YouTube API request is made.
+* Tweak: Channel data cached to reduce YouTube API requests.
+* Fix: Error when deactivating and reactivating plugin with background caching enabled.
+
 = 1.0.1 =
 * Fix: Optimized API calls to reduce requests.
 * Fix: Minor bug fixes.

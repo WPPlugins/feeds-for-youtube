@@ -225,14 +225,14 @@ if(!sby_js_exists) {
                                             autoplay = sbyOptions.autoplay;
                                         if (typeof window.sbyLightboxPlayer === 'undefined') {
                                             var args = {
-                                                    host: window.location.protocol + '//www.youtube-nocookie.com',
-                                                    videoId: videoID,
-                                                    playerVars: {
-                                                        modestbranding: 1,
-                                                        rel: 0,
-                                                        autoplay: autoplay
-                                                    },
-                                                };
+                                                host: window.location.protocol + '//www.youtube-nocookie.com',
+                                                videoId: videoID,
+                                                playerVars: {
+                                                    modestbranding: 1,
+                                                    rel: 0,
+                                                    autoplay: autoplay
+                                                },
+                                            };
 
                                             window.sbyLightboxPlayer = new window.YT.Player(playerID, args);
                                         } else {
@@ -337,6 +337,7 @@ if(!sby_js_exists) {
                             favorLocal : (flags.indexOf('favorLocal') > -1),
                             ajaxPostLoad : (flags.indexOf('ajaxPostLoad') > -1),
                             checkWPPosts : (flags.indexOf('checkWPPosts') > -1),
+                            cacheAll : (flags.indexOf('cacheAll') > -1),
                             lightboxEnabled : typeof $self.attr('data-sby-supports-lightbox') !== 'undefined',
                             autoMinRes : 1,
                             general : general
@@ -448,8 +449,8 @@ if(!sby_js_exists) {
             createPlayer: function(playerID,videoID,autoplay,args) {
                 var $self = $(this.el),
                     feed = this;
-                    videoID = typeof videoID !== 'undefined' ? videoID : this.getVideoID($self.find('.sby_item').first());
-                    autoplay = typeof autoplay !== 'undefined' ? autoplay : 0;
+                videoID = typeof videoID !== 'undefined' ? videoID : this.getVideoID($self.find('.sby_item').first());
+                autoplay = typeof autoplay !== 'undefined' ? autoplay : 0;
 
                 if (typeof args === 'undefined') {
                     args = {
@@ -638,12 +639,13 @@ if(!sby_js_exists) {
             },
             sendCheckWPPostsToServer: function() {
                 var feed = this;
-                if (feed.settings.checkWPPosts) {
+                if (feed.settings.checkWPPosts || feed.settings.cacheAll) {
                     var submitData = {
                         action: 'sby_check_wp_submit',
                         feed_id: feed.settings.feedID,
                         atts: feed.settings.shortCodeAtts,
                         offset: $(this.el).find('.sby_item').length,
+                        cache_all: feed.settings.cacheAll
                     };
                     var onSuccess = function(data) {
                         if (data.trim().indexOf('{') === 0) {
@@ -680,6 +682,18 @@ if(!sby_js_exists) {
                         var response = JSON.parse(data);
                         if (feed.settings.debugEnabled) {
                             console.log(response);
+                        }
+                        if (typeof response.feedStatus.cacheAll !== 'undefined'
+                            && response.feedStatus.cacheAll) {
+                            feed.settings.cacheAll = true;
+                        } else {
+                            feed.settings.cacheAll = false;
+                        }
+                        if (typeof response.feedStatus.checkWPPosts !== 'undefined'
+                            && response.feedStatus.checkWPPosts) {
+                            feed.settings.checkWPPosts = true;
+                        } else {
+                            feed.settings.checkWPPosts = false;
                         }
                         feed.appendNewPosts(response.html);
                         feed.addResizedImages(response.resizedImages);

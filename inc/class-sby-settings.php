@@ -64,7 +64,7 @@ class SBY_Settings {
 
 		$this->connected_accounts = isset( $db['connected_accounts'] ) ? $db['connected_accounts'] : array();
 
-		if ( $this->db['have_own_tokens'] && ! empty( $this->db['api_key'] ) ) {
+		if ( ! empty( $this->db['api_key'] ) ) {
 			$this->connected_accounts = array(
 				'own' => array(
 					'access_token' => '',
@@ -82,6 +82,11 @@ class SBY_Settings {
 		}
 
 		$this->settings = wp_parse_args( $atts, $db );
+
+		if ( empty( $this->connected_accounts ) ) {
+			$this->settings['showheader'] = false;
+			$this->connected_accounts = array( 'rss_only' => true );
+		}
 
 		$this->settings['nummobile'] = $this->settings['num'];
 		$this->settings['minnum'] = $this->settings['num'];
@@ -266,12 +271,25 @@ class SBY_Settings {
 
 			foreach ( $channel_array as $channel ) {
 				if ( strpos( $channel, 'UC' ) !== 0 ) {
-					$feed_type_and_terms['channels'][] = array(
-						'term' => $channel,
-						'params' => array(
-							'channel_name' => $channel
-						)
-					);
+					$channel_id = sby_get_channel_id_from_channel_name( $channel );
+					if ( $channel_id ) {
+						$feed_type_and_terms['channels'][] = array(
+							'term' => $channel_id,
+							'params' => array(
+								'channel_id' => $channel_id
+							)
+						);
+						$connected_accounts_in_feed[ $channel_id ] = $an_account;
+					} else {
+						$feed_type_and_terms['channels'][] = array(
+							'term' => $channel,
+							'params' => array(
+								'channel_name' => $channel
+							)
+						);
+						$connected_accounts_in_feed[ $channel ] = $an_account;
+					}
+
 				} else {
 					$feed_type_and_terms['channels'][] = array(
 						'term' => $channel,
@@ -279,8 +297,8 @@ class SBY_Settings {
 							'channel_id' => $channel
 						)
 					);
+					$connected_accounts_in_feed[ $channel ] = $an_account;
 				}
-				$connected_accounts_in_feed[ $channel ] = $an_account;
 			}
 
 		} else {
@@ -320,7 +338,7 @@ class SBY_Settings {
 			if ( $cache_time_unit == 'hours' ) $cache_time_unit = 60*60;
 			if ( $cache_time_unit == 'days' ) $cache_time_unit = 60*60*24;
 
-			$cache_time = max( 3600, $cache_time * $cache_time_unit );
+			$cache_time = max( 900, $cache_time * $cache_time_unit );
 
 			return $cache_time;
 		}

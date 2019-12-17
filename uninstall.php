@@ -16,6 +16,8 @@ if ( ! $sby_preserve_settings ) {
 
 	// clean up options from the database
 	delete_option( 'sby_settings' );
+	delete_option( 'sby_channel_ids' );
+	delete_option( 'sby_channel_status' );
 	delete_option( 'sby_cron_report' );
 	delete_option( 'sby_errors' );
 	delete_option( 'sby_ajax_status' );
@@ -42,6 +44,11 @@ if ( ! $sby_preserve_settings ) {
         DELETE
         FROM $table_name
         WHERE `option_name` LIKE ('%\!sby\_%')
+        " );
+	$wpdb->query( "
+        DELETE
+        FROM $table_name
+        WHERE `option_name` LIKE ('%\~sby\_%')
         " );
 	$wpdb->query( "
         DELETE
