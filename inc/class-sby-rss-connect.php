@@ -32,56 +32,69 @@ class SBY_RSS_Connect
 	}
 
 	public function connect() {
-		$parsed_obj = new SimpleXMLElement( $this->url, null, true );
+		$args = array(
+			'timeout' => 60,
+			'sslverify' => false
+		);
+		$response = wp_remote_get( esc_url_raw( $this->url ), $args );
 
-		$items_array = array();
-		if ( isset( $parsed_obj->entry ) ) {
-			foreach ( $parsed_obj->entry as $video_xml ) {
+		if ( ! is_wp_error( $response ) ) {
+			// certain ways of representing the html for double quotes causes errors so replaced here.
+			$response = $response['body'];
 
-				$this_item_array = array();
+			$parsed_obj = simplexml_load_string( $response );
 
-				$high_thumbnail_url = (string) $video_xml->children( 'http://search.yahoo.com/mrss/' )->group->thumbnail->attributes()->url;
+			$items_array = array();
+			if ( isset( $parsed_obj->entry ) ) {
+				foreach ( $parsed_obj->entry as $video_xml ) {
 
-				$this_item_array['snippet']    = array(
-					'publishedAt'  => (string) $video_xml->published,
-					'channelId'    => (string) $video_xml->children( 'http://www.youtube.com/xml/schemas/2015' )->channelId,
-					'title'        => (string) $video_xml->title,
-					'description'  => (string) $video_xml->children( 'http://search.yahoo.com/mrss/' )->group->description,
-					'thumbnails'   => array(
-						'default'  => array(
-							'url' => (string) str_replace( 'hqdefault.jpg', 'default.jpg', $high_thumbnail_url ),
-						),
-						'medium'   => array(
-							'url' => str_replace( 'hqdefault.jpg', 'mqdefault.jpg', $high_thumbnail_url ),
-						),
-						'high'     => array(
-							'url'    => $high_thumbnail_url,
-							'width'  => (string) $video_xml->children( 'http://search.yahoo.com/mrss/' )->group->thumbnail->attributes()->width,
-							'height' => (string) $video_xml->children( 'http://search.yahoo.com/mrss/' )->group->thumbnail->attributes()->height,
-						),
-						'standard' => array(
-							'url' => str_replace( 'hqdefault.jpg', 'sddefault.jpg', $high_thumbnail_url ),
-						),
-						'maxres'   => array(
-							'url' => str_replace( 'hqdefault.jpg', 'maxresdefault.jpg', $high_thumbnail_url ),
-						),
-					),
-					'channelTitle' => (string) $video_xml->author->name,
-					'resourceId'   => array(
-						'videoId' => (string) $video_xml->children( 'http://www.youtube.com/xml/schemas/2015' )->videoId
-					),
-				);
-				$this_item_array['statistics'] = array(
-					'viewCount'  => (int) $video_xml->children( 'http://search.yahoo.com/mrss/' )->group->community->statistics->attributes()->views,
-					'starRating' => (float) $video_xml->children( 'http://search.yahoo.com/mrss/' )->group->community->starRating->attributes()->average,
-				);
-				$items_array[]                 = $this_item_array;
+					$this_item_array = array();
 
+					$high_thumbnail_url = (string) $video_xml->children( 'http://search.yahoo.com/mrss/' )->group->thumbnail->attributes()->url;
+
+					$this_item_array['snippet']    = array(
+						'publishedAt'  => (string) $video_xml->published,
+						'channelId'    => (string) $video_xml->children( 'http://www.youtube.com/xml/schemas/2015' )->channelId,
+						'title'        => (string) $video_xml->title,
+						'description'  => (string) $video_xml->children( 'http://search.yahoo.com/mrss/' )->group->description,
+						'thumbnails'   => array(
+							'default'  => array(
+								'url' => (string) str_replace( 'hqdefault.jpg', 'default.jpg', $high_thumbnail_url ),
+							),
+							'medium'   => array(
+								'url' => str_replace( 'hqdefault.jpg', 'mqdefault.jpg', $high_thumbnail_url ),
+							),
+							'high'     => array(
+								'url'    => $high_thumbnail_url,
+								'width'  => (string) $video_xml->children( 'http://search.yahoo.com/mrss/' )->group->thumbnail->attributes()->width,
+								'height' => (string) $video_xml->children( 'http://search.yahoo.com/mrss/' )->group->thumbnail->attributes()->height,
+							),
+							'standard' => array(
+								'url' => str_replace( 'hqdefault.jpg', 'sddefault.jpg', $high_thumbnail_url ),
+							),
+							'maxres'   => array(
+								'url' => str_replace( 'hqdefault.jpg', 'maxresdefault.jpg', $high_thumbnail_url ),
+							),
+						),
+						'channelTitle' => (string) $video_xml->author->name,
+						'resourceId'   => array(
+							'videoId' => (string) $video_xml->children( 'http://www.youtube.com/xml/schemas/2015' )->videoId
+						),
+					);
+					$this_item_array['statistics'] = array(
+						'viewCount'  => (int) $video_xml->children( 'http://search.yahoo.com/mrss/' )->group->community->statistics->attributes()->views,
+						'starRating' => (float) $video_xml->children( 'http://search.yahoo.com/mrss/' )->group->community->starRating->attributes()->average,
+					);
+					$items_array[]                 = $this_item_array;
+
+				}
 			}
+
+			$this->response = $items_array;
+
+		} else {
+			$this->response = $response;
 		}
-
-
-		$this->response = $items_array;
 
 	}
 

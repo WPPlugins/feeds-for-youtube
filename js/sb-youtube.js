@@ -52,7 +52,7 @@ if(!sby_js_exists) {
                     var tag = document.createElement("script");
                     var firstScript = document.getElementsByTagName("script")[0];
 
-                    tag.src = "http://www.youtube.com/iframe_api";
+                    tag.src = "https://www.youtube.com/iframe_api";
                     tag.id = youtubeScriptId;
                     firstScript.parentNode.insertBefore(tag, firstScript);
 

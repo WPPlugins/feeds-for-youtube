@@ -61,15 +61,16 @@ function sby_admin_init() {
 			'label' => __( 'Channel', SBY_TEXT_DOMAIN ),
 			'input_type' => 'text',
 			'default' => $first_channel_id,
-			'note' => __( 'Eg: UCNrD5PWitIbhVK8ID or smashballoon.', SBY_TEXT_DOMAIN ),
+			'note' => __( 'Eg: Channel ID or User Name.', SBY_TEXT_DOMAIN ),
 			'tooltip' => '<p><ul>
                                     <li><b>' . __( 'Channel ID or User Name', SBY_TEXT_DOMAIN ).'</b><br>
                                         ' . __( 'You can find the ID or User Name of your YouTube Channel from the URL. In each URL format, the text you need to use is highlighted below:', SBY_TEXT_DOMAIN ).'<br><br>
                                     ' . __( 'URL Format 1:', SBY_TEXT_DOMAIN ).' <code>https://www.youtube.com/channel/<span class="sbspf-highlight">UC1a2b3c4D5F6g7i8j9k</span></code>
                                     <br>
                                     ' . __( 'URL Format 2:', SBY_TEXT_DOMAIN ).' <code>https://www.youtube.com/user/<span class="sbspf-highlight">your_user_name</span></code>
-                                                                        </li>
-                                </ul></p>'
+                                    </li>
+                                </ul>
+                                <span class="sbspf_aside">Note that the "username" example is a legacy feature only available to older accounts.</span></p>'
 		)
 	);
 	$admin->set_feed_types( $types );

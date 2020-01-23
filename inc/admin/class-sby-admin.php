@@ -296,7 +296,8 @@ class SBY_Admin extends SB_YOUTUBE_Admin {
 		$args = array(
 			'title' => __( 'Advanced', $text_domain ),
 			'id' => 'sbspf_advanced',
-			'tab' => 'customize'
+			'tab' => 'customize',
+			'save_after' => true
 		);
 		$this->add_settings_section( $args );
 

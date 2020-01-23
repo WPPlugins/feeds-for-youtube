@@ -211,11 +211,11 @@
         },
         initInfoToggle: function(el) {
             var self = this;
-            el.find('.'+self.plugin +'_ca_show_token').click(function() {
+            el.find('.'+self.plugin +'_ca_show_token').off().click(function() {
                 $(this).closest('.'+self.plugin +'_ca_info').find('.'+self.plugin +'_ca_accesstoken').slideToggle(200);
             });
 
-            el.find('.'+self.plugin +'_ca_token_shortcode').click(function() {
+            el.find('.'+self.plugin +'_ca_token_shortcode').off().click(function() {
                 $(this).closest('.'+self.plugin +'_ca_info').find('.'+self.plugin +'_ca_shortcode').slideToggle(200);
             });
         },

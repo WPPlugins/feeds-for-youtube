@@ -270,7 +270,6 @@
 #sbspf_admin .sbspf_connected_account .sbspf_ca_username span{
     font-size: 10px;
     font-weight: normal;
-    text-transform: uppercase;
     padding: 0;
     margin: 0;
     display: block;
