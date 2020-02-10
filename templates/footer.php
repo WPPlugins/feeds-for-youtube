@@ -9,11 +9,11 @@ $subscribe_url = isset( $posts[0] ) ? SBY_Parse::get_channel_permalink( $posts[0
 $sub_btn_style   = SBY_Display_Elements::get_subscribe_styles( $settings ); // style="background: rgb();color: rgb();"  already escaped
 $sub_btn_classes = strpos( $sub_btn_style, 'background' ) !== false ? ' sby_custom' : '';
 $show_subscribe_button = $settings['showsubscribe'];
-$subscribe_button_text = __( $settings['subscribetext'], 'youtube-feed' );
+$subscribe_button_text = __( $settings['subscribetext'], 'feeds-for-youtube' );
 
 $load_btn_style   = SBY_Display_Elements::get_load_button_styles( $settings ); // style="background: rgb();color: rgb();" already escaped
 $load_btn_classes = strpos( $load_btn_style, 'background' ) !== false ? ' sby_custom' : '';
-$load_button_text = __( $settings['buttontext'], 'youtube-feed' );
+$load_button_text = __( $settings['buttontext'], 'feeds-for-youtube' );
 ?>
 <div class="sby_footer">
 

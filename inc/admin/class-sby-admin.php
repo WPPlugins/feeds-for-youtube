@@ -5,12 +5,187 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class SBY_Admin extends SB_YOUTUBE_Admin {
 
-	public function additional_settings_init() {
-		$text_domain = SBY_TEXT_DOMAIN;
+	public function settings_init() {
+		$text_domain = $this->vars->text_domain();
+
+		$defaults = sby_settings_defaults();
+
+		/**
+		 * Configure Tab
+		 */
+		$args = array(
+			'id' => 'sbspf_types',
+			'tab' => 'configure',
+			'save_after' => 'true'
+		);
+		$this->add_settings_section( $args );
+
+		/* Types */
+		$args = array(
+			'name' => 'type',
+			'section' => 'sbspf_types',
+			'callback' => 'types',
+			'title' => '<label>' . __( 'Feed Type', $text_domain ) .'</label>',
+			'shortcode' => array(
+				'key' => 'channel',
+				'example' => 'smashballoon',
+				'description' => __( 'Display videos from a YouTube channel (channel)', $text_domain ),
+				'display_section' => 'configure'
+			),
+			'types' => $this->types
+		);
+		$this->add_settings_field( $args );
+
+		/* Cache */
+		$args = array(
+			'name' => 'cache',
+			'section' => 'sbspf_types',
+			'callback' => 'cache',
+			'title' => __( 'Check for new posts', $text_domain )
+		);
+		$this->add_settings_field( $args );
+
+		$args = array(
+			'name' => 'preserve_settings',
+			'section' => 'sbspf_types',
+			'callback' => 'checkbox',
+			'title' => __( 'Preserve settings when plugin is removed', $text_domain ),
+			'default' => false,
+			'tooltip_info' => __( 'When removing the plugin your settings are automatically erased. Checking this box will prevent any settings from being deleted. This means that you can uninstall and reinstall the plugin without losing your settings.', $text_domain )
+		);
+		$this->add_settings_field( $args );
+
+		/**
+		 * Customize Tab
+		 */
+		$args = array(
+			'title' => __( 'General', $text_domain ),
+			'id' => 'sbspf_general',
+			'tab' => 'customize',
+			'save_after' => 'true'
+		);
+		$this->add_settings_section( $args );
+
+		/* Width and Height */
+		$select_options = array(
+			array(
+				'label' => '%',
+				'value' => '%'
+			),
+			array(
+				'label' => 'px',
+				'value' => 'px'
+			)
+		);
+
+		$args = array(
+			'name' => 'width',
+			'default' => '100',
+			'section' => 'sbspf_general',
+			'callback' => 'text',
+			'min' => 1,
+			'size' => 4,
+			'title' => __( 'Width of Feed', $text_domain ),
+			'shortcode' => array(
+				'key' => 'width',
+				'example' => '300px',
+				'description' => __( 'The width of your feed. Any number with a unit like "px" or "%".', $text_domain ),
+				'display_section' => 'customize'
+			),
+			'select_name' => 'widthunit',
+			'select_options' => $select_options,
+			'hidden' => array(
+				'callback' => 'checkbox',
+				'name' => 'width_responsive',
+				'label' => __( 'Set to be 100% width on mobile?', $text_domain ),
+				'before' => '<div id="sbspf_width_options">',
+				'after' => '</div>',
+				'tooltip_info' =>  __( 'If you set a width on the feed then this will be used on mobile as well as desktop. Check this setting to set the feed width to be 100% on mobile so that it is responsive.', $text_domain )
+			),
+		);
+		$this->add_settings_field( $args );
+
+		$select_options = array(
+			array(
+				'label' => '%',
+				'value' => '%'
+			),
+			array(
+				'label' => 'px',
+				'value' => 'px'
+			)
+		);
+		$args = array(
+			'name' => 'height',
+			'default' => '',
+			'section' => 'sbspf_general',
+			'callback' => 'text',
+			'min' => 1,
+			'size' => 4,
+			'title' => __( 'Height of Feed', $text_domain ),
+			'shortcode' => array(
+				'key' => 'height',
+				'example' => '500px',
+				'description' => __( 'The height of your feed. Any number with a unit like "px" or "em".', $text_domain ),
+				'display_section' => 'customize'
+			),
+			'select_name' => 'heightunit',
+			'select_options' => $select_options,
+		);
+		$this->add_settings_field( $args );
+
+		$args = array(
+			'name' => 'background',
+			'default' => '',
+			'section' => 'sbspf_general',
+			'callback' => 'color',
+			'title' => __( 'Background Color', $text_domain ),
+			'shortcode' => array(
+				'key' => 'background',
+				'example' => '#f00',
+				'description' => __( 'Background color for the feed. Any hex color code.', $text_domain ),
+				'display_section' => 'customize'
+			),
+		);
+		$this->add_settings_field( $args );
+
+		$args = array(
+			'title' => __( 'Layout', $text_domain ),
+			'id' => 'sbspf_layout',
+			'tab' => 'customize',
+			'save_after' => 'true'
+		);
+		$this->add_settings_section( $args );
+
+		$args = array(
+			'name' => 'layout',
+			'section' => 'sbspf_layout',
+			'callback' => 'layout',
+			'title' => __( 'Layout Type', $text_domain ),
+			'layouts' => $this->layouts,
+			'shortcode' => array(
+				'key' => 'layout',
+				'example' => 'list',
+				'description' => __( 'How your posts are display visually.', $text_domain ),
+				'display_section' => 'layout'
+			)
+		);
+		$this->add_settings_field( $args );
+
+		$select_options = array(
+			array(
+				'label' => 'px',
+				'value' => 'px'
+			),
+			array(
+				'label' => '%',
+				'value' => '%'
+			)
+		);
 
 		$args = array(
 			'name' => 'num',
-			'default' => 8,
+			'default' => $defaults['num'],
 			'section' => 'sbspf_layout',
 			'callback' => 'text',
 			'min' => 1,
@@ -27,16 +202,63 @@ class SBY_Admin extends SB_YOUTUBE_Admin {
 		);
 		$this->add_settings_field( $args );
 
-		$select_options = array(
+		$include_options = array(
 			array(
-				'label' => 'px',
-				'value' => 'px'
+				'label' => __( 'Play Icon', $text_domain ),
+				'value' => 'icon'
 			),
 			array(
-				'label' => '%',
-				'value' => '%'
-			)
+				'label' => __( 'Title', $text_domain ),
+				'value' => 'title',
+				'pro' => true
+			),
+			array(
+				'label' => __( 'User Name', $text_domain ),
+				'value' => 'user',
+				'pro' => true
+			),
+			array(
+				'label' => __( 'Views', $text_domain ),
+				'value' => 'views',
+				'pro' => true
+			),
+			array(
+				'label' => __( 'Date', $text_domain ),
+				'value' => 'date',
+				'pro' => true
+			),
+			array(
+				'label' => __( 'Live Stream Countdown (when applies)', $text_domain ),
+				'value' => 'countdown',
+				'pro' => true
+			),
+			array(
+				'label' => __( 'Stats (like and comment counts)', $text_domain ),
+				'value' => 'stats',
+				'pro' => true
+			),
+			array(
+				'label' => __( 'Description', $text_domain ),
+				'value' => 'description',
+				'pro' => true
+			),
 		);
+		$args = array(
+			'name' => 'include',
+			'default' => $defaults['include'],
+			'section' => 'sbspf_layout',
+			'callback' => 'multi_checkbox',
+			'title' => __( 'Show/Hide', $text_domain ),
+			'shortcode' => array(
+				'key' => 'include',
+				'example' => '"icon"',
+				'description' => __( 'Comma separated list of what video information (title, description, stats) will display in the feed. eg.', $text_domain ) . ' icon',
+				'display_section' => 'customize'
+			),
+			'select_options' => $include_options,
+		);
+		$this->add_settings_field( $args );
+
 		$args = array(
 			'name' => 'itemspacing',
 			'default' => 5,
@@ -289,7 +511,7 @@ class SBY_Admin extends SB_YOUTUBE_Admin {
 			'title' => __( 'Custom JavaScript', $text_domain ),
 			'options' => $select_options,
 			'tooltip_info' => __( 'Enter your own custom JavaScript/jQuery in the box below', $text_domain ),
-            'note' => __( 'Note: Custom JavaScript reruns every time more videos are loaded into the feed', $text_domain )
+			'note' => __( 'Note: Custom JavaScript reruns every time more videos are loaded into the feed', $text_domain )
 		);
 		$this->add_settings_field( $args );
 
@@ -334,96 +556,98 @@ class SBY_Admin extends SB_YOUTUBE_Admin {
 			'callback' => 'checkbox',
 			'title' => __( 'Are you using an AJAX theme?', $text_domain ),
 			'default' => false,
-            'tooltip_info' => __( 'When navigating your site, if your theme uses Ajax to load content into your pages (meaning your page doesn\'t refresh) then check this setting. If you\'re not sure then it\'s best to leave this setting unchecked while checking with your theme author, otherwise checking it may cause a problem.', $text_domain )
+			'tooltip_info' => __( 'When navigating your site, if your theme uses Ajax to load content into your pages (meaning your page doesn\'t refresh) then check this setting. If you\'re not sure then it\'s best to leave this setting unchecked while checking with your theme author, otherwise checking it may cause a problem.', $text_domain )
 		);
 		$this->add_settings_field( $args );
+
 	}
 
 	public function cache( $args ) {
 		$social_network = $this->vars->social_network();
 		$type_selected = isset( $this->settings['caching_type'] ) ? $this->settings['caching_type'] : 'page';
 		$caching_time = isset( $this->settings['caching_time'] ) ? $this->settings['caching_time'] : 1;
-		$cache_time_unit_selected = isset( $this->settings['caching_time_unit'] ) ? $this->settings['caching_time_unit'] : 'hours';
+		$cache_time_unit_selected = isset( $this->settings['cache_time_unit'] ) ? $this->settings['cache_time_unit'] : 'hours';
 		$cache_cron_interval_selected = isset( $this->settings['cache_cron_interval'] ) ? $this->settings['cache_cron_interval'] : '';
 		$cache_cron_time = isset( $this->settings['cache_cron_time'] ) ? $this->settings['cache_cron_time'] : '';
 		$cache_cron_am_pm = isset( $this->settings['cache_cron_am_pm'] ) ? $this->settings['cache_cron_am_pm'] : '';
+
 		?>
-		<div class="sbspf_cache_settings_wrap">
-			<div class="sbspf_row">
-				<input type="radio" name="<?php echo $this->option_name.'[caching_type]'; ?>" class="sbspf_caching_type_input" id="sbspf_caching_type_page" value="page"<?php if ( $type_selected === 'page' ) echo ' checked'?>>
-				<label class="sbspf_radio_label" for="sbspf_caching_type_page"><?php _e ( 'When the page loads', $this->vars->text_domain() ); ?></label>
-				<a class="sbspf_tooltip_link sbspf_tooltip_link" href="JavaScript:void(0);" style="position: relative; top: 2px;"><?php echo $this->default_tooltip_text() ?></a>
-				<p class="sbspf_tooltip sbspf_more_info"><?php echo sprintf( __( "Your %s data is temporarily cached by the plugin in your WordPress database. There are two ways that you can set the plugin to check for new data:<br><br>
-                <b>1. When the page loads</b><br>Selecting this option means that when the cache expires then the plugin will check %s for new posts the next time that the feed is loaded. You can choose how long this data should be cached for. If you set the time to 60 minutes then the plugin will clear the cached data after that length of time, and the next time the page is viewed it will check for new data. <b>Tip:</b> If you're experiencing an issue with the plugin not updating automatically then try enabling the setting labeled <b>'Force cache to clear on interval'</b> which is located on the 'Customize' tab.<br><br>
+        <div class="sbspf_cache_settings_wrap">
+            <div class="sbspf_row">
+                <input type="radio" name="<?php echo $this->option_name.'[caching_type]'; ?>" class="sbspf_caching_type_input" id="sbspf_caching_type_page" value="page"<?php if ( $type_selected === 'page' ) echo ' checked'?>>
+                <label class="sbspf_radio_label" for="sbspf_caching_type_page"><?php _e ( 'When the page loads', $this->vars->text_domain() ); ?></label>
+                <a class="sbspf_tooltip_link" href="JavaScript:void(0);" style="position: relative; top: 2px;"><?php echo $this->default_tooltip_text() ?></a>
+                <p class="sbspf_tooltip sbspf_more_info"><?php echo sprintf( __( "Your %s data is temporarily cached by the plugin in your WordPress database. There are two ways that you can set the plugin to check for new data:<br><br>
+                <b>1. When the page loads</b><br>Selecting this option means that when the cache expires then the plugin will check %s for new posts the next time that the feed is loaded. You can choose how long this data should be cached for with a minimum time of 15 minutes. If you set the time to 60 minutes then the plugin will clear the cached data after that length of time, and the next time the page is viewed it will check for new data. <b>Tip:</b> If you're experiencing an issue with the plugin not updating automatically then try enabling the setting labeled <b>'Force cache to clear on interval'</b> which is located on the 'Customize' tab.<br><br>
                 <b>2. In the background</b><br>Selecting this option means that the plugin will check for new data in the background so that the feed is updated behind the scenes. You can select at what time and how often the plugin should check for new data using the settings below. <b>Please note</b> that the plugin will initially check for data from Instagram when the page first loads, but then after that will check in the background on the schedule selected - unless the cache is cleared.", $this->vars->text_domain() ), $social_network, $social_network ); ?>
-				</p>
-			</div>
-			<div class="sbspf_row sbspf-caching-page-options" style="display: none;">
+                </p>
+            </div>
+            <div class="sbspf_row sbspf-caching-page-options" style="display: none;">
 				<?php _e ( 'Every', $this->vars->text_domain() ); ?>:
-				<input name="<?php echo $this->option_name.'[caching_time]'; ?>" type="text" value="<?php echo esc_attr( $caching_time ); ?>" size="4">
-				<select name="<?php echo $this->option_name.'[caching_time_unit]'; ?>">
+                <input name="<?php echo $this->option_name.'[caching_time]'; ?>" type="text" value="<?php echo esc_attr( $caching_time ); ?>" size="4">
+                <select name="<?php echo $this->option_name.'[caching_time_unit]'; ?>">
                     <option value="minutes"<?php if ( $cache_time_unit_selected === 'minutes' ) echo ' selected'?>><?php _e ( 'Minutes', $this->vars->text_domain() ); ?></option>
                     <option value="hours"<?php if ( $cache_time_unit_selected === 'hours' ) echo ' selected'?>><?php _e ( 'Hours', $this->vars->text_domain() ); ?></option>
-					<option value="days"<?php if ( $cache_time_unit_selected === 'days' ) echo ' selected'?>><?php _e ( 'Days', $this->vars->text_domain() ); ?></option>
-				</select>
-				<a class="sbspf_tooltip_link" href="JavaScript:void(0);"><?php _e ( 'What does this mean?', $this->vars->text_domain() ); ?></a>
-				<p class="sbspf_tooltip sbspf_more_info"><?php echo sprintf( __("Your %s posts are temporarily cached by the plugin in your WordPress database. You can choose how long the posts should be cached for. If you set the time to 1 hour then the plugin will clear the cache after that length of time and check %s for posts again.", $this->vars->text_domain() ), $social_network, $social_network ); ?></p>
-			</div>
+                    <option value="days"<?php if ( $cache_time_unit_selected === 'days' ) echo ' selected'?>><?php _e ( 'Days', $this->vars->text_domain() ); ?></option>
+                </select>
+                <a class="sbspf_tooltip_link" href="JavaScript:void(0);"><?php _e ( 'What does this mean?', $this->vars->text_domain() ); ?></a>
+                <p class="sbspf_tooltip sbspf_more_info"><?php echo sprintf( __("Your %s posts are temporarily cached by the plugin in your WordPress database. You can choose how long the posts should be cached for. If you set the time to 1 hour then the plugin will clear the cache after that length of time and check %s for posts again.", $this->vars->text_domain() ), $social_network, $social_network ); ?></p>
+            </div>
 
-			<div class="sbspf_row">
-				<input type="radio" name="<?php echo $this->option_name.'[caching_type]'; ?>" id="sbspf_caching_type_cron" class="sbspf_caching_type_input" value="background" <?php if ( $type_selected === 'background' ) echo ' checked'?>>
-				<label class="sbspf_radio_label" for="sbspf_caching_type_cron"><?php _e ( 'In the background', $this->vars->text_domain() ); ?></label>
-			</div>
-			<div class="sbspf_row sbspf-caching-cron-options" style="display: block;">
+            <div class="sbspf_row">
+                <input type="radio" name="<?php echo $this->option_name.'[caching_type]'; ?>" id="sbspf_caching_type_cron" class="sbspf_caching_type_input" value="background" <?php if ( $type_selected === 'background' ) echo ' checked'?>>
+                <label class="sbspf_radio_label" for="sbspf_caching_type_cron"><?php _e ( 'In the background', $this->vars->text_domain() ); ?></label>
+            </div>
+            <div class="sbspf_row sbspf-caching-cron-options" style="display: block;">
 
-				<select name="<?php echo $this->option_name.'[cache_cron_interval]'; ?>" id="sbspf_cache_cron_interval">
+                <select name="<?php echo $this->option_name.'[cache_cron_interval]'; ?>" id="sbspf_cache_cron_interval">
                     <option value="30mins"<?php if ( $cache_cron_interval_selected === '30mins' ) echo ' selected'?>><?php _e ( 'Every 30 minutes', $this->vars->text_domain() ); ?></option>
                     <option value="1hour"<?php if ( $cache_cron_interval_selected === '1hour' ) echo ' selected'?>><?php _e ( 'Every hour', $this->vars->text_domain() ); ?></option>
-					<option value="12hours"<?php if ( $cache_cron_interval_selected === '12hours' ) echo ' selected'?>><?php _e ( 'Every 12 hours', $this->vars->text_domain() ); ?></option>
-					<option value="24hours"<?php if ( $cache_cron_interval_selected === '24hours' ) echo ' selected'?>><?php _e ( 'Every 24 hours', $this->vars->text_domain() ); ?></option>
-				</select>
+                    <option value="12hours"<?php if ( $cache_cron_interval_selected === '12hours' ) echo ' selected'?>><?php _e ( 'Every 12 hours', $this->vars->text_domain() ); ?></option>
+                    <option value="24hours"<?php if ( $cache_cron_interval_selected === '24hours' ) echo ' selected'?>><?php _e ( 'Every 24 hours', $this->vars->text_domain() ); ?></option>
+                </select>
 
-				<div id="sbspf-caching-time-settings" style="">
+                <div id="sbspf-caching-time-settings" style="">
 					<?php _e ( 'at', $this->vars->text_domain() ); ?>
-					<select name="<?php echo $this->option_name.'[cache_cron_time]'; ?>" style="width: 80px">
-						<option value="1"<?php if ( (int)$cache_cron_time === 1 ) echo ' selected'?>>1:00</option>
-						<option value="2"<?php if ( (int)$cache_cron_time === 2 ) echo ' selected'?>>2:00</option>
-						<option value="3"<?php if ( (int)$cache_cron_time === 3 ) echo ' selected'?>>3:00</option>
-						<option value="4"<?php if ( (int)$cache_cron_time === 4 ) echo ' selected'?>>4:00</option>
-						<option value="5"<?php if ( (int)$cache_cron_time === 5 ) echo ' selected'?>>5:00</option>
-						<option value="6"<?php if ( (int)$cache_cron_time === 6 ) echo ' selected'?>>6:00</option>
-						<option value="7"<?php if ( (int)$cache_cron_time === 7 ) echo ' selected'?>>7:00</option>
-						<option value="8"<?php if ( (int)$cache_cron_time === 8 ) echo ' selected'?>>8:00</option>
-						<option value="9"<?php if ( (int)$cache_cron_time === 9 ) echo ' selected'?>>9:00</option>
-						<option value="10"<?php if ( (int)$cache_cron_time === 10 ) echo ' selected'?>>10:00</option>
-						<option value="11"<?php if ( (int)$cache_cron_time === 11 ) echo ' selected'?>>11:00</option>
-						<option value="0"<?php if ( (int)$cache_cron_time === 0 ) echo ' selected'?>>12:00</option>
-					</select>
+                    <select name="<?php echo $this->option_name.'[cache_cron_time]'; ?>" style="width: 80px">
+                        <option value="1"<?php if ( (int)$cache_cron_time === 1 ) echo ' selected'?>>1:00</option>
+                        <option value="2"<?php if ( (int)$cache_cron_time === 2 ) echo ' selected'?>>2:00</option>
+                        <option value="3"<?php if ( (int)$cache_cron_time === 3 ) echo ' selected'?>>3:00</option>
+                        <option value="4"<?php if ( (int)$cache_cron_time === 4 ) echo ' selected'?>>4:00</option>
+                        <option value="5"<?php if ( (int)$cache_cron_time === 5 ) echo ' selected'?>>5:00</option>
+                        <option value="6"<?php if ( (int)$cache_cron_time === 6 ) echo ' selected'?>>6:00</option>
+                        <option value="7"<?php if ( (int)$cache_cron_time === 7 ) echo ' selected'?>>7:00</option>
+                        <option value="8"<?php if ( (int)$cache_cron_time === 8 ) echo ' selected'?>>8:00</option>
+                        <option value="9"<?php if ( (int)$cache_cron_time === 9 ) echo ' selected'?>>9:00</option>
+                        <option value="10"<?php if ( (int)$cache_cron_time === 10 ) echo ' selected'?>>10:00</option>
+                        <option value="11"<?php if ( (int)$cache_cron_time === 11 ) echo ' selected'?>>11:00</option>
+                        <option value="0"<?php if ( (int)$cache_cron_time === 0 ) echo ' selected'?>>12:00</option>
+                    </select>
 
-					<select name="<?php echo $this->option_name.'[cache_cron_am_pm]'; ?>" style="width: 50px">
-						<option value="am"<?php if ( $cache_cron_am_pm === 'am' ) echo ' selected'?>><?php _e ( 'AM', $this->vars->text_domain() ); ?></option>
-						<option value="pm"<?php if ( $cache_cron_am_pm === 'pm' ) echo ' selected'?>><?php _e ( 'PM', $this->vars->text_domain() ); ?></option>
-					</select>
-				</div>
+                    <select name="<?php echo $this->option_name.'[cache_cron_am_pm]'; ?>" style="width: 50px">
+                        <option value="am"<?php if ( $cache_cron_am_pm === 'am' ) echo ' selected'?>><?php _e ( 'AM', $this->vars->text_domain() ); ?></option>
+                        <option value="pm"<?php if ( $cache_cron_am_pm === 'pm' ) echo ' selected'?>><?php _e ( 'PM', $this->vars->text_domain() ); ?></option>
+                    </select>
+                </div>
 
 				<?php
-				if ( wp_next_scheduled( 'sby_feed_update' ) ) {
+				if ( wp_next_scheduled( 'sbspf_feed_update' ) ) {
 					$time_format = get_option( 'time_format' );
 					if ( ! $time_format ) {
 						$time_format = 'g:i a';
 					}
 					//
-					$schedule = wp_get_schedule( 'sby_feed_update' );
+					$schedule = wp_get_schedule( 'sbspf_feed_update' );
 					if ( $schedule == '30mins' ) $schedule = __( 'every 30 minutes', $this->vars->text_domain() );
 					if ( $schedule == 'twicedaily' ) $schedule = __( 'every 12 hours', $this->vars->text_domain() );
-					$sbspf_next_cron_event = wp_next_scheduled( 'sby_feed_update' );
-					echo '<p class="sbspf-caching-sched-notice"><span><b>' . __( 'Next check', $this->vars->text_domain() ) . ': ' . date( $time_format, $sbspf_next_cron_event + sby_get_utc_offset() ) . ' (' . $schedule . ')</b> - ' . __( 'Note: Saving the settings on this page will clear the cache and reset this schedule', $this->vars->text_domain() ) . '</span></p>';
+					$sbspf_next_cron_event = wp_next_scheduled( 'sbspf_feed_update' );
+					echo '<p class="sbspf-caching-sched-notice"><span><b>' . __( 'Next check', $this->vars->text_domain() ) . ': ' . date( $time_format, $sbspf_next_cron_event + sbspf_get_utc_offset() ) . ' (' . $schedule . ')</b> - ' . __( 'Note: Saving the settings on this page will clear the cache and reset this schedule', $this->vars->text_domain() ) . '</span></p>';
 				} else {
 					echo '<p style="font-size: 11px; color: #666;">' . __( 'Nothing currently scheduled', $this->vars->text_domain() ) . '</p>';
 				}
 				?>
-			</div>
-		</div>
+            </div>
+        </div>
 		<?php
 	}
 

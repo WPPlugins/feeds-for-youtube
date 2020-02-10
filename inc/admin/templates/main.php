@@ -24,7 +24,7 @@ $slug = $this->get_slug();
 $tabs = $this->get_tabs();
 ?>
 
-<div id="sbspf_admin" class="wrap sbspf-admin" data-sb-plugin="sbspf">
+<div id="sbspf_admin" class="wrap sbspf-admin sby_admin" data-sb-plugin="sbspf">
 	<h1><?php echo esc_html( $plugin_name ); ?></h1>
 
 	<!-- Display the tabs along with styling for the 'active' tab -->
@@ -32,7 +32,7 @@ $tabs = $this->get_tabs();
 		<?php
 		$i = 1;
 		foreach ( $tabs as $tab ) :
-			$title = isset( $tab['numbered_tab'] ) && ! $tab['numbered_tab'] ? __( $tab['title'], 'youtube-feed' ) : $i . '. ' . __( $tab['title'], 'youtube-feed' );
+			$title = isset( $tab['numbered_tab'] ) && ! $tab['numbered_tab'] ? __( $tab['title'], 'feeds-for-youtube' ) : $i . '. ' . __( $tab['title'], 'feeds-for-youtube' );
 			?>
 			<a href="admin.php?page=<?php echo esc_attr( $slug ); ?>&tab=<?php echo esc_attr( $tab['slug'] ); ?>" class="nav-tab <?php if ( $active_tab === $tab['slug'] ){ echo 'nav-tab-active'; } ?>"><?php echo $title; ?></a>
 		<?php
@@ -47,7 +47,7 @@ $tabs = $this->get_tabs();
 	$next_step = $this->next_step();
 	if ( ! empty( $next_step ) ) : ?>
     <p class="sbspf_footer_help">
-        <?php echo sby_admin_icon( 'chevron-right', 'sbspf_small_svg' ) ; ?>&nbsp; <?php _e('Next Step', $text_domain ); ?>: <a href="?page=<?php echo esc_attr( $slug ); ?>&tab=<?php echo esc_attr( $next_step['next_tab'] ); ?>"><?php echo esc_html( __( $next_step['instructions'], 'youtube-feed' ) ); ?></a>
+        <?php echo sby_admin_icon( 'chevron-right', 'sbspf_small_svg' ) ; ?>&nbsp; <?php _e('Next Step', $text_domain ); ?>: <a href="?page=<?php echo esc_attr( $slug ); ?>&tab=<?php echo esc_attr( $next_step['next_tab'] ); ?>"><?php echo esc_html( __( $next_step['instructions'], 'feeds-for-youtube' ) ); ?></a>
     </p>
 	<?php endif; ?>
 

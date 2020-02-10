@@ -353,6 +353,32 @@ class SBY_Display_Elements
 	}
 
 	/**
+	 * A not very elegant but useful method to abstract out how the settings
+	 * work for displaying certain elements in the feed.
+	 *
+	 * @param string $element specific key, view below for supported ones
+	 * @param $settings
+	 *
+	 * @return bool
+	 *
+	 * @since 5.0
+	 */
+	public static function should_show_element( $element, $context, $settings ) {
+		//user, views, date
+		if ( $context === 'item-hover' ) {
+			$include_array = $settings['hoverinclude'];
+		} else {
+			$include_array = $settings['include'];
+		}
+
+		if ( in_array( $element, $include_array, true ) ) {
+			return true;
+		}
+
+		return false;
+	}
+
+	/**
 	 * Returns the html for an icon based on the kind requested
 	 *
 	 * @param string $type kind of icon needed (ex "video" is a play button)
@@ -389,6 +415,12 @@ class SBY_Display_Elements
 				return '<svg aria-hidden="true" focusable="false" data-prefix="fab" data-icon="youtube" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512" class="sby_new_logo svg-inline--fa fa-youtube fa-w-18"><path fill="currentColor" d="M549.655 124.083c-6.281-23.65-24.787-42.276-48.284-48.597C458.781 64 288 64 288 64S117.22 64 74.629 75.486c-23.497 6.322-42.003 24.947-48.284 48.597-11.412 42.867-11.412 132.305-11.412 132.305s0 89.438 11.412 132.305c6.281 23.65 24.787 41.5 48.284 47.821C117.22 448 288 448 288 448s170.78 0 213.371-11.486c23.497-6.321 42.003-24.171 48.284-47.821 11.412-42.867 11.412-132.305 11.412-132.305s0-89.438-11.412-132.305zm-317.51 213.508V175.185l142.739 81.205-142.739 81.201z" class=""></path></svg>';
 			} else {
 				return '<i aria-hidden="true" role="img" class="sby_new_logo fab fa-youtube"></i>';
+			}
+		} elseif ( $type === 'play') {
+			if ( $icon_type === 'svg' ) {
+				return '<svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="play" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" class="svg-inline--fa fa-play fa-w-14"><path fill="currentColor" d="M424.4 214.7L72.4 6.6C43.8-10.3 0 6.1 0 47.9V464c0 37.5 40.7 60.1 72.4 41.3l352-208c31.4-18.5 31.5-64.1 0-82.6z" class=""></path></svg>';
+			} else {
+				return '<i aria-hidden="true" role="img" class="fa fas fa-play"></i>';
 			}
 		} else {
 			return '';

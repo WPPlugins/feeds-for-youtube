@@ -26,7 +26,7 @@
 			<tr>
 				<td><?php echo $setting['key']; ?></td>
 				<td><?php echo $setting['description']; ?></td>
-				<td><code>[<?php echo $slug; ?> <?php echo $setting['key']; ?>="<?php echo $setting['example']; ?>"]</code></td>
+				<td><code>[<?php echo $slug; ?> <?php echo $setting['key']; ?>="<?php echo str_replace('"', '', $setting['example'] ); ?>"]</code></td>
 			</tr>
 		<?php endforeach; ?>
 

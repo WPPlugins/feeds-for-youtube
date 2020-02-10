@@ -739,3 +739,8 @@
 #sbspf_admin .sby_mode_option.sbspf_fade .sbspf_note {
     opacity: 1;
 }
+
+/* Temp Pro */
+.sbspf_multi_checkbox_option.sbspf_pro_only {
+    display: none;
+}

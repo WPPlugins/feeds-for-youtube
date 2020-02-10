@@ -11,6 +11,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	die( '-1' );
 }
+$context = 'item';
 $classes = SBY_Display_Elements::get_item_classes( $settings, $offset );
 $post_id = SBY_Parse::get_post_id( $post );
 $timestamp = SBY_Parse::get_timestamp( $post );
@@ -27,11 +28,14 @@ $title = SBY_Parse::get_video_title( $post );
     <div class="sby_video_thumbnail_wrap">
         <a class="sby_video_thumbnail" href="<?php echo esc_url( $permalink ); ?>" target="_blank" rel="noopener" data-full-res="<?php echo esc_url( $media_full_res ); ?>" data-img-src-set="<?php echo esc_attr( wp_json_encode( $media_all_sizes_json ) ); ?>" data-video-id="<?php echo esc_attr( $video_id ); ?>">
 
-            <div class="sby_thumbail_hover">
+            <div class="sby_thumbnail_hover">
                 <span class="sby_video_title"><?php echo esc_html( $title ); ?></span>
             </div>
 
-            <span class="sby-screenreader"><?php echo sprintf( __( 'YouTube Video %s', 'youtube-feed' ), $post_id ); ?></span>
+            <span class="sby-screenreader"><?php echo sprintf( __( 'YouTube Video %s', 'feeds-for-youtube' ), $post_id ); ?></span>
+	        <?php if ( SBY_Display_Elements::should_show_element( 'icon', $context, $settings ) ) : ?>
+            <span class="sby_play_btn"><?php echo SBY_Display_Elements::get_icon( 'play', 'svg' ); ?></span>
+            <?php endif; ?>
             <img src="<?php echo esc_url( $media_url ); ?>" alt="<?php echo esc_attr( $img_alt ); ?>">
             <span class="sby_loader sby_hidden" style="background-color: rgb(255, 255, 255);"></span>
         </a>

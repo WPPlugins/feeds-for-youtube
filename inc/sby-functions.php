@@ -26,8 +26,8 @@ function sby_youtube_feed( $atts = array() ) {
 		$style = current_user_can( 'manage_youtube_feed_options' ) ? ' style="display: block;"' : '';
 		ob_start(); ?>
         <div id="sbi_mod_error" <?php echo $style; ?>>
-            <span><?php _e('This error message is only visible to WordPress admins', 'youtube-feed' ); ?></span><br />
-            <p><b><?php _e( 'Error: No connected account or API key.', 'youtube-feed' ); ?></b>
+            <span><?php _e('This error message is only visible to WordPress admins', 'feeds-for-youtube' ); ?></span><br />
+            <p><b><?php _e( 'Error: No connected account or API key.', 'feeds-for-youtube' ); ?></b>
             <p><?php _e( 'Please go to the YouTube Feed settings page to enter an API key or connect an account.', 'youtube-feed' ); ?></p>
         </div>
 		<?php

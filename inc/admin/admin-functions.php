@@ -61,7 +61,7 @@ function sby_admin_init() {
 			'label' => __( 'Channel', SBY_TEXT_DOMAIN ),
 			'input_type' => 'text',
 			'default' => $first_channel_id,
-			'note' => __( 'Eg: Channel ID or User Name.', SBY_TEXT_DOMAIN ),
+			'note' => __( 'Eg: Channel ID or User Name', SBY_TEXT_DOMAIN ),
 			'tooltip' => '<p><ul>
                                     <li><b>' . __( 'Channel ID or User Name', SBY_TEXT_DOMAIN ).'</b><br>
                                         ' . __( 'You can find the ID or User Name of your YouTube Channel from the URL. In each URL format, the text you need to use is highlighted below:', SBY_TEXT_DOMAIN ).'<br><br>

@@ -37,26 +37,46 @@ foreach ( $plugins as $plugin_path => $plugin ) {
 <?php
 $options = get_option( $this->get_option_name(), array() );
 foreach ( $options as $key => $val ) {
-	if ( is_array( $val ) ) {
-		foreach ( $val as $key2 => $val2 ) {
-			if ( is_array( $val2 ) ) {
-				foreach ( $val2 as $key3 => $val3 ) {
-					$label = $key3 . ':';
-					$value = isset( $val3 ) ? esc_attr( $val3 ) : 'unset';
-					echo str_pad( $label, 24 ) . $value ."\n";
-				}
-			} else {
-				$label = $key2 . ':';
-				$value = isset( $val2 ) ? esc_attr( $val2 ) : 'unset';
+    if ( $key !== 'connected_accounts' ) {
+	    if ( is_array( $val ) ) {
+		    foreach ( $val as $key2 => $val2 ) {
+			    if ( is_array( $val2 ) ) {
+				    foreach ( $val2 as $key3 => $val3 ) {
+					    $label = $key . ':';
+					    $value = isset( $val3 ) ? esc_attr( $val3 ) : 'unset';
+					    echo str_pad( $label, 24 ) . $value ."\n";
+				    }
+			    } else {
+				    $label = $key . ':';
+				    $value = isset( $val2 ) ? esc_attr( $val2 ) : 'unset';
+				    echo str_pad( $label, 24 ) . $value ."\n";
+			    }
+		    }
+	    } else {
+		    $label = $key . ':';
+		    $value = isset( $val ) ? esc_attr( $val ) : 'unset';
+		    echo str_pad( $label, 24 ) . $value ."\n";
+	    }
+    }
+}
+?>
+
+## Connected Accounts: ##
+<?php
+foreach ( $options['connected_accounts'] as $account ) {
+	foreach ( $account as $key2 => $val2 ) {
+		if ( is_array( $val2 ) ) {
+			foreach ( $val2 as $key3 => $val3 ) {
+				$label = $key3 . ':';
+				$value = isset( $val3 ) ? esc_attr( $val3 ) : 'unset';
 				echo str_pad( $label, 24 ) . $value ."\n";
 			}
+		} else {
+			$label = $key2 . ':';
+			$value = isset( $val2 ) ? esc_attr( $val2 ) : 'unset';
+			echo str_pad( $label, 24 ) . $value ."\n";
 		}
-	} else {
-		$label = $key . ':';
-		$value = isset( $val ) ? esc_attr( $val ) : 'unset';
-		echo str_pad( $label, 24 ) . $value ."\n";
 	}
-
 }
 ?>
 

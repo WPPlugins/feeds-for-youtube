@@ -3,13 +3,13 @@
 Plugin Name: Feeds for YouTube
 Plugin URI: http://smashballoon.com/youtube-feed
 Description: The Feeds for YouTube plugin allows you to display customizable YouTube feeds from any YouTube channel.
-Version: 1.0.3
+Version: 1.1
 Author: Smash Balloon YouTube Team
 Author URI: http://smashballoon.com/
 Text Domain: feeds-for-youtube
 */
 /*
-Copyright 2019 Smash Balloon LLC (email : hey@smashballoon.com)
+Copyright 2020 Smash Balloon LLC (email : hey@smashballoon.com)
 This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
 the Free Software Foundation; either version 2 of the License, or
@@ -26,7 +26,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 if ( ! defined( 'SBYVER' ) ) {
-	define( 'SBYVER', '1.0.3' );
+	define( 'SBYVER', '1.1' );
 }
 if ( ! defined( 'SBY_DBVERSION' ) ) {
 	define( 'SBY_DBVERSION', 1.1 );
@@ -454,8 +454,8 @@ if ( function_exists( 'sby_init' ) ) {
 			'headersize' => 'small',
 			'headeroutside' => false,
 			'showsubscribe' => true,
-			'buttontext' => __( 'Load More...', 'youtube-feed' ),
-			'subscribetext' => __( 'Subscribe', 'youtube-feed' ),
+			'buttontext' => __( 'Load More...', 'feeds-for-youtube' ),
+			'subscribetext' => __( 'Subscribe', 'feeds-for-youtube' ),
 			'caching_type' => 'page',
 			'cache_time' => 1,
 			'cache_time_unit' => 'hours',
@@ -474,6 +474,7 @@ if ( function_exists( 'sby_init' ) ) {
 			'gallerycolsmobile' => 'auto',
 			'gridcols' => 4,
 			'gridcolsmobile' => 'auto',
+			'include' => array( 'title', 'icon', 'user', 'views', 'date', 'countdown', 'description' ),
 		);
 
 		return $defaults;
@@ -489,7 +490,7 @@ if ( function_exists( 'sby_init' ) ) {
 	}
 
 	function sby_text_domain() {
-		load_plugin_textdomain( 'youtube-feed', false, basename( dirname(__FILE__) ) . '/languages' );
+		load_plugin_textdomain( 'feeds-for-youtube', false, basename( dirname(__FILE__) ) . '/languages' );
 	}
 	add_action( 'plugins_loaded', 'sby_text_domain' );
 }
