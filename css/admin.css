@@ -80,7 +80,8 @@
     display: block;
     float: left;
     clear: both;
-    min-width: 808px;
+    width: 808px;
+    max-width: 100%;
     margin: 15px 0 0 0;
     padding: 15px 20px;
 
@@ -122,6 +123,7 @@
     clear: both;
     margin: 20px 0 0 0;
     overflow: hidden;
+    max-width: 100%;
 
     -moz-border-radius: 4px;
     -webkit-border-radius: 4px;
@@ -167,6 +169,30 @@
     width: 100%;
     max-width: 700px;
 }
+
+/* Lock floating on top */
+.sbspf_lock {
+    position: absolute;
+    top: 50%;
+    right: 50%;
+    height: 18px;
+    padding: 4px 10px;
+    background: rgba(255,255,255,1);
+    border-radius: 5px;
+    box-shadow: 0 0 5px 0 rgba(0,0,0,0.1);
+    color: #333;
+    z-index: 99;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    border: 1px solid #333;
+}
+
+.sbspf_lock svg {
+    height: 11px;
+    margin-right: 4px;
+}
+
 /* Types */
 #sbspf_admin .sbspf_row{
     width: 100%;
@@ -580,11 +606,12 @@
     margin-left: 0;
 }
 .sbspf_layout_setting,
-.sbspf_box_setting{
+.sbspf_sub_option_setting{
     margin-bottom: 20px;
 }
 .sbspf_layout_setting:last-child,
-.sbspf_box_setting:last-child {
+.sbspf_box_setting:last-child,
+.sbspf_sub_option_setting:last-child{
     margin-bottom: 0;
 }
 .sbspf_layout_setting label,
@@ -605,13 +632,15 @@
     float: none;
     top: -4px
 }
-.sbspf_layout_cell {
+.sbspf_layout_cell,
+.sbspf_sub_option_cell{
     padding: 0;
     display: inline-block;
     float: left;
     width: 155px;
     padding: 15px 15px 10px 15px;
     margin-right: 10px;
+    margin-bottom: 10px;
     background: #f6f6f6;
     border: 1px solid #ddd;
     -moz-border-radius: 5px;
@@ -623,14 +652,19 @@
     margin-right: 0;
 }
 @media all and (max-width: 1200px){
-    .sbspf_layout_cell{
+    .sbspf_layout_cell,
+    .sbspf_sub_option_cell{
         width: 21%;
         padding: 1%;
         margin-right: 1%;
     }
+    .sbspf_sub_option_cell {
+        width: 30%;
+    }
 }
 @media all and (max-width: 480px){
-    .sbspf_layout_cell{
+    .sbspf_layout_cell,
+    .sbspf_sub_option_cell{
         width: 98%;
         padding: 1%;
         margin: 5px 0;
@@ -642,31 +676,37 @@
     padding-left: 2px;
 }
 .sbspf_layout_cell:hover,
-.sbspf_layout_cell:focus{
+.sbspf_layout_cell:focus,
+.sbspf_sub_option_cell:hover,
+.sbspf_sub_option_cell:focus{
     background: #fcfcfc;
     cursor: pointer;
 }
-.sbspf_layout_cell.sbspf_layout_selected{
+.sbspf_layout_cell.sbspf_layout_selected,
+.sbspf_sub_option_cell.sbspf_sub_option_selected{
     background: #f7faf1;
     border: 1px solid #7ad03a;
 }
-.sbspf_layout_cell h3{
+.sbspf_layout_cell h3
+.sbspf_sub_option_cell h3 {
     font-size: 15px;
     margin-top: 0;
 }
-.sbspf_layout_cell img{
+.sbspf_layout_cell img,
+.sbspf_sub_option_cell img {
     width: 100%;
     border: 1px solid #ddd;
     margin-top: 5px;
 }
-#sbspf_admin .sbspf_layout_settings{
+#sbspf_admin .sbspf_layout_settings,
+#sbspf_admin .sbspf_sub_option_settings{
     float: left;
     clear: both;
     width: 96%;
     max-width: 700px;
 
     padding: 20px 2%;
-    margin: 10px 0;
+    margin: 0 0 10px 0;
     font-size: 13px;
     background: #f9f9f9;
     background: rgba(255,255,255,0.8);
@@ -675,11 +715,13 @@
     -webkit-border-radius: 8px;
     border-radius: 8px;
 }
-.sbspf_layout_setting {
+.sbspf_layout_setting,
+.sbspf_sub_option_setting{
     clear:left;
-    margin-bottom: 10px;
+    margin-bottom: 20px;
 }
-#sbspf_admin .sbspf_layout_options_wrap .sbspf-tooltip{
+#sbspf_admin .sbspf_layout_options_wrap .sbspf-tooltip,
+#sbspf_admin .sbspf_box_setting .sbspf-tooltip{
     width: 98%;
     padding: 10px 1%;
     background: #eee;
@@ -688,6 +730,7 @@
 #sbspf_admin .sbspf_layout_mobile_layout_setting {
     width: auto;
 }
+
 
 /* Display Tab */
 #sbspf_admin table.sbspf_shortcode_table{
@@ -710,6 +753,175 @@
     font-weight: bold;
 }
 
+/* Modal */
+
+#sbspf_modal_overlay{
+    position: fixed;
+    z-index: 999;
+    width: 100%;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+
+    background: rgba(0,0,0,0.3);
+}
+#sbspf_modal_overlay .sbspf_modal{
+    position: absolute;
+    top: 160px;
+    left: 50%;
+    width: 450px;
+
+    margin: 0 0 0 -230px;
+    padding: 20px;
+    background: #fff;
+
+    -webkit-box-shadow: 0 1px 20px rgba(0,0,0,0.2);
+    box-shadow: 0 1px 20px rgba(0,0,0,0.2);
+
+    -moz-border-radius: 3px;
+    -webkit-border-radius: 3px;
+    border-radius: 3px;
+}
+@media all and (max-width: 480px){
+    #sbspf_modal_overlay .sbspf_modal{
+        max-width: 100%;
+        margin: 0 0 0 -50%;
+        box-sizing: border-box;
+    }
+}
+.sbspf_emphasis {
+    display: block;
+    font-size: 16px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+.sbspf_emphasis svg {
+    height: 14px;
+}
+.sbspf_modal_message h3 {
+    font-size: 14px;
+}
+.sbspf_modal .sbspf_modal_close{
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 10px;
+    font-size: 14px;
+    color: #ccc;
+    margin: 0;
+}
+.sbspf_modal .sbspf_modal_close:focus,
+.sbspf_modal .sbspf_modal_close:hover{
+    color: #333;
+}
+/* Pro only notices */
+#sbspf_admin .sbspf_sub_options,
+#sbspf_admin .sbspf_layout_cell,
+#sbspf_admin .sbspf_layout_settings,
+#sbspf_admin .sbspf_disabled_wrap{
+    position: relative;
+}
+#sbspf_admin .sbspf_sub_options:after,
+#sbspf_admin .sbspf_disabled_wrap{
+    clear: both;
+    display: table;
+    content: ""
+}
+#sbspf_admin .sbspf_disabled_wrap{
+    width: 100%;
+    max-width: 520px;
+}
+#sbspf_admin .sby_includes_pro_only .sbspf_pro_tooltip {
+    top: 50%;
+    left: 30px;
+    bottom: auto;
+    margin-top: -96px;
+}
+#sbspf_admin .sbspf-show-pro{
+    margin-top: 10px;
+    text-align: center;
+}
+.sbspf_layout_cell.sbspf_pro_only .sbspf_lock{
+    margin-top: -4px;
+}
+#sbspf_admin .sbspf_layout_cell.sbspf_pro_only .sbspf_pro_tooltip {
+    margin-top: -38px;
+    left: 54px;
+}
+#sbspf_admin .sbspf_pro_only,
+#sbspf_admin .sbspf_pro_only label,
+#sbspf_admin .sbspf_pro_only input,
+#sbspf_admin .sbspf_pro_only select,
+#sbspf_admin .sbspf_pro_only_row,
+#sbspf_admin .sbspf_pro_only_row label,
+#sbspf_admin .sbspf_pro_only_row input,
+#sbspf_admin .sbspf_pro_only_row select{
+    color: #999 !important;
+}
+#sbspf_admin tr.sbspf_pro_only{
+    background: #eacccc;
+}
+.sbspf_lock.sbspf_pro_lock {
+    background: rgba(255,255,255,0.8);
+    color: #666;
+    border: 1px solid #ccc;
+    margin-right: -34px;
+}
+.sbspf_lock.sbspf_pro_lock i {
+    margin-right: 8px;
+}
+#sbspf_admin .sbspf_pro_lock:hover,
+#sbspf_admin .sbspf_pro_lock:hover{
+    background: #fff;
+    border: 1px solid #ccc;
+    color: #333;
+    box-shadow: 0 0 8px 0 rgba(0,0,0,0.15);
+}
+#sbspf_admin .sbspf_pro_tooltip{
+    text-align: center;
+    z-index:99;
+    display: none;
+    position: absolute;
+    bottom: 22px;
+    left: -8px;
+
+    background: #333;
+    color: #eee;
+    width: 90%;
+    padding: 8px 10px 10px 10px;
+    border-radius: 3px;
+    line-height: 1.3;
+    font-size: 12px;
+    width: 190px;
+}
+#sbspf_admin .sbspf_pro_tooltip .fa-caret-down {
+    position: absolute;
+    bottom: -12px;
+    font-size: 20px;
+    left: 49%;
+    color: #333;
+}
+#sbspf_admin .sbspf_layouts .sbspf_pro_tooltip,
+#sbspf_admin .sbspf_sub_options .sbspf_pro_tooltip{
+    left: 284px;
+    top: -21px;
+    bottom: auto;
+    margin-left: -101px;
+}
+#sbspf_admin .sbspf_layouts .sbspf_layout_cell .sbspf_pro_tooltip{
+    left: 84px;
+    top: 32px;
+}
+#sbspf_admin .sbspf_table_key{
+    display: block;
+    float: left;
+    width: 11px;
+    height: 11px;
+    border: 1px solid #999;
+    background: #eacccc;
+    margin: 3px 6px 0 0;
+}
 
 /* SBY Specific */
 #sbspf_admin .sby_mode_option {
@@ -740,7 +952,95 @@
     opacity: 1;
 }
 
-/* Temp Pro */
-.sbspf_multi_checkbox_option.sbspf_pro_only {
-    display: none;
+/* Notices */
+.sby_includes_pro_only .sbspf_lock {
+    left: 100px;
+    right: auto;
+    margin-top: -40px;
+}
+.sbspf_sub_options .sbspf_lock {
+    top: 38px;
+    left: 260px;
+    right: auto;
+}
+.sby_types_disabled_wrap .sbspf_lock {
+    margin-top: -20px;
+}
+#sbspf_admin .sby_types_disabled_wrap .sbspf_pro_tooltip {
+    top: 50%;
+    margin-left: -112px;
+    margin-top: -78px;
+    bottom: auto;
+    left: 50%;
+}
+@media screen and (max-width: 480px) {
+    .sbspf_sub_options .sbspf_lock {
+        top: 60px;
+        left: 50%;
+        margin-left: -40px;
+        right: auto;
+    }
+    #sbspf_admin .sbspf_sub_options .sbspf_pro_tooltip {
+        top: 0px;
+        left: 50%;
+        margin-left: -112px;
+    }
+}
+
+/* Lite Notice */
+@media screen and (max-width: 600px) {
+    #sbspf-notice-bar {
+        display:none !important
+    }
+}
+
+#sbspf-notice-bar {
+    background-color: #DDDDDD;
+    color: #777777;
+    text-align: center;
+    position: relative;
+    padding: 7px;
+    margin-bottom: 0;
+    opacity: 1;
+    transition: all .3s ease-in-out;
+    max-height: 100px;
+    overflow: hidden
+}
+
+#sbspf-notice-bar.out {
+    opacity: .5;
+    max-height: 0
+}
+
+#sbspf-notice-bar a {
+    color: #e34f0e;
+}
+
+#sbspf-notice-bar a:hover {
+    color: #b85a1b
+}
+
+#sbspf-notice-bar .dismiss {
+    position: absolute;
+    top: 0;
+    right: 0;
+    border: none;
+    padding: 5px;
+    margin-top: 1px;
+    background: 0 0;
+    color: #72777c;
+    cursor: pointer
+}
+
+#sbspf-notice-bar .dismiss:before {
+    background: 0 0;
+    color: #72777c;
+    content: "\f335";
+    display: block;
+    font: normal 20px/20px dashicons;
+    speak: none;
+    height: 20px;
+    text-align: center;
+    width: 20px;
+    -webkit-font-smoothing: antialiased
 }

@@ -1,6 +1,7 @@
 (function($){
-    function SbspfAdmin(plugin) {
+    function SbspfAdmin(plugin,$adminEl) {
         this.plugin = plugin;
+        this.$adminEl = $adminEl;
         this.accesstokenSplitter = 'access_token=';
     }
 
@@ -14,6 +15,10 @@
                 self.initClickRemove($(this));
                 self.initInfoToggle($('.'+self.plugin +'_connected_accounts_wrap').last());
             });
+            this.$adminEl.find('.sbspf_type_input').change(function() {
+                self.updateOnSelect($(this));
+            });self.updateOnSelect();
+
 
             self.initAppCredToggle();
 
@@ -131,6 +136,10 @@
             $(cla + '_layout_type').change(function() {
                 self.updateLayoutOptionsDisplay()
             });
+            $(cla + '_sub_option_type').change(function() {
+                self.updateBoxSelectionDisplay()
+            });
+            self.updateBoxSelectionDisplay();
 
             // tooltips
             $(id +'_admin '+ cla + '_tooltip_link').click(function(){
@@ -153,6 +162,11 @@
                 });
                 self.updateFeedWidthDisplay();
             }
+
+            this.afterInit();
+        },
+        afterInit: function() {
+
         },
         addAccessTokenListener: function() {
             var self = this;
@@ -211,11 +225,11 @@
         },
         initInfoToggle: function(el) {
             var self = this;
-            el.find('.'+self.plugin +'_ca_show_token').off().click(function() {
+            el.find('.'+self.plugin +'_ca_show_token').click(function() {
                 $(this).closest('.'+self.plugin +'_ca_info').find('.'+self.plugin +'_ca_accesstoken').slideToggle(200);
             });
 
-            el.find('.'+self.plugin +'_ca_token_shortcode').off().click(function() {
+            el.find('.'+self.plugin +'_ca_token_shortcode').click(function() {
                 $(this).closest('.'+self.plugin +'_ca_info').find('.'+self.plugin +'_ca_shortcode').slideToggle(200);
             });
         },
@@ -298,7 +312,6 @@
                     } else {
                         $('.'+self.plugin +'-waiting').removeClass(self.plugin +'-waiting');
                     }
-                    console.log($(this).attr('data-sby-action'),$(this).attr('data-sby-confirm'));
                 });
             });
         },
@@ -364,6 +377,13 @@
                 $('.'+self.plugin+'_layout_settings.'+self.plugin+'_layout_type_'+$('.'+self.plugin+'_layout_type:checked').val()).show();
             }, 1);
         },
+        updateBoxSelectionDisplay: function() {
+            self = this;
+            setTimeout(function(){
+                $('.'+self.plugin+'_sub_option_settings').hide();
+                $('.'+self.plugin+'_sub_option_settings.'+self.plugin+'_sub_option_type_'+$('.'+self.plugin+'_sub_option_type:checked').val()).show();
+            }, 1);
+        },
         updateFeedWidthDisplay: function() {
             self = this;
             var sbspfFeedWidth = $('#'+self.plugin+'_admin '+'#'+self.plugin+'_settings_width').val(),
@@ -375,6 +395,17 @@
             } else {
                 $sbspfWidthOptions.slideDown();
             }
+        },
+        updateOnSelect: function($changed) {
+            this.$adminEl.find('.sbspf_type_input').each(function() {
+                if ($(this).is(':checked')) {
+                    $(this).closest('.sbspf_type_row').find('.sbspf_onselect').show();
+                } else {
+                    $(this).closest('.sbspf_type_row').find('.sbspf_onselect').hide();
+                }
+            });
+            //console.log($changed.is(':checked'),$changed.closest('.sbspf_type_row').find('.sbspf_onselect').length)
+
         },
         encodeHTML: function(raw) {
             // make sure passed variable is defined
@@ -392,8 +423,9 @@
     };
 
     window.sbspf_admin_init = function() {
-        var plugin = typeof $('.sbspf-admin').attr('data-sb-plugin') !== 'undefined' ? $('.sbspf-admin').attr('data-sb-plugin') : 'sbspf';
-        window.sb = new SbspfAdmin(plugin);
+        var plugin = typeof $('.sbspf-admin').attr('data-sb-plugin') !== 'undefined' ? $('.sbspf-admin').attr('data-sb-plugin') : 'sbspf',
+            $adminEl = $('#sbspf_admin.sby_admin');
+        window.sb = new SbspfAdmin(plugin,$adminEl);
         window.sb.init();
     };
 
@@ -406,8 +438,200 @@
         });
     }
 
-    function SbYoutubeAdmin(plugin) {
-        SbspfAdmin.call(this, plugin);
+    function SbYoutubeAdmin(plugin,$adminEl) {
+        SbspfAdmin.call(this, plugin,$adminEl);
+        this.afterInit = function() {
+            var self = this,
+                id = '#'+this.plugin,
+                cla = '.'+this.plugin;
+
+            // notices
+
+            if (jQuery('#sbspf-notice-bar').length) {
+                jQuery('#wpadminbar').after(jQuery('#sbspf-notice-bar'));
+                jQuery('#wpcontent').css('padding-left', 0);
+                jQuery('#wpbody').css('padding-left', '20px');
+                jQuery('#sbspf-notice-bar').show();
+            }
+
+            jQuery('#sbspf-notice-bar .dismiss').click(function(e) {
+                e.preventDefault();
+                jQuery('#sbspf-notice-bar').remove();
+                var submitData = {
+                    'action' : 'sby_lite_dismiss',
+                    'sbspf_nonce' : sbspf.nonce
+                };
+                var onSuccess = function (data) {
+                };
+                sbAjax(submitData,onSuccess);
+            });
+
+            $('#sbspf_usecustomsearch').change(function() {
+                if ($(this).is(':checked')) {
+                    $('#sbspf_usecustomsearch_reveal').show();
+                } else {
+                    $('#sbspf_usecustomsearch_reveal').hide();
+                }
+            });
+
+            if ($('#sbspf_usecustomsearch').is(':checked')) {
+                $('#sbspf_usecustomsearch_reveal').show();
+            } else {
+                $('#sbspf_usecustomsearch_reveal').hide();
+            }
+
+
+            $('.sbspf_dismiss_button').click(function() {
+                event.preventDefault();
+                $('#sbspf_modal_overlay').remove();
+                var submitData = {
+                    'action' : $(this).attr('data-action')
+                };
+                sbAjax(submitData,function() {});
+            });
+
+            $('.sby_api_key_needed').each(function() {
+                $(this).find('label').append('<span class="sby_api_key_needed_message"><svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="key" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="svg-inline--fa fa-key fa-w-16"><path fill="currentColor" d="M512 176.001C512 273.203 433.202 352 336 352c-11.22 0-22.19-1.062-32.827-3.069l-24.012 27.014A23.999 23.999 0 0 1 261.223 384H224v40c0 13.255-10.745 24-24 24h-40v40c0 13.255-10.745 24-24 24H24c-13.255 0-24-10.745-24-24v-78.059c0-6.365 2.529-12.47 7.029-16.971l161.802-161.802C163.108 213.814 160 195.271 160 176 160 78.798 238.797.001 335.999 0 433.488-.001 512 78.511 512 176.001zM336 128c0 26.51 21.49 48 48 48s48-21.49 48-48-21.49-48-48-48-48 21.49-48 48z" class=""></path></svg> API Key Needed</span>');
+            });
+
+            var proJustHoverHTML = '<a href="https://smashballoon.com/youtube-feed/?utm_source=plugin-free&amp;utm_campaign=sby" target="_blank" class="sbspf_lock sbspf_pro_lock"><i class="fa fa-rocket"></i>Pro</a>',
+                proLockHTML = '<p class="sbspf_pro_tooltip" style="display: none;">Upgrade to the Pro version to unlock this feature<i class="fa fa-caret-down" aria-hidden="true"></i></p>' + proJustHoverHTML,
+                proAvailableHTML = '<span class="sbspf_note"> - <a href="https://smashballoon.com/youtube-feed/?utm_source=plugin-free&amp;utm_campaign=sby" target="_blank">Available in Pro version</a></span>';
+
+            $('.sbspf_pro_only').each(function() {
+                if (jQuery(this).closest('td').find('.sbspf_sub_options').length) {
+                    if (!jQuery(this).closest('td').find('.sbspf_lock').length) {
+                        jQuery(this).closest('td').find('.sbspf_sub_options').append(proLockHTML);
+                    }
+                    jQuery(this).closest('td').find('input,select,textarea').each(function() {
+                        if (typeof jQuery(this).attr('name') !== 'undefined') {
+                            jQuery(this).attr('name',jQuery(this).attr('name').replace('sb','demosb'));
+                        }
+                    });
+                    if (jQuery(this).html() === '') {
+                        jQuery(this).closest('tr').addClass('sbspf_pro_only_row');
+                        if (jQuery(this).html() === '') {
+                            jQuery(this).remove();
+                        }
+                    }
+                } else if (jQuery(this).hasClass('sbspf_layout_cell')) {
+                    if (!jQuery(this).find('.sbspf_lock').length) {
+                        jQuery(this).append(proJustHoverHTML);
+                        jQuery(this).find('img').css('opacity', .4);
+                    }
+                } else if (jQuery(this).hasClass('sbspf_layout_settings')){
+                    if (!jQuery(this).find('.sbspf_lock').length) {
+                        jQuery(this).find('.sbspf_layout_setting').first().append('<span class="sbspf_note"><a href="https://smashballoon.com/youtube-feed/?utm_source=plugin-free&amp;utm_campaign=sby" target="_blank">Upgrade to Pro to enable the carousel layout</a></span>');
+                        jQuery(this).find('input,select,textarea').attr('disabled','true');
+                    }
+                } else {
+                    if (jQuery(this).closest('td').find('.sbspf_single_checkbox').length
+                        && ! jQuery(this).closest('td').find('.sbspf_lock').length){
+                        jQuery(this).closest('tr').addClass('sbspf_pro_only_row');
+                        jQuery(this).closest('tr').find('.sbspf_single_checkbox').next('label').after(proAvailableHTML);
+                        if (jQuery(this).html() === '') {
+                            jQuery(this).remove();
+                        }
+                    } else if (jQuery(this).closest('td').find('select.sbspf_pro_only').length
+                        && ! jQuery(this).closest('td').find('.sbspf_lock').length){
+                        jQuery(this).closest('tr').addClass('sbspf_pro_only_row');
+                        jQuery(this).closest('tr').find('select.sbspf_pro_only').after(proAvailableHTML);
+                        if (jQuery(this).html() === '') {
+                            jQuery(this).remove();
+                        }
+                    }else if (jQuery(this).find('input[type=checkbox]').length) {
+                        var $closestTD = jQuery(this).closest('td');
+                        jQuery(this).find('input').attr('disabled','true');
+                        if (jQuery(this).find('input').is(':checked')) {
+                            var $clone = jQuery(this).find('input').clone();
+                            $clone.removeAttr('disabled').removeAttr('checked').attr('type','hidden');
+                            jQuery(this).append($clone);
+                        }
+                        jQuery(this).find('input').removeAttr('checked');
+                        if (!$closestTD.find('.sbspf_disabled_wrap').length) {
+                            $closestTD.append('<div class="sbspf_disabled_wrap sby_includes_pro_only"></div>');
+                            $closestTD.find('.sby_includes_pro_only').append('<span class="sbspf_note"><a href="https://smashballoon.com/youtube-feed/?utm_source=plugin-free&amp;utm_campaign=sby" target="_blank">Upgrade to Pro to display video descriptions, dates, statistics, live streaming information, and more.</a></span>');
+                        }
+                    }
+
+                }
+            });
+
+            var $closestTD = $('.sbspf_row.sbspf_type_row').first().closest('td');
+            $closestTD.append('<div class="sbspf_disabled_wrap sby_types_disabled_wrap">'+proLockHTML+'</div>');
+
+            $('.sbspf_type_row').each(function() {
+                if ($(this).find('.sbspf_type_input').attr('value') !== 'channel') {
+                    $('.sbspf_disabled_wrap').append($(this));
+                    $(this).find('input').attr('disabled',true);
+                } else {
+                    $(this).find('input').removeAttr('disabled');
+                }
+            });
+
+            $('.sbspf_pro_section').each(function() {
+                if ($(this).find('.sbspf_pro_reveal').length) {
+                    $(this).find('h2').first().after($(this).find('.sbspf_pro_reveal'));
+                    $(this).find('tr').addClass('sbspf_pro_only_row');
+                    var $table = $(this).find('table');
+                    $table.hide();
+                    $(this).find('.sbspf-show-pro').click(function(event){
+                        event.preventDefault();
+                        $table.toggle();
+                    });
+                    jQuery(this).find('input,select,textarea').each(function() {
+                        if (typeof jQuery(this).attr('name') !== 'undefined') {
+                            jQuery(this).attr('name',jQuery(this).attr('name').replace('sb','demosb'));
+                        }
+                    });
+                }
+            });
+
+            jQuery('.sbspf_pro_lock').hover(function(){
+                jQuery(this).siblings('.sbspf_pro_tooltip').show();
+            }, function(){
+                jQuery('.sbspf_pro_tooltip').hide();
+            });
+
+        };
+
+        this.toggleCustomDateField = function() {
+            if ($('#sby_settings_dateformat').val() === 'custom') {
+                $('.sby_customdate_wrap').slideDown();
+            } else {
+                $('.sby_customdate_wrap').slideUp();
+            }
+        };
+
+        this.toggleAPIKeyWarnings = function() {
+            if ($('#sby_api_key').val() !== '') {
+                if ($('.sby_disabled_wrap').length) {
+                    var $closestTD = $('.sbspf_row.sbspf_type_row').first().closest('td');
+                    $('.sbspf_type_row').each(function() {
+                        if ($(this).find('.sbspf_type_input').attr('value') !== 'channel') {
+                            $closestTD.append($(this));
+                            $(this).find('input').removeAttr('disabled');
+                        }
+                    });
+                    $('.sby_disabled_wrap').remove();
+                }
+
+
+            } else if (!$('.sby_disabled_wrap').length) {
+                var $closestTD = $('.sbspf_row.sbspf_type_row').first().closest('td');
+                $closestTD.append('<div class="sby_disabled_wrap sbspf_fade"><div class="sbspf_lock"><svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="key" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="svg-inline--fa fa-key fa-w-16"><path fill="currentColor" d="M512 176.001C512 273.203 433.202 352 336 352c-11.22 0-22.19-1.062-32.827-3.069l-24.012 27.014A23.999 23.999 0 0 1 261.223 384H224v40c0 13.255-10.745 24-24 24h-40v40c0 13.255-10.745 24-24 24H24c-13.255 0-24-10.745-24-24v-78.059c0-6.365 2.529-12.47 7.029-16.971l161.802-161.802C163.108 213.814 160 195.271 160 176 160 78.798 238.797.001 335.999 0 433.488-.001 512 78.511 512 176.001zM336 128c0 26.51 21.49 48 48 48s48-21.49 48-48-21.49-48-48-48-48 21.49-48 48z" class=""></path></svg>API Key Needed</div></div>');
+
+                $('.sbspf_type_row').each(function() {
+                    if ($(this).find('.sbspf_type_input').attr('value') !== 'channel') {
+                        $('.sby_disabled_wrap').append($(this));
+                        $(this).find('input').attr('disabled',true);
+                    } else {
+                        $(this).find('input').removeAttr('disabled');
+                    }
+                });
+            }
+
+        };
 
         this.addAccessTokenListener = function () {
             var self = this;
@@ -508,8 +732,9 @@
 
 
     window.sby_admin_init = function() {
-        var plugin = typeof $('.sbspf-admin').attr('data-sb-plugin') !== 'undefined' ? $('.sbspf-admin').attr('data-sb-plugin') : 'sbspf';
-        window.sb = new SbYoutubeAdmin(plugin);
+        var plugin = typeof $('.sbspf-admin').attr('data-sb-plugin') !== 'undefined' ? $('.sbspf-admin').attr('data-sb-plugin') : 'sbspf',
+            $adminEl = $('#sbspf_admin.sby_admin');
+        window.sb = new SbYoutubeAdmin(plugin,$adminEl);
         window.sb.init();
     };
 

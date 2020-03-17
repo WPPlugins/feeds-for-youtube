@@ -4,8 +4,8 @@ Contributors: smashballoon, craig-at-smash-balloon
 Support Website: http://smashballoon/youtube-feed/
 Tags: YouTube, YouTube feed, YouTube widget, YouTube channel, YouTube gallery
 Requires at least: 3.4
-Tested up to: 5.3
-Stable tag: 1.1
+Tested up to: 5.4
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -192,6 +192,15 @@ By default, the plugin retrieves new YouTube videos for your YouTube gallery onc
 7. To display a YouTube feed just copy and paste the [youtube-feed] shortcode into a widget or page
 
 == Changelog ==
+= 1.1.1 =
+* Tested with upcoming WordPress 5.4 update.
+* New: Added setting for using custom templates for feed HTML.
+* Tweak: Added CSS to help feeds work better with certain themes.
+* Tweak: Used a higher resolution image file if optimum resolution was not available from the API.
+* Fix: "include=" shortcode setting would cause play icon to never show.
+* Fix: Fast response from YouTube player API would cause the players to load along with the page when not necessary.
+* Fix: Background caching was not updating feed caches.
+
 = 1.1 =
 * New: Several improvements to the lightbox for YouTube grid feeds were made including a video index indicator, navigation arrows moved to the outside of the YouTube video, and a close button.
 * New: Added play button icon that displays on top of YouTube video thumbnails. Disable this on the "Customize" tab.

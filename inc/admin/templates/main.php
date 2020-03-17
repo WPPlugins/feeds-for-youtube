@@ -25,6 +25,18 @@ $tabs = $this->get_tabs();
 ?>
 
 <div id="sbspf_admin" class="wrap sbspf-admin sby_admin" data-sb-plugin="sbspf">
+	<?php
+	$lite_notice_dismissed = get_transient( 'youtube_feed_dismiss_lite' );
+
+	if ( ! $lite_notice_dismissed ) :
+		?>
+        <div id="sbspf-notice-bar" style="display:none">
+            <span class="sbspf-notice-bar-message"><?php _e( 'You\'re using Feeds for YouTube Lite. To unlock more features consider <a href="https://smashballoon.com/youtube-feed/?utm_source=WordPress&utm_campaign=youtubeliteplugin&utm_medium=notice-bar" target="_blank" rel="noopener noreferrer">upgrading to Pro</a>.', $text_domain ); ?></span>
+            <button type="button" class="dismiss" title="<?php _e( 'Dismiss this message.', $text_domain ); ?>" data-page="overview">
+            </button>
+        </div>
+	<?php endif; ?>
+
 	<h1><?php echo esc_html( $plugin_name ); ?></h1>
 
 	<!-- Display the tabs along with styling for the 'active' tab -->

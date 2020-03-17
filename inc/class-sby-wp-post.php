@@ -16,7 +16,7 @@ class SBY_WP_Post
 		$this->feed_id = $feed_id;
 	}
 
-	public function update_post() {
+	public function update_post( $status = 'draft' ) {
 		if ( ! $this->get_wp_post_id() ) {
 			$postarr = array(
 				'post_title' => SBY_Parse::get_video_title( $this->youtube_api_data ),
@@ -24,7 +24,7 @@ class SBY_WP_Post
 				'post_type' => SBY_CPT,
 				'post_date' => date( 'Y-m-d H:i:s', SBY_Parse::get_timestamp( $this->youtube_api_data ) + sby_get_utc_offset() ),
 				'post_date_gmt' => date( 'Y-m-d H:i:s', SBY_Parse::get_timestamp( $this->youtube_api_data ) ),
-				'post_status' => 'draft'
+				'post_status' => $status
 			);
 			$wp_post_id = wp_insert_post( $postarr );
 
@@ -48,15 +48,68 @@ class SBY_WP_Post
 		update_post_meta( $this->wp_post_id, $prefix . 'feed_id', sby_strip_after_hash( $this->feed_id ) );
 		update_post_meta( $this->wp_post_id, $prefix . 'channel_id', SBY_Parse::get_channel_id( $this->youtube_api_data ) );
 		update_post_meta( $this->wp_post_id, $prefix . 'channel_title', SBY_Parse::get_channel_title( $this->youtube_api_data ) );
+		update_post_meta( $this->wp_post_id, $prefix . 'description', SBY_Parse::get_caption( $this->youtube_api_data ) );
 		update_post_meta( $this->wp_post_id, $prefix . 'last_updated', date( 'Y-m-d H:i:s' ) );
 		update_post_meta( $this->wp_post_id, $prefix . 'thumbnails', SBY_Parse::get_media_src_set( $this->youtube_api_data ) );
 		update_post_meta( $this->wp_post_id, $prefix . 'youtube_publish_date', date( 'Y-m-d H:i:s', SBY_Parse::get_timestamp( $this->youtube_api_data ) ) );
-
+		if ( class_exists( 'SBY_Parse_Pro' ) ) {
+			update_post_meta( $this->wp_post_id, $prefix . 'live_broadcast_content', SBY_Parse_Pro::get_live_broadcast_content( $this->youtube_api_data ) );
+		}
 		$post_array = $this->youtube_api_data;
 		array_walk_recursive( $post_array, 'sby_replace_double_quotes' );
 		update_post_meta( $this->wp_post_id, $prefix . 'json', wp_json_encode( $post_array ) );
 
 		return true;
+	}
+
+	public function post_content_description_is_incomplete() {
+		$content = get_the_content( '', false, $this->get_wp_post_id() );
+
+		return (strpos( $content, '<!-- sby:description-incomplete -->' ) !== false);
+	}
+
+	public function update_video_details() {
+		if ( empty( $this->youtube_api_data['statistics'] ) ) {
+			return false;
+		}
+
+		$post_id = $this->get_wp_post_id();
+
+		if ( $post_id ) {
+			$prefix = 'sby_';
+
+			if ( class_exists( 'SBY_Parse_Pro' ) ) {
+				update_post_meta( $post_id, $prefix . 'comment_count', SBY_Parse_Pro::get_comment_count( $this->youtube_api_data ) );
+				update_post_meta( $post_id, $prefix . 'view_count', SBY_Parse_Pro::get_view_count( $this->youtube_api_data ) );
+				update_post_meta( $post_id, $prefix . 'like_count', SBY_Parse_Pro::get_like_count( $this->youtube_api_data ) );
+				update_post_meta( $post_id, $prefix . 'scheduled_start_time', date( 'Y-m-d H:i:s', SBY_Parse_Pro::get_scheduled_start_timestamp( $this->youtube_api_data ) )  );
+				update_post_meta( $post_id, $prefix . 'actual_start_time', date( 'Y-m-d H:i:s', SBY_Parse_Pro::get_actual_start_timestamp( $this->youtube_api_data ) )  );
+				update_post_meta( $post_id, $prefix . 'actual_end_time', date( 'Y-m-d H:i:s', SBY_Parse_Pro::get_actual_end_timestamp( $this->youtube_api_data ) )  );
+			}
+
+			update_post_meta( $post_id, $prefix . 'last_details_check_time', date( 'Y-m-d H:i:s' ) );
+			$description = SBY_Parse::get_caption( $this->youtube_api_data );
+			if ( ! empty( $description ) ) {
+				update_post_meta( $post_id, $prefix . 'description', $description );
+				if ( $this->post_content_description_is_incomplete() ) {
+					$this->update_content();
+				}
+			}
+			return true;
+		}
+
+		return false;
+	}
+	public function update_content() {
+		$my_post = array();
+		$my_post['ID'] = $this->get_wp_post_id();
+		$my_post['post_content'] = $this->get_post_content( true );
+
+		wp_update_post( $my_post );
+	}
+
+	public static function maybe_get_channel_id_for_name( $name ) {
+
 	}
 
 	public static function maybe_get_channel_id_for_channel_title( $title ) {
@@ -97,7 +150,13 @@ class SBY_WP_Post
 		}
 	}
 
-	protected function get_post_content() {
-		return '['.SBY_SLUG.'-single]';
+	protected function get_post_content( $override = false ) {
+		$description = SBY_Parse::get_caption( $this->youtube_api_data );
+		$flag = '';
+		if ( ! $override && substr( $description, -3 ) === '...' ) {
+			$flag = '<!-- sby:description-incomplete -->';
+		}
+
+		return '['.SBY_SLUG.'-single]<!-- sby:description-start -->' . wp_kses_post( $description ) . '<!-- sby:description-end -->' . $flag;
 	}
 }

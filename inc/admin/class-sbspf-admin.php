@@ -25,6 +25,8 @@ class SB_YOUTUBE_Admin {
 
 	protected $option_name;
 
+	protected $pro_only;
+
 	protected $types;
 
 	protected $layouts;
@@ -51,6 +53,7 @@ class SB_YOUTUBE_Admin {
 		}
 		$this->settings = $settings;
 		$this->option_name = $option_name;
+		$this->pro_only = array();
 		$this->false_fields = array();
 		$this->textarea_fields = array();
 		$this->display_your_feed_sections = array();
@@ -78,9 +81,166 @@ class SB_YOUTUBE_Admin {
 	public function init() {
 		add_action( 'admin_menu', array( $this, 'create_menus' ) );
 		add_action( 'admin_init', array( $this, 'settings_init' ) );
+		add_action( 'admin_init', array( $this, 'additional_settings_init' ) );
+
 	}
 
 	public function settings_init() {
+		$text_domain = $this->vars->text_domain();
+		/**
+		 * Configure Tab
+		 */
+		$args = array(
+			'id' => 'sbspf_types',
+			'tab' => 'configure',
+			'save_after' => 'true'
+		);
+		$this->add_settings_section( $args );
+
+		/* Types */
+		$args = array(
+			'name' => 'type',
+			'section' => 'sbspf_types',
+			'callback' => 'types',
+			'title' => '<label>' . __( 'Feed Type', $text_domain ) .'</label>',
+			'shortcode' => array(
+				'key' => 'type',
+				'example' => 'channel',
+				'description' => __( 'Type of feed to display', $text_domain ) . ' e.g. channel, playlist, search, favorites, live',
+				'display_section' => 'configure'
+			),
+			'types' => $this->types
+		);
+		$this->add_settings_field( $args );
+
+		/* Cache */
+		$args = array(
+			'name' => 'cache',
+			'section' => 'sbspf_types',
+			'callback' => 'cache',
+			'title' => __( 'Check for new posts', $text_domain )
+		);
+		$this->add_settings_field( $args );
+
+		/**
+		 * Customize Tab
+		 */
+		$args = array(
+			'title' => __( 'General', $text_domain ),
+			'id' => 'sbspf_general',
+			'tab' => 'customize',
+			'save_after' => 'true'
+		);
+		$this->add_settings_section( $args );
+
+		/* Width and Height */
+		$select_options = array(
+			array(
+				'label' => '%',
+				'value' => '%'
+			),
+			array(
+				'label' => 'px',
+				'value' => 'px'
+			)
+		);
+
+		$args = array(
+			'name' => 'width',
+			'default' => '100',
+			'section' => 'sbspf_general',
+			'callback' => 'text',
+			'min' => 1,
+			'size' => 4,
+			'title' => __( 'Width of Feed', $text_domain ),
+			'shortcode' => array(
+				'key' => 'width',
+				'example' => '300px',
+				'description' => __( 'The width of your feed. Any number with a unit like "px" or "%".', $text_domain ),
+				'display_section' => 'customize'
+			),
+			'select_name' => 'widthunit',
+			'select_options' => $select_options,
+			'hidden' => array(
+				'callback' => 'checkbox',
+				'name' => 'width_responsive',
+				'label' => __( 'Set to be 100% width on mobile?', $text_domain ),
+				'before' => '<div id="sbspf_width_options">',
+				'after' => '</div>',
+				'tooltip_info' =>  __( 'If you set a width on the feed then this will be used on mobile as well as desktop. Check this setting to set the feed width to be 100% on mobile so that it is responsive.', $text_domain )
+			),
+		);
+		$this->add_settings_field( $args );
+
+		$select_options = array(
+			array(
+				'label' => '%',
+				'value' => '%'
+			),
+			array(
+				'label' => 'px',
+				'value' => 'px'
+			)
+		);
+		$args = array(
+			'name' => 'height',
+			'default' => '',
+			'section' => 'sbspf_general',
+			'callback' => 'text',
+			'min' => 1,
+			'size' => 4,
+			'title' => __( 'Height of Feed', $text_domain ),
+			'shortcode' => array(
+				'key' => 'height',
+				'example' => '500px',
+				'description' => __( 'The height of your feed. Any number with a unit like "px" or "em".', $text_domain ),
+				'display_section' => 'customize'
+			),
+			'select_name' => 'heightunit',
+			'select_options' => $select_options,
+		);
+		$this->add_settings_field( $args );
+
+		$args = array(
+			'name' => 'background',
+			'default' => '',
+			'section' => 'sbspf_general',
+			'callback' => 'color',
+			'title' => __( 'Background Color', $text_domain ),
+			'shortcode' => array(
+				'key' => 'background',
+				'example' => '#f00',
+				'description' => __( 'Background color for the feed. Any hex color code.', $text_domain ),
+				'display_section' => 'customize'
+			),
+		);
+		$this->add_settings_field( $args );
+
+		$args = array(
+			'title' => __( 'Layout', $text_domain ),
+			'id' => 'sbspf_layout',
+			'tab' => 'customize',
+			'save_after' => 'true'
+		);
+		$this->add_settings_section( $args );
+
+		$args = array(
+			'name' => 'layout',
+			'section' => 'sbspf_layout',
+			'callback' => 'layout',
+			'title' => __( 'Layout Type', $text_domain ),
+			'layouts' => $this->layouts,
+			'shortcode' => array(
+				'key' => 'layout',
+				'example' => 'list',
+				'description' => __( 'How your posts are display visually.', $text_domain ),
+				'display_section' => 'layout'
+			)
+		);
+		$this->add_settings_field( $args );
+	}
+
+	public function additional_settings_init() {
 
 	}
 
@@ -123,9 +283,12 @@ class SB_YOUTUBE_Admin {
 		);
 
 		$save_after = isset( $args['save_after'] ) ? $args['save_after'] : false;
+		$pro = isset( $args['pro'] ) && ($args['pro'] !== false) ? $args['pro'] : false;
 		$this->settings_sections[ $args['tab'] ][] = array(
 			'id' => $args['id'],
-			'save_after' => $save_after
+			'save_after' => $save_after,
+			'pro' => $pro
+
 		);
 	}
 
@@ -136,7 +299,39 @@ class SB_YOUTUBE_Admin {
 			$title_after = isset( $args['shortcode']['after'] ) ? $args['shortcode']['after'] : '';
 			$shortcode = $args['shortcode'];
 		}
-		$title = $this->format_title( $args['title'], $args['name'], $shortcode, $title_after );
+
+		if ( $shortcode ) {
+			$this->display_your_feed_sections[ $shortcode['display_section'] ]['settings'][] = $shortcode;
+			if ( isset( $args['pro'] ) ) {
+			    $this->pro_only[] = $args['name'];
+            }
+		}
+
+		if ( $args['callback'] === 'types' ) {
+			$formatted_label = '<label for="' . $this->option_name . '_' . $args['name'] . '">' . $args['title'] .'</label>';
+			$formatted_label .= '<code class="sbspf_shortcode">type'. "\n";
+			foreach ( $args['types'] as $type ) {
+				$shortcode = array(
+					'key' => $type['slug'],
+					'example' => $type['example'],
+					'description' => $type['description'],
+					'display_section' => 'configure'
+				);
+				$this->display_your_feed_sections[ $shortcode['display_section'] ]['settings'][] = $shortcode;
+				if ( isset( $type['pro'] ) ) {
+					$this->pro_only[] = $type['slug'];
+				}
+
+				$formatted_label .= 'Eg: type=' . $type['slug'] . '<br>';
+				$formatted_label .= $type['slug'] . '="' . substr( $type['example'], 0, 14) . '"<br>';
+
+			}
+			$formatted_label .= '</code><br>';
+
+			$title = $formatted_label;
+		} else {
+			$title = $this->format_title( $args['title'], $args['name'], $shortcode, $title_after );
+		}
 
 		if ( $args['callback'] === 'checkbox' || (isset( $args['falsefield'] ) && $args['falsefield'] === true) ) {
 			$tab = 'none';
@@ -151,12 +346,40 @@ class SB_YOUTUBE_Admin {
 			$this->add_false_field( $args['name'], $tab );
 		}
 
-		if ( $args['callback'] === 'layout' ) {
-			foreach ( $args['layouts'] as $layout ) {
-				if ( isset( $layout['options'] ) ) {
-					foreach( $layout['options'] as $option ) {
-						if ( $option['callback'] === 'checkbox' ) {
-							$this->add_false_field( $layout['slug'] . $option['name'], 'customize' );
+		if ( $args['callback'] === 'layout' || $args['callback'] === 'sub_option' ) {
+			$tab = 'none';
+			foreach ( $this->settings_sections as $key => $settings_sections ) {
+				foreach ( $settings_sections as $this_tab_sections ) {
+					if ( $this_tab_sections['id'] === $args['section'] ) {
+						$tab = $key;
+					}
+				}
+
+			}
+			$sub_options = isset( $args['layouts'] ) ? $args['layouts'] : $args['sub_options'];
+			foreach ( $sub_options as $sub_option ) {
+				if ( isset( $sub_option['options'] ) ) {
+					foreach( $sub_option['options'] as $sub_sub_option ) {
+						if ( ! empty( $sub_sub_option['shortcode'] ) ) {
+							$key = ! empty( $sub_sub_option['shortcode']['key'] ) ? $sub_sub_option['shortcode']['key'] : $sub_option['slug'] . $sub_sub_option['name'];
+							$example = ! empty( $sub_sub_option['shortcode']['example'] ) ? $sub_sub_option['shortcode']['example'] : '';
+							$description = ! empty( $sub_sub_option['shortcode']['description'] ) ? $sub_sub_option['shortcode']['description'] : '';
+							$display_section = ! empty( $sub_sub_option['shortcode']['display_section'] ) ? $sub_sub_option['shortcode']['display_section'] : str_replace( 'sbspf_', '', $args['section'] );
+							$sub_shortcode = array(
+								'key' => $key,
+								'example' => $example,
+								'description' => $description,
+								'display_section' => $display_section
+							);
+							if ( isset( $this->display_your_feed_sections[ $display_section ] ) ) {
+								$this->display_your_feed_sections[ $display_section ]['settings'][] = $sub_shortcode;
+								if ( isset( $sub_sub_option['pro'] ) ) {
+									$this->pro_only[] = $key;
+								}
+							}
+						}
+						if ( $sub_sub_option['callback'] === 'checkbox' ) {
+							$this->add_false_field( $sub_option['slug'] . $sub_sub_option['name'], $tab );
 						}
 					}
 				}
@@ -184,10 +407,6 @@ class SB_YOUTUBE_Admin {
 			$args['section'],
 			$args
 		);
-
-		if ( $shortcode ) {
-			$this->display_your_feed_sections[ $shortcode['display_section'] ]['settings'][] = $shortcode;
-		}
 
 		if ( isset( $args['hidden'] ) ) {
 			if ( $args['hidden']['callback'] === 'checkbox' ) {
@@ -227,9 +446,11 @@ class SB_YOUTUBE_Admin {
 		$selected = isset( $this->settings[ $args['name'] ] ) ? $this->settings[ $args['name'] ] : $default;
 		$label = isset( $args['label'] ) ? $args['label'] : __( 'Yes' );
 		$tooltip_text = isset( $args['tooltip_text'] ) ? $args['label'] : $this->default_tooltip_text();
-		$has_shortcode = isset( $args['has_shortcode'] ) && $args['has_shortcode'] ? '1' : '';
+		$has_shortcode = isset( $args['has_shortcode'] ) && $args['has_shortcode'] && isset( $args['shortcode_example'] ) ? '1' : '';
+		$pro_flag = isset( $args['pro'] ) ? ' <span class="sbspf_pro_only"></span>' : '';
+        echo $pro_flag;
 		?>
-        <input name="<?php echo $this->option_name .'['.esc_attr( $args['name'] ).']'; ?>" id="<?php echo $this->option_name . '_' . $args['name']; ?>" type="checkbox"<?php if ( $selected ) echo ' checked'; ?>/>
+        <input name="<?php echo $this->option_name .'['.esc_attr( $args['name'] ).']'; ?>" id="<?php echo $this->option_name . '_' . $args['name']; ?>" class="sbspf_single_checkbox" type="checkbox"<?php if ( $selected ) echo ' checked'; ?>/>
         <label for="<?php echo $this->option_name . '_' . $args['name'] . $has_shortcode; ?>"><?php echo esc_html( $label ); ?></label><?php if ( $has_shortcode === '1' ) : ?><code class="sbspf_shortcode"> <?php echo $args['name'] . "\n"; ?>
             Eg: <?php echo $args['name']; ?>=<?php echo $args['shortcode_example']; ?></code><br><?php endif; ?>
 		<?php if ( isset( $args['tooltip_info'] ) ) : ?>
@@ -248,8 +469,9 @@ class SB_YOUTUBE_Admin {
 		<?php foreach ( $args['select_options'] as $select_option ) :
 			$selected = in_array( $select_option['value'], $selection_array, true );
 			$pro_only = (isset( $select_option['pro'] ) && $select_option['pro']) ? ' sbspf_pro_only' : '';
+			$class = ! empty( $select_option['class'] ) ? ' ' . $select_option['class'] : '';
 			?>
-            <div class="sbspf_multi_checkbox_option<?php echo $pro_only; ?>">
+            <div class="sbspf_multi_checkbox_option<?php echo $pro_only . $class; ?>">
                 <input name="<?php echo $this->option_name .'['.esc_attr( $args['name'] ).'][]'; ?>" id="<?php echo $this->option_name . '_' . $args['name']. '_' . $index; ?>" value="<?php echo esc_attr( $select_option['value'] ); ?>" type="checkbox"<?php if ( $selected ) echo ' checked'; ?>/>
                 <label for="<?php echo $this->option_name . '_' . $args['name'] . '_' . $index; ?>"><?php echo esc_html( $select_option['label'] ); ?></label>
             </div>
@@ -271,6 +493,8 @@ class SB_YOUTUBE_Admin {
 		$class = isset( $args['class'] ) ? ' class="'. esc_attr( $args['class'] ) . '"' : '';
 
 		$tooltip_text = isset( $args['tooltip_text'] ) ? $args['label'] : $this->default_tooltip_text();
+		$pro_flag = isset( $args['pro'] ) ? ' <span class="sbspf_pro_only"></span>' : '';
+		echo $pro_flag;
 
 		if ( isset( $args['min'] ) ) :
 			$min = ( isset( $args['min'] ) ) ? ' min="'. $args['min'].'"' : '';
@@ -338,8 +562,9 @@ class SB_YOUTUBE_Admin {
 		}
 
 		$tooltip_text = isset( $args['tooltip_text'] ) ? $args['label'] : $this->default_tooltip_text();
+		$pro_class = isset( $args['pro'] ) ? ' class="sbspf_pro_only"' : '';
 		?>
-        <select name="<?php echo $this->option_name.'['.$args['name'].']'; ?>" id="<?php echo $this->option_name . '_' . $args['name']; ?>">
+        <select<?php echo $pro_class; ?> name="<?php echo $this->option_name.'['.$args['name'].']'; ?>" id="<?php echo $this->option_name . '_' . $args['name']; ?>">
 			<?php foreach ( $args['options'] as $select_option ) : ?>
                 <option value="<?php echo esc_attr( $select_option['value'] ); ?>"<?php if ( (string)$select_option['value'] === (string)$value ) echo ' selected'; ?>><?php echo esc_html( $select_option['label'] ); ?></option>
 			<?php endforeach; ?>
@@ -358,12 +583,13 @@ class SB_YOUTUBE_Admin {
 	public function textarea( $args ) {
 		$default = isset( $args['default'] ) ? $args['default'] : '';
 		$value = isset( $this->settings[ $args['name'] ] ) ? stripslashes( $this->settings[ $args['name'] ] ) : $default;
+		$pro_class = isset( $args['pro'] ) ? ' class="sbspf_pro_only"' : '';
 
 		if ( isset( $args['tooltip_info'] ) ) : ?>
             <span><?php echo $args['tooltip_info']; ?></span><br>
 		<?php endif; ?>
 
-        <textarea name="<?php echo $this->option_name.'['.$args['name'].']'; ?>" id="<?php echo $this->option_name . '_' . $args['name']; ?>"rows="7"><?php echo $value; ?></textarea>
+        <textarea<?php echo $pro_class; ?> name="<?php echo $this->option_name.'['.$args['name'].']'; ?>" id="<?php echo $this->option_name . '_' . $args['name']; ?>"rows="7"><?php echo $value; ?></textarea>
 
 		<?php if ( isset( $args['note'] ) ) : ?>
             <br><span class="sbspf_note"><?php echo $args['note']; ?></span>
@@ -385,8 +611,9 @@ class SB_YOUTUBE_Admin {
 				$selected = isset( $this->settings[ $type['slug'] . '_ids' ] ) ? $this->settings[ $type['slug'] . '_ids' ] : array();
 			}
 			$on_select = isset( $type['onselect'] ) ? $type['onselect'] : false;
+			$pro_class = isset( $type['pro'] ) ? ' sbspf_pro_only' : '';
 			?>
-            <div class="sbspf_row sbspf_type_row" style="min-height: 29px;">
+            <div class="sbspf_row sbspf_type_row<?php echo $pro_class; ?>" style="min-height: 29px;">
                 <div class="sbspf_col sbspf_one">
                     <input type="radio" name="<?php echo $this->option_name.'['.esc_attr( $args['name'] ).']'; ?>" class="sbspf_type_input" id="sbspf_type_<?php echo esc_attr( $type['slug'] ); ?>" value="<?php echo esc_attr( $type['slug'] ); ?>"<?php if ( $type_selected === $type['slug'] ) echo 'checked'; ?>>
                     <label class="sbspf_radio_label" for="sbspf_type_<?php echo esc_attr( $type['slug'] ); ?>"><?php echo esc_html( $type['label'] ); ?>: <a class="sbspf_type_tooltip_link" href="JavaScript:void(0);"><i class="fa fa-question-circle" aria-hidden="true" style="margin-left: 2px;"></i></a></label>
@@ -430,6 +657,65 @@ class SB_YOUTUBE_Admin {
 
             </div>
 		<?php endforeach;
+	}
+
+	public function sub_option( $args ) {
+		$value = isset( $this->settings[ $args['name'] ] ) ? $this->settings[ $args['name'] ] : 'related';
+		$pro_flag = isset( $args['pro'] ) ? ' <span class="sbspf_pro_only"></span>' : '';
+		echo $pro_flag;
+		$cta_options = $args['sub_options'];
+		?>
+		<?php if ( ! empty( $args['before'] ) ) {
+			echo $args['before'];
+		}?>
+
+        <div class="sbspf_sub_options">
+			<?php foreach ( $cta_options as $sub_option ) :
+				$pro_class = isset( $sub_option['pro'] ) ? ' sbspf_pro_only' : '';
+				?>
+                <div class="sbspf_sub_option_cell<?php echo esc_attr( $pro_class ); ?>">
+                    <input class="sbspf_sub_option_type" id="sbspf_sub_option_type_<?php echo esc_attr( $sub_option['slug'] ); ?>" name="<?php echo $this->option_name.'['.$args['name'].']'; ?>" type="radio" value="<?php echo esc_attr( $sub_option['slug'] ); ?>"<?php if ( $sub_option['slug'] === $value ) echo ' checked'?>><label for="sbspf_sub_option_type_<?php echo esc_attr( $sub_option['slug'] ); ?>"><span class="sbspf_label"><?php echo $sub_option['label']; ?></span></label>
+                </div>
+			<?php endforeach; ?>
+
+            <div class="sbspf_box_setting">
+				<?php if ( isset( $cta_options ) ) : foreach ( $cta_options as $sub_option ) :
+					$pro_class = isset( $sub_option['pro'] ) ? ' sbspf_pro_only' : '';
+					?>
+                    <div class="sbspf_sub_option_settings sbspf_sub_option_type_<?php echo esc_attr( $sub_option['slug'] ) . $pro_class; ?>">
+
+                        <div class="sbspf_sub_option_setting">
+							<?php echo sby_admin_icon( 'info-circle', 'sbspf_small_svg' ); ?>&nbsp;&nbsp;&nbsp;<span class="sbspf_note" style="margin-left: 0;"><?php echo $sub_option['note']; ?></span>
+                        </div>
+						<?php if ( ! empty( $sub_option['options'] ) ) : ?>
+							<?php foreach ( $sub_option['options'] as $option ) :
+								$option['name'] = $sub_option['slug'].$option['name'];
+								?>
+                                <div class="sbspf_sub_option_setting">
+									<?php if ( $option['callback'] !== 'checkbox' ) :
+										if ( isset( $option['shortcode'] ) ) : ?>
+                                            <label title="<?php echo __( 'Click for shortcode option', $this->vars->text_domain() ); ?>"><?php echo $option['label']; ?></label><code class="sbspf_shortcode"> <?php echo $option['name'] . "\n"; ?>
+                                                Eg: <?php echo $option['name']; ?>=<?php echo $option['shortcode']['example']; ?></code><br>
+										<?php else: ?>
+                                            <label><?php echo $option['label']; ?></label><br>
+										<?php endif; ?>
+									<?php else:
+										$option['shortcode_example'] = $option['shortcode']['example'];
+										$option['has_shortcode'] = true;
+									endif; ?>
+									<?php call_user_func_array( array( $this, $option['callback'] ), array( $option ) ); ?>
+
+                                </div>
+
+							<?php endforeach; ?>
+						<?php endif; ?>
+
+                    </div>
+
+				<?php endforeach; endif; ?>
+            </div>
+        </div>
+		<?php
 	}
 
 	public function cache( $args ) {
@@ -526,43 +812,56 @@ class SB_YOUTUBE_Admin {
 		$value = isset( $this->settings[ $args['name'] ] ) ? $this->settings[ $args['name'] ] : $default;
 		?>
         <div class="sbspf_layouts">
-			<?php foreach ( $args['layouts'] as $layout ) : ?>
-                <div class="sbspf_layout_cell">
+			<?php foreach ( $args['layouts'] as $layout ) :
+				$pro_class = isset( $layout['pro'] ) ? ' sbspf_pro_only' : '';
+				?>
+                <div class="sbspf_layout_cell<?php echo $pro_class; ?>">
                     <input class="sbspf_layout_type" id="sbspf_layout_type_<?php echo esc_attr( $layout['slug'] ); ?>" name="<?php echo $this->option_name.'['.$args['name'].']'; ?>" type="radio" value="<?php echo esc_attr( $layout['slug'] ); ?>"<?php if ( $layout['slug'] === $value ) echo ' checked'?>><label for="sbspf_layout_type_<?php echo esc_attr( $layout['slug'] ); ?>"><span class="sbspf_label"><?php echo $layout['label']; ?></span><img src="<?php echo esc_url( $this->vars->plugin_url() . $layout['image'] ); ?>"></label>
                 </div>
 			<?php endforeach; ?>
 
             <div class="sbspf_layout_options_wrap">
-				<?php foreach ( $args['layouts'] as $layout ) : ?>
-                    <div class="sbspf_layout_settings sbspf_layout_type_<?php echo esc_attr( $layout['slug'] ); ?>">
+				<?php foreach ( $args['layouts'] as $layout ) :
+                    $pro_class = isset( $layout['pro'] ) ? ' sbspf_pro_only' : '';
+                    ?>
+                    <div class="sbspf_layout_settings sbspf_layout_type_<?php echo esc_attr( $layout['slug'] ) . $pro_class; ?>">
 
                         <div class="sbspf_layout_setting">
 							<?php echo sby_admin_icon( 'info-circle' ); ?>&nbsp;&nbsp;&nbsp;<span class="sbspf_note" style="margin-left: 0;"><?php echo $layout['note']; ?></span>
                         </div>
 						<?php if ( ! empty( $layout['options'] ) ) : ?>
-                            <div class="sbspf_layout_setting">
-								<?php foreach ( $layout['options'] as $option ) :
-									$option['name'] = $layout['slug'].$option['name'];
-									?>
-                                    <div class="ctf_layout_setting">
-										<?php if ( $option['callback'] !== 'checkbox' ) : ?>
-                                            <label title="<?php echo __( 'Click for shortcode option', $this->vars->text_domain() ); ?>"><?php echo $option['label']; ?></label><code class="sbspf_shortcode"> <?php echo $option['name'] . "\n"; ?>
-                                                Eg: <?php echo $option['name']; ?>=<?php echo $option['shortcode_example']; ?></code><br>
-										<?php else:
-											$option['has_shortcode'] = true;
-										endif; ?>
-										<?php call_user_func_array( array( $this, $option['callback'] ), array( $option ) ); ?>
+							<?php foreach ( $layout['options'] as $option ) :
+								$option['name'] = $layout['slug'].$option['name'];
+								$option['shortcode']['example'] = isset( $option['shortcode']['example'] ) ? $option['shortcode']['example'] : $option['shortcode_example'];
 
-                                    </div>
+								?>
+                                <div class="sbspf_layout_setting">
+									<?php if ( $option['callback'] !== 'checkbox' ) : ?>
+                                        <label title="<?php echo __( 'Click for shortcode option', $this->vars->text_domain() ); ?>"><?php echo $option['label']; ?></label><code class="sbspf_shortcode"> <?php echo $option['name'] . "\n"; ?>
+                                            Eg: <?php echo $option['name']; ?>=<?php echo $option['shortcode']['example']; ?></code><br>
+									<?php else:
 
-								<?php endforeach; ?>
-                            </div>
+										$option['has_shortcode'] = true;
+									endif; ?>
+									<?php call_user_func_array( array( $this, $option['callback'] ), array( $option ) ); ?>
+
+                                </div>
+
+							<?php endforeach; ?>
 						<?php endif; ?>
 
                     </div>
 
 				<?php endforeach; ?>
             </div>
+        </div>
+		<?php
+	}
+
+	public function instructions( $args ) {
+		?>
+        <div class="sbspf_instructions_wrap">
+			<?php echo $args['instructions']?>
         </div>
 		<?php
 	}
@@ -634,22 +933,27 @@ class SB_YOUTUBE_Admin {
 		);
 
 		foreach ( $this->tabs as $tab ) {
-		    if ( $tab['slug'] !== 'configure' ) {
-			    $title = isset( $tab['title'] ) ? $tab['title'] : '';
-			    $capability = isset( $tab['capability'] ) ? $tab['capability'] : 'manage_options';
-			    $slug = isset( $tab['slug'] ) ? $tab['slug'] : '';
-			    $callback = isset( $tab['callback'] ) ? $tab['callback'] : array( $this, 'create_options_page' );
+			if ( $tab['slug'] !== 'configure' ) {
+				$title = isset( $tab['title'] ) ? $tab['title'] : '';
+				$capability = isset( $tab['capability'] ) ? $tab['capability'] : 'manage_options';
+				$slug = isset( $tab['slug'] ) ? $tab['slug'] : '';
+				$callback = isset( $tab['callback'] ) ? $tab['callback'] : array( $this, 'create_options_page' );
 
-			    add_submenu_page(
-				    $this->slug,
-				    $title,
-				    $title,
-				    $capability,
-				    $this->slug . '_' . $slug,
-				    $callback
-			    );
-            }
+				add_submenu_page(
+					$this->slug,
+					$title,
+					$title,
+					$capability,
+					$this->slug . '_' . $slug,
+					$callback
+				);
+			}
 		}
+
+		$this->after_create_menues();
+	}
+
+	public function after_create_menues() {
 
 	}
 

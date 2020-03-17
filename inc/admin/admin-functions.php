@@ -62,15 +62,77 @@ function sby_admin_init() {
 			'input_type' => 'text',
 			'default' => $first_channel_id,
 			'note' => __( 'Eg: Channel ID or User Name', SBY_TEXT_DOMAIN ),
-			'tooltip' => '<p><ul>
+			'example' => 'smashballoon',
+			'description' => __( 'Display videos from a YouTube channel (channel)', SBY_TEXT_DOMAIN ),
+			'tooltip' => '<p>' . __( 'Enter any channel ID or user name to display all of an accounts latest videos starting with the most recently published.', SBY_TEXT_DOMAIN ) . '</p><p><ul>
                                     <li><b>' . __( 'Channel ID or User Name', SBY_TEXT_DOMAIN ).'</b><br>
                                         ' . __( 'You can find the ID or User Name of your YouTube Channel from the URL. In each URL format, the text you need to use is highlighted below:', SBY_TEXT_DOMAIN ).'<br><br>
                                     ' . __( 'URL Format 1:', SBY_TEXT_DOMAIN ).' <code>https://www.youtube.com/channel/<span class="sbspf-highlight">UC1a2b3c4D5F6g7i8j9k</span></code>
                                     <br>
                                     ' . __( 'URL Format 2:', SBY_TEXT_DOMAIN ).' <code>https://www.youtube.com/user/<span class="sbspf-highlight">your_user_name</span></code>
+                                                                        </li>
+                                </ul></p>'
+		),
+		array(
+			'slug' => 'playlist',
+			'label' => __( 'Playlist', SBY_TEXT_DOMAIN ),
+			'input_type' => 'text',
+			'default' => '',
+			'pro' => true,
+			'note' => __( 'Eg: Playlist ID', SBY_TEXT_DOMAIN ),
+			'example' => 'PLLLm1a2b3c4D6g7i8j9k_1a',
+			'description' => __( 'Display videos from a specific playlist (playlist)', SBY_TEXT_DOMAIN ),
+			'tooltip' => '<p>' . __( 'Enter any playlist ID to display videos from a playlist starting with the most recently published.', SBY_TEXT_DOMAIN ) . '</p><p><ul>
+                                    <li><b>' . __( 'Playlist ID', SBY_TEXT_DOMAIN ).'</b><br>
+                                        ' . __( 'You can find the ID of your YouTube playlist from the URL. The text you need to use is highlighted below:', SBY_TEXT_DOMAIN ).'<br><br>
+                                    <code>https://www.youtube.com/playlist?list=<span class="sbspf-highlight">PLLLm1a2b3c4D6g7i8j9k_1a2b3c4D57i8j9k</span></code>
                                     </li>
-                                </ul>
-                                <span class="sbspf_aside">Note that the "username" example is a legacy feature only available to older accounts.</span></p>'
+                                </ul></p>'
+		),
+		array(
+			'slug' => 'favorites',
+			'label' => __( 'Favorites', SBY_TEXT_DOMAIN ),
+			'input_type' => 'text',
+			'default' => '',
+			'pro' => true,
+			'note' => __( 'Eg: Channel ID or User Name', SBY_TEXT_DOMAIN ),
+			'example' => 'smashballoon',
+			'description' => __( 'Display the "favorites" playlist for a channel (favorites)', SBY_TEXT_DOMAIN ),
+			'tooltip' => '<p>' . __( 'Displays all videos marked as "favorites" by a YouTube account starting with the most recently published.', SBY_TEXT_DOMAIN ) . '</p><p><ul>
+                                    <li><b>' . __( 'Channel ID or User Name', SBY_TEXT_DOMAIN ).'</b><br>
+                                        ' . __( 'You can find the ID or User Name of your YouTube Channel from the URL. In each URL format, the text you need to use is highlighted below:', SBY_TEXT_DOMAIN ).'<br><br>
+                                    ' . __( 'URL Format 1:', SBY_TEXT_DOMAIN ).' <code>https://www.youtube.com/channel/<span class="sbspf-highlight">UC1a2b3c4D5F6g7i8j9k</span></code>
+                                    <br>
+                                    ' . __( 'URL Format 2:', SBY_TEXT_DOMAIN ).' <code>https://www.youtube.com/user/<span class="sbspf-highlight">your_user_name</span></code>
+                                                                        </li>
+                                </ul></p>'
+		),
+		array(
+			'slug' => 'search',
+			'label' => __( 'Search', SBY_TEXT_DOMAIN ),
+			'input_type' => 'text',
+			'default' => '',
+			'pro' => true,
+			'note' => __( 'Eg: Search Term', SBY_TEXT_DOMAIN ),
+			'example' => 'cats',
+			'description' => __( 'Display a feed of matching search results (search)', SBY_TEXT_DOMAIN ),
+			'tooltip' => '<p>' . __( 'Enter any search term or phrase. Separate multiple terms with commas. You can add your own additional query vars using the <a href="https://smashballoon.com/youtube-feed/custom-search-guide/" target="_blank" rel="noopener">guide on our website</a> and the input field above.', SBY_TEXT_DOMAIN ) . '</p>',
+		),
+		array(
+			'slug' => 'live',
+			'label' => __( 'Live Streams', SBY_TEXT_DOMAIN ),
+			'input_type' => 'text',
+			'default' => '',
+			'pro' => true,
+			'note' => __( 'Eg: Channel ID', SBY_TEXT_DOMAIN ),
+			'example' => 'UC1a2b3c4D5F6g7i8j9k',
+			'description' => __( 'Display upcoming and currently playing live streams (live)', SBY_TEXT_DOMAIN ),
+			'tooltip' => '<p>' . __( 'Displays upcoming and currently playing live streaming videos sorted by soonest scheduled broadcast.', SBY_TEXT_DOMAIN ) . '</p><p><ul>
+                                    <li><b>' . __( 'Channel ID', SBY_TEXT_DOMAIN ).'</b><br>
+                                        ' . __( 'You can find the ID of your YouTube Channel from the URL. The text you need to use is highlighted below:', SBY_TEXT_DOMAIN ).'<br><br>
+                                    <code>https://www.youtube.com/channel/<span class="sbspf-highlight">UC1a2b3c4D5F6g7i8j9k</span></code>
+                                                                        </li>
+                                </ul></p>'
 		)
 	);
 	$admin->set_feed_types( $types );
@@ -78,12 +140,6 @@ function sby_admin_init() {
 	$text_domain = SBY_TEXT_DOMAIN;
 	/* Layout */
 	$layouts = array(
-		array(
-			'slug' => 'list',
-			'label' => __( 'List', $text_domain ),
-			'image' => 'img/list.png',
-			'note' => __( 'A single columns of videos that play when clicked.', $text_domain ),
-		),
 		array(
 			'slug' => 'grid',
 			'label' => __( 'Grid', $text_domain ),
@@ -96,8 +152,11 @@ function sby_admin_init() {
 					'label' => __( 'Columns', $text_domain ),
 					'min' => 1,
 					'max' => 7,
-					'default' => 4,
-					'shortcode_example' => 3
+					'default' => 3,
+					'shortcode' => array(
+						'example' => '3',
+						'description' => __( 'Videos in carousel when 480px screen width or less.', $text_domain ),
+					)
 				),
 				array(
 					'name' => 'colsmobile',
@@ -106,7 +165,10 @@ function sby_admin_init() {
 					'min' => 1,
 					'max' => 2,
 					'default' => 2,
-					'shortcode_example' => 2
+					'shortcode' => array(
+						'example' => '2',
+						'description' => __( 'Columns when 480px screen width or less.', $text_domain ),
+					)
 				),
 			)
 		),
@@ -122,8 +184,11 @@ function sby_admin_init() {
 					'label' => __( 'Columns', $text_domain ),
 					'min' => 1,
 					'max' => 7,
-					'default' => 4,
-					'shortcode_example' => 3
+					'default' => 3,
+					'shortcode' => array(
+						'example' => '3',
+						'description' => __( 'Videos in carousel when 480px screen width or less.', $text_domain ),
+					)
 				),
 				array(
 					'name' => 'colsmobile',
@@ -131,8 +196,121 @@ function sby_admin_init() {
 					'label' => __( 'Mobile Columns', $text_domain ),
 					'min' => 1,
 					'max' => 2,
+					'default' => 2,
+					'shortcode' => array(
+						'example' => '2',
+						'description' => __( 'Columns when 480px screen width or less.', $text_domain ),
+					)
+				),
+			)
+		),
+		array(
+			'slug' => 'list',
+			'label' => __( 'List', $text_domain ),
+			'image' => 'img/list.png',
+			'note' => __( 'A single columns of videos that play when clicked.', $text_domain ),
+		),
+		array(
+			'slug' => 'carousel',
+			'label' => __( 'Carousel', $text_domain ),
+			'image' => 'img/carousel.png',
+			'note' => __( 'Posts are displayed in a slideshow carousel.', $text_domain ),
+			'pro' => true,
+			'options' => array(
+				array(
+					'name' => 'cols',
+					'callback' => 'select',
+					'label' => __( 'Columns', $text_domain ),
+					'min' => 1,
+					'max' => 7,
+					'default' => 3,
+					'shortcode' => array(
+						'example' => '3',
+						'description' => __( 'Videos in carousel when 480px screen width or less.', $text_domain ),
+					)
+				),
+				array(
+					'name' => 'colsmobile',
+					'callback' => 'select',
+					'label' => __( 'Mobile Columns', $text_domain ),
+					'min' => 1,
+					'max' => 2,
+					'default' => 2,
+					'shortcode' => array(
+						'example' => '2',
+						'description' => __( 'Columns when 480px screen width or less.', $text_domain ),
+					)				),
+				array(
+					'name' => 'rows',
+					'callback' => 'select',
+					'label' => __( 'Number of Rows', $text_domain ),
+					'min' => 1,
+					'max' => 2,
 					'default' => 1,
-					'shortcode_example' => 2
+					'shortcode' => array(
+						'example' => '2',
+						'description' => __( 'Choose 2 rows to show two posts in a single slide.', $text_domain ),
+					)
+				),
+				array(
+					'name' => 'loop',
+					'callback' => 'select',
+					'label' => __( 'Loop Type', $text_domain ),
+					'options' => array(
+						array(
+							'label' => __( 'Rewind', $text_domain ),
+							'value' => 'rewind'
+						),
+						array(
+							'label' => __( 'Infinity', $text_domain ),
+							'value' => 'infinity'
+						)
+					),
+					'default' => 'rewind',
+					'shortcode' => array(
+						'example' => 'infinity',
+						'description' => __( 'What happens when the last slide is reached.', $text_domain ),
+					)
+				),
+				array(
+					'name' => 'arrows',
+					'callback' => 'checkbox',
+					'label' => __( 'Show Navigation Arrows', $text_domain ),
+					'default' => true,
+					'shortcode' => array(
+						'example' => 'false',
+						'description' => __( 'Show arrows on the sides to navigate posts.', $text_domain ),
+					)
+				),
+				array(
+					'name' => 'pag',
+					'callback' => 'checkbox',
+					'label' => __( 'Show Pagination', $text_domain ),
+					'default' => true,
+					'shortcode' => array(
+						'example' => 'false',
+						'description' => __( 'Show dots below carousel for an ordinal indication of which slide is being shown.', $text_domain ),
+					)
+				),
+				array(
+					'name' => 'autoplay',
+					'callback' => 'checkbox',
+					'label' => __( 'Enable Autoplay', $text_domain ),
+					'default' => false,
+					'shortcode' => array(
+						'example' => 'true',
+						'description' => __( 'Whether or not to change slides automatically on an interval.', $text_domain ),
+					)
+				),
+				array(
+					'name' => 'time',
+					'callback' => 'text',
+					'label' => __( 'Interval Time', $text_domain ),
+					'default' => 5000,
+					'shortcode' => array(
+						'example' => '3000',
+						'description' => __( 'Duration in milliseconds before the slide changes.', $text_domain ),
+					)
 				),
 			)
 		),
@@ -152,6 +330,10 @@ function sby_admin_init() {
 		array(
 			'slug' => 'layout',
 			'label' => __( 'Layout Options', SBY_TEXT_DOMAIN ),
+		),
+		array(
+			'slug' => 'experience',
+			'label' => __( 'Video Experience Options', SBY_TEXT_DOMAIN ),
 		),
 		array(
 			'slug' => 'header',
@@ -692,6 +874,20 @@ function sby_process_nags() {
 
 }
 add_action( 'admin_init', 'sby_process_nags' );
+
+
+function sby_lite_dismiss() {
+	if ( ! isset( $_POST['sbspf_nonce'] ) ) return;
+	$nonce = $_POST['sbspf_nonce'];
+	if ( ! wp_verify_nonce( $nonce, 'sbspf_nonce' ) ) {
+		die ( 'You did not do this the right way!' );
+	}
+
+	set_transient( 'youtube_feed_dismiss_lite', 'dismiss', 1 * WEEK_IN_SECONDS );
+
+	die();
+}
+add_action( 'wp_ajax_sby_lite_dismiss', 'sby_lite_dismiss' );
 
 function sby_get_future_date( $month, $year, $week, $day, $direction ) {
 	if ( $direction > 0 ) {

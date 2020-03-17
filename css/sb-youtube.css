@@ -11,10 +11,19 @@
     -moz-box-sizing: border-box;
     box-sizing: border-box;
 }
+[id^=sb_youtube_].sb_youtube * {
+    -webkit-box-sizing: border-box;
+    -moz-box-sizing: border-box;
+    box-sizing: border-box
+}
 [id^=sb_youtube_].sb_youtube:after{
     content: "";
     display: table;
     clear: both;
+}
+[id^=sb_youtube_].sb_youtube iframe,
+#sby_lightbox iframe{
+    pointer-events: all !important;
 }
 
 /*********************/

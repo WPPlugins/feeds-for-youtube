@@ -3,7 +3,7 @@
 Plugin Name: Feeds for YouTube
 Plugin URI: http://smashballoon.com/youtube-feed
 Description: The Feeds for YouTube plugin allows you to display customizable YouTube feeds from any YouTube channel.
-Version: 1.1
+Version: 1.1.1
 Author: Smash Balloon YouTube Team
 Author URI: http://smashballoon.com/
 Text Domain: feeds-for-youtube
@@ -26,7 +26,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 if ( ! defined( 'SBYVER' ) ) {
-	define( 'SBYVER', '1.1' );
+	define( 'SBYVER', '1.1.1' );
 }
 if ( ! defined( 'SBY_DBVERSION' ) ) {
 	define( 'SBY_DBVERSION', 1.1 );
@@ -308,8 +308,59 @@ if ( function_exists( 'sby_init' ) ) {
 			update_option( 'sby_db_version', SBY_DBVERSION );
 		}
 
+		if ( (float) $db_ver < 1.2 ) {
+			sby_add_caps();
+
+			update_option( 'sby_db_version', SBY_DBVERSION );
+		}
+
 	}
 	add_action( 'wp_loaded', 'sby_check_for_db_updates' );
+
+	function sby_add_caps() {
+		global $wp_roles;
+
+		$pto = get_post_type_object( SBY_CPT );
+
+		$admin_caps = array(
+			'edit_' . SBY_CPT,
+			'read_' . SBY_CPT,
+			'delete_' . SBY_CPT,
+			'edit_' . SBY_CPT,
+			'edit_others_' . SBY_CPT,
+			'publish_' . SBY_CPT,
+			'read_private_' . SBY_CPT,
+			'read',
+			'delete_' . SBY_CPT,
+			'delete_private_' . SBY_CPT,
+			'delete_published_' . SBY_CPT,
+			'delete_others_' . SBY_CPT,
+			'edit_private_' . SBY_CPT,
+			'edit_published_' . SBY_CPT,
+		);
+		$author_caps = array(
+			'edit_' . SBY_CPT,
+			'read_' . SBY_CPT,
+			'delete_' . SBY_CPT,
+			'edit_' . SBY_CPT,
+			'publish_' . SBY_CPT,
+			'read',
+			'delete_' . SBY_CPT,
+			'delete_published_' . SBY_CPT,
+			'edit_published_' . SBY_CPT,
+		);
+
+		if ( ! empty( $pto ) ) {
+			foreach ( array( 'administrator', 'editor' ) as $role_id ) {
+				foreach ( $admin_caps as $cap ) {
+					$wp_roles->add_cap( $role_id, $cap );
+				}
+			}
+			foreach ( $author_caps as $cap ) {
+				$wp_roles->add_cap( 'author', $cap );
+			}
+		}
+	}
 
 	/**
 	 * Deletes saved data for the plugin unless setting to preserve
@@ -370,6 +421,85 @@ if ( function_exists( 'sby_init' ) ) {
 		global $wp_roles;
 		$wp_roles->remove_cap( 'administrator', 'manage_youtube_feed_options' );
 
+		$pto = get_post_type_object( 'sby_videos' );
+
+		$admin_caps = array(
+			'edit_sby_videos',
+			'read_sby_videos',
+			'delete_sby_videos',
+			'edit_sby_videos',
+			'edit_others_sby_videos',
+			'publish_sby_videos',
+			'read_private_sby_videos',
+			'read',
+			'delete_sby_videos',
+			'delete_private_sby_videos',
+			'delete_published_sby_videos',
+			'delete_others_sby_videos',
+			'edit_private_sby_videos',
+			'edit_published_sby_videos',
+		);
+		$author_caps = array(
+			'edit_sby_videos',
+			'read_sby_videos',
+			'delete_sby_videos',
+			'edit_sby_videos',
+			'publish_sby_videos',
+			'read',
+			'delete_sby_videos',
+			'delete_published_sby_videos',
+			'edit_published_sby_videos',
+		);
+
+		if ( ! empty( $pto ) ) {
+			foreach ( array( 'administrator', 'editor' ) as $role_id ) {
+				foreach ( $admin_caps as $cap ) {
+					$wp_roles->remove_cap( $role_id, $cap );
+				}
+			}
+			foreach ( $author_caps as $cap ) {
+				$wp_roles->remove_cap( 'author', $cap );
+			}
+		}
+
+		$admin_caps = array(
+			'edit_sby_video',
+			'read_sby_video',
+			'delete_sby_video',
+			'edit_sby_video',
+			'edit_others_sby_video',
+			'publish_sby_video',
+			'read_private_sby_video',
+			'read',
+			'delete_sby_video',
+			'delete_private_sby_video',
+			'delete_published_sby_video',
+			'delete_others_sby_video',
+			'edit_private_sby_video',
+			'edit_published_sby_video',
+		);
+		$author_caps = array(
+			'edit_sby_video',
+			'read_sby_video',
+			'delete_sby_video',
+			'edit_sby_video',
+			'publish_sby_video',
+			'read',
+			'delete_sby_video',
+			'delete_published_sby_video',
+			'edit_published_sby_video',
+		);
+
+		if ( ! empty( $pto ) ) {
+			foreach ( array( 'administrator', 'editor' ) as $role_id ) {
+				foreach ( $admin_caps as $cap ) {
+					$wp_roles->remove_cap( $role_id, $cap );
+				}
+			}
+			foreach ( $author_caps as $cap ) {
+				$wp_roles->remove_cap( 'author', $cap );
+			}
+		}
 	}
 
 	register_uninstall_hook( __FILE__, 'sby_uninstall' );
@@ -422,15 +552,12 @@ if ( function_exists( 'sby_init' ) ) {
 
 	function sby_settings_defaults() {
 		$defaults = array(
-			'have_own_tokens' => 0,
-			'app_id' => '',
-			'app_secret' => '',
 			'connected_accounts' => array(),
 			'type' => 'channel',
 			'channel' => '',
-			'num' => 8,
-			'nummobile' => 8,
-			'minnum' => 8,
+			'num' => 9,
+			'nummobile' => 9,
+			'minnum' => 9,
 			'widthresp' => true,
 			'class' => '',
 			'height' => '',
@@ -444,8 +571,8 @@ if ( function_exists( 'sby_init' ) ) {
 			'subscribetextcolor' => '',
 			'buttoncolor' => '',
 			'buttontextcolor' => '',
-			'layout' => 'list',
-			'playvideo' => 'onclick',
+			'layout' => 'grid',
+			'playvideo' => 'automatically',
 			'sortby' => 'none',
 			'imageres' => 'auto',
 			'showheader' => true,
@@ -470,12 +597,13 @@ if ( function_exists( 'sby_init' ) ) {
 			'enqueue_css_in_shortcode' => false,
 			'font_method' => 'svg',
 			'customtemplates' => false,
-			'gallerycols' => 4,
-			'gallerycolsmobile' => 'auto',
-			'gridcols' => 4,
-			'gridcolsmobile' => 'auto',
-			'include' => array( 'title', 'icon', 'user', 'views', 'date', 'countdown', 'description' ),
-		);
+			'gallerycols' => 3,
+			'gallerycolsmobile' => 2,
+			'gridcols' => 3,
+			'gridcolsmobile' => 2,
+			'include' => array( 'title', 'icon', 'user', 'views', 'date', 'countdown' ),
+			'hoverinclude' => array( 'description', 'stats' ),
+			);
 
 		return $defaults;
 	}

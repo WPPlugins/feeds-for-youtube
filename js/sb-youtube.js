@@ -371,6 +371,9 @@ if(!sby_js_exists) {
                         };
 
                         window.sby.feeds[index] = sbyGetNewFeed(this, index, feedOptions);
+                        if (typeof window.sbyAPIReady !== 'undefined') {
+                            window.sby.feeds[index].playerAPIReady = true;
+                        }
                         window.sby.feeds[index].setResizedImages();
                         window.sby.feeds[index].init();
 
@@ -517,14 +520,13 @@ if(!sby_js_exists) {
                                 $self.find('.sby_item').each(function() {
                                     var itemVidID = feed.getVideoID($(this));
 
-                                    if ($(this).find('iframe').length && $(data.target.a).attr('id') !== $(this).find('iframe').attr('id')) {
+                                    if ($(this).find('iframe').length && (itemVidID !== videoID)) {
                                         if (typeof feed.players[itemVidID] !== 'undefined') {
                                             feed.players[itemVidID].pauseVideo();
                                         }
                                     }
                                 });
                             }
-
                         },
                     }
                 }
@@ -1189,7 +1191,9 @@ if(!sby_js_exists) {
                 } else if (typeof window.sbyLightboxPlayer !== 'undefined' && typeof window.sbyLightboxPlayer.loadVideoById !== 'undefined') {
                     window.sbyLightboxPlayer.loadVideoById(videoID);
                 } else if (typeof playerID !== 'undefined' && typeof this.players !== 'undefined' && typeof this.players[playerID] !== 'undefined') {
-                    this.players[playerID].loadVideoById(videoID);
+                    if (typeof this.players[playerID].loadVideoById === 'function') {
+                        this.players[playerID].loadVideoById(videoID);
+                    }
                 }
             },
             afterVideoChanged: function() {
@@ -1309,7 +1313,7 @@ if(!sby_js_exists) {
 window.onYouTubeIframeAPIReady = function() {
     var numFeeds = document.getElementsByClassName('sb_youtube').length;
     if (numFeeds > 0) {
-        if (window.sbyEagerLoading || typeof window.sby === 'undefined') {
+        if (window.sbyEagerLoading) {
             window.sbyEagerLoading = true;
 
             var flagLightbox = false,
@@ -1384,10 +1388,12 @@ window.onYouTubeIframeAPIReady = function() {
                 window.sbyLightboxPlayer = player;
             }
 
-        } else {
+        } else if (typeof window.sby !== 'undefined') {
             for (var i = 0; i < numFeeds; i++) {
                 window.sby.feeds[i].playerAPIReady = true;
             }
+        } else {
+            window.sbyAPIReady = true;
         }
     }
 };

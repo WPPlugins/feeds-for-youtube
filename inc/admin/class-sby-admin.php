@@ -27,14 +27,17 @@ class SBY_Admin extends SB_YOUTUBE_Admin {
 			'callback' => 'types',
 			'title' => '<label>' . __( 'Feed Type', $text_domain ) .'</label>',
 			'shortcode' => array(
-				'key' => 'channel',
-				'example' => 'smashballoon',
-				'description' => __( 'Display videos from a YouTube channel (channel)', $text_domain ),
+				'key' => 'type',
+				'example' => 'channel',
+				'description' => __( 'Type of feed to display', $text_domain ) . ' e.g. channel, playlist, search, favorites, live',
 				'display_section' => 'configure'
 			),
 			'types' => $this->types
 		);
 		$this->add_settings_field( $args );
+
+		$this->pro_only[] = 'type';
+
 
 		/* Cache */
 		$args = array(
@@ -45,15 +48,6 @@ class SBY_Admin extends SB_YOUTUBE_Admin {
 		);
 		$this->add_settings_field( $args );
 
-		$args = array(
-			'name' => 'preserve_settings',
-			'section' => 'sbspf_types',
-			'callback' => 'checkbox',
-			'title' => __( 'Preserve settings when plugin is removed', $text_domain ),
-			'default' => false,
-			'tooltip_info' => __( 'When removing the plugin your settings are automatically erased. Checking this box will prevent any settings from being deleted. This means that you can uninstall and reinstall the plugin without losing your settings.', $text_domain )
-		);
-		$this->add_settings_field( $args );
 
 		/**
 		 * Customize Tab
@@ -166,11 +160,20 @@ class SBY_Admin extends SB_YOUTUBE_Admin {
 			'shortcode' => array(
 				'key' => 'layout',
 				'example' => 'list',
-				'description' => __( 'How your posts are display visually.', $text_domain ),
+				'description' => __( 'How your posts are displayed visually.', $text_domain ) . ' e.g. list, grid, gallery',
 				'display_section' => 'layout'
 			)
 		);
 		$this->add_settings_field( $args );
+
+		$this->pro_only[] = 'carouselcols';
+		$this->pro_only[] = 'carouselcolsmobile';
+		$this->pro_only[] = 'carouselrows';
+		$this->pro_only[] = 'carouselloop';
+		$this->pro_only[] = 'carouselarrows';
+		$this->pro_only[] = 'carouselpag';
+		$this->pro_only[] = 'carouselautoplay';
+		$this->pro_only[] = 'carouseltime';
 
 		$select_options = array(
 			array(
@@ -252,7 +255,7 @@ class SBY_Admin extends SB_YOUTUBE_Admin {
 			'shortcode' => array(
 				'key' => 'include',
 				'example' => '"icon"',
-				'description' => __( 'Comma separated list of what video information (title, description, stats) will display in the feed. eg.', $text_domain ) . ' icon',
+				'description' => __( 'What video information will display in the feed. eg.', $text_domain ) . ' icon',
 				'display_section' => 'customize'
 			),
 			'select_options' => $include_options,
@@ -275,6 +278,33 @@ class SBY_Admin extends SB_YOUTUBE_Admin {
 			),
 			'select_name' => 'itemspacingunit',
 			'select_options' => $select_options,
+		);
+		$this->add_settings_field( $args );
+
+		$select_options = array(
+			array(
+				'label' => __( 'Below video thumbnail', $text_domain ),
+				'value' => 'below'
+			),
+			array(
+				'label' => __( 'Next to video thumbnail', $text_domain ),
+				'value' => 'side'
+			)
+		);
+		$args = array(
+			'name' => 'infoposition',
+			'default' => 'below',
+			'section' => 'sbspf_layout',
+			'pro' => true,
+			'callback' => 'select',
+			'title' => __( 'Position', $text_domain ),
+			'shortcode' => array(
+				'key' => 'infoposition',
+				'example' => 'side',
+				'description' => __( 'Where the information (title, description, stats) will display. eg.', $text_domain ) . ' below, side, none',
+				'display_section' => 'customize'
+			),
+			'options' => $select_options,
 		);
 		$this->add_settings_field( $args );
 
@@ -310,6 +340,22 @@ class SBY_Admin extends SB_YOUTUBE_Admin {
 				'key' => 'showdescription',
 				'example' => 'false',
 				'description' => __( 'Include the channel description in the header.', $text_domain ),
+				'display_section' => 'header'
+			)
+		);
+		$this->add_settings_field( $args );
+
+		$args = array(
+			'name' => 'showsubscribers',
+			'section' => 'sbspf_header',
+			'callback' => 'checkbox',
+			'pro' => true,
+			'title' => __( 'Show Subscribers', $text_domain ),
+			'default' => true,
+			'shortcode' => array(
+				'key' => 'showsubscribers',
+				'example' => 'false',
+				'description' => __( 'Include the number of subscribers in the header.', $text_domain ),
 				'display_section' => 'header'
 			)
 		);
@@ -485,6 +531,176 @@ class SBY_Admin extends SB_YOUTUBE_Admin {
 		);
 		$this->add_settings_field( $args );
 
+		$cta_options = array(
+			array(
+				'label' => __( 'Related Videos', SBY_TEXT_DOMAIN ),
+				'slug' => 'related',
+				'pro' => true,
+				'note' => __( 'Display video thumbnails from the feed that play on your site when clicked.', SBY_TEXT_DOMAIN )
+			),
+			array(
+				'label' => 'Custom Link',
+				'slug' => 'link',
+				'pro' => true,
+				'note' => __( 'Display a button link to a custom URL.', SBY_TEXT_DOMAIN ),
+				'options' => array(
+					array(
+						'name' => 'instructions',
+						'callback' => 'instructions',
+						'instructions' => __( 'To set a link for each video individually, add the link and button text in the video description on YouTube in this format:', SBY_TEXT_DOMAIN ) . '<br><br><code>{Link: Button Text https://my-site.com/buy-now/my-product/}</code>',
+						'label' => __( 'Custom link for each video', SBY_TEXT_DOMAIN ),
+					),
+					array(
+						'name' => 'url',
+						'callback' => 'text',
+						'label' => __( 'Default Link', SBY_TEXT_DOMAIN ),
+						'class' => 'large-text',
+						'default' => '',
+						'shortcode' => array(
+							'example' => 'https://my-site.com/buy-now/my-product/',
+							'description' => __( 'URL for viewer to visit for the call to action.', $text_domain ),
+						)
+					),
+					array(
+						'name' => 'opentype',
+						'callback' => 'select',
+						'options' => array(
+							array(
+								'label' => __( 'Same window', SBY_TEXT_DOMAIN ),
+								'value' => 'same'
+							),
+							array(
+								'label' => __( 'New window', SBY_TEXT_DOMAIN ),
+								'value' => 'newwindow'
+							)
+						),
+						'label' => __( 'Link Open Type', SBY_TEXT_DOMAIN ),
+						'default' => 'same',
+						'shortcode' => array(
+							'example' => 'newwindow',
+							'description' => __( 'Whether to open the page in a new window or the same window.', $text_domain ),
+						)
+					),
+					array(
+						'name' => 'text',
+						'callback' => 'text',
+						'label' => __( 'Default Button Text', SBY_TEXT_DOMAIN ),
+						'default' => __( 'Learn More', SBY_TEXT_DOMAIN ),
+						'shortcode' => array(
+							'example' => 'Buy Now',
+							'description' => __( 'Text that appears on the call-to-action button.', $text_domain ),
+						)
+					),
+					array(
+						'name' => 'color',
+						'default' => '',
+						'callback' => 'color',
+						'label' => __( 'Button Background Color', SBY_TEXT_DOMAIN ),
+						'shortcode' => array(
+							'example' => '#0f0',
+							'description' => __( 'Button background. Turns opaque on hover.', $text_domain ),
+						)
+					),
+					array(
+						'name' => 'textcolor',
+						'default' => '',
+						'callback' => 'color',
+						'label' => __( 'Button Text Color', SBY_TEXT_DOMAIN ),
+						'shortcode' => array(
+							'example' => '#0f0',
+							'description' => __( 'Color of the text on the call-to-action-button', $text_domain ),
+						)
+					)
+				)
+			),
+			array(
+				'label' => __( 'YouTube Default', SBY_TEXT_DOMAIN ),
+				'slug' => 'default',
+				'pro' => true,
+				'note' => __( 'YouTube suggested videos from your channel that play on YouTube when clicked.', SBY_TEXT_DOMAIN )
+			),
+		);
+		$this->pro_only[] = 'linkurl';
+		$this->pro_only[] = 'linkopentype';
+		$this->pro_only[] = 'linktext';
+		$this->pro_only[] = 'linkcolor';
+		$this->pro_only[] = 'linktextcolor';
+
+		$args = array(
+			'name' => 'cta',
+			'default' => 'related',
+			'section' => 'sbspf_experience',
+			'callback' => 'sub_option',
+			'pro' => true,
+			'sub_options' => $cta_options,
+			'title' => __( 'Call to Action', $text_domain ),
+			'before' => '<p style="margin-bottom: 10px">' . __( 'What the user sees when a video pauses or ends.', $text_domain ) . '</p>',
+			'shortcode' => array(
+				'key' => 'cta',
+				'example' => 'link',
+				'description' => __( 'What the user sees when a video pauses or ends. eg.', $text_domain ) . ' related, link',
+				'display_section' => 'experience'
+			),
+			'tooltip_info' => __( 'Choose what will happen after a video is paused or completes.', $text_domain )
+		);
+		$this->add_settings_field( $args );
+
+		$args = array(
+			'title' => __( 'Moderation', $text_domain ),
+			'id' => 'sbspf_moderation',
+			'tab' => 'customize',
+			'pro' => __( 'Upgrade to Pro to enable Moderation settings', $text_domain ),
+		);
+		$this->add_settings_section( $args );
+
+		$args = array(
+			'name' => 'includewords',
+			'default' => '',
+			'section' => 'sbspf_moderation',
+			'callback' => 'text',
+			'class' => 'large-text',
+			'title' => __( 'Show videos containing these words or hashtags', $text_domain ),
+			'shortcode' => array(
+				'key' => 'includewords',
+				'example' => '#filter',
+				'description' => __( 'Show videos that have specific text in the title or description.', $text_domain ),
+				'display_section' => 'customize'
+			),
+			'additional' => __( '"includewords" separate multiple words with commas, include "#" for hashtags', $text_domain )
+		);
+		$this->add_settings_field( $args );
+
+		$args = array(
+			'name' => 'excludewords',
+			'default' => '',
+			'section' => 'sbspf_moderation',
+			'callback' => 'text',
+			'class' => 'large-text',
+			'title' => __( 'Remove videos containing these words or hashtags', $text_domain ),
+			'shortcode' => array(
+				'key' => 'excludewords',
+				'example' => '#filter',
+				'description' => __( 'Remove videos that have specific text in the title or description.', $text_domain ),
+				'display_section' => 'customize'
+			),
+			'additional' => __( '"excludewords" separate multiple words with commas, include "#" for hashtags', $text_domain )
+		);
+		$this->add_settings_field( $args );
+		$this->pro_only[] = 'includewords';
+		$this->pro_only[] = 'excludewords';
+
+		$args = array(
+			'name' => 'hidevideos',
+			'default' => '',
+			'section' => 'sbspf_moderation',
+			'callback' => 'textarea',
+			'title' => __( 'Hide Specific Videos', $text_domain ),
+			'options' => $select_options,
+			'tooltip_info' => __( 'Separate IDs with commas.', $text_domain ) . '<a class="sbspf_tooltip_link" href="JavaScript:void(0);">'.$this->default_tooltip_text().'</a>
+            <p class="sbspf_tooltip sbspf_more_info">' . __( 'These are the specific ID numbers associated with a video or with a post. You can find the ID of a video by viewing the video on YouTube and copy/pasting the ID number from the end of the URL. ex. <code>https://www.youtube.com/watch?v=<span class="sbspf-highlight">Ij1KvL8eN</span></code>', $text_domain ) . '</p>'
+		);
+		$this->add_settings_field( $args );
+
 		$args = array(
 			'title' => __( 'Custom Code Snippets', $text_domain ),
 			'id' => 'sbspf_custom_snippets',
@@ -523,6 +739,16 @@ class SBY_Admin extends SB_YOUTUBE_Admin {
 		);
 		$this->add_settings_section( $args );
 
+		$args = array(
+			'name' => 'preserve_settings',
+			'section' => 'sbspf_advanced',
+			'callback' => 'checkbox',
+			'title' => __( 'Preserve settings when plugin is removed', $text_domain ),
+			'default' => false,
+			'tooltip_info' => __( 'When removing the plugin your settings are automatically erased. Checking this box will prevent any settings from being deleted. This means that you can uninstall and reinstall the plugin without losing your settings.', $text_domain )
+		);
+		$this->add_settings_field( $args );
+
 		$select_options = array(
 			array(
 				'label' => __( 'Background', $text_domain ),
@@ -557,6 +783,16 @@ class SBY_Admin extends SB_YOUTUBE_Admin {
 			'title' => __( 'Are you using an AJAX theme?', $text_domain ),
 			'default' => false,
 			'tooltip_info' => __( 'When navigating your site, if your theme uses Ajax to load content into your pages (meaning your page doesn\'t refresh) then check this setting. If you\'re not sure then it\'s best to leave this setting unchecked while checking with your theme author, otherwise checking it may cause a problem.', $text_domain )
+		);
+		$this->add_settings_field( $args );
+
+		$args = array(
+			'name' => 'customtemplates',
+			'section' => 'sbspf_advanced',
+			'callback' => 'checkbox',
+			'title' => __( 'Enable Custom Templates', $text_domain ),
+			'default' => false,
+			'tooltip_info' => __( 'The default HTML for the feed can be replaced with custom templates added to your theme\'s folder. Enable this setting to use these templates. See <a href="https://smashballoon.com/youtube-custom-templates/" target="_blank">this guide</a>', $text_domain )
 		);
 		$this->add_settings_field( $args );
 

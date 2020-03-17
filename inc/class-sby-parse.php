@@ -79,10 +79,17 @@ class SBY_Parse
 			case 'high' :
 				$thumbnail_key = 'high';
 				break;
+			case 'lightbox' :
+				$thumbnail_key = 'high';
+				break;
 		}
 
 		if ( isset( $post['snippet']['thumbnails'][ $thumbnail_key ]['url'] ) ) {
 			return $post['snippet']['thumbnails'][ $thumbnail_key ]['url'];
+		} elseif ( isset( $post['snippet']['thumbnails']['high']['url'] ) ) {
+			return $post['snippet']['thumbnails']['high']['url'];
+		} elseif ( isset( $post['snippet']['thumbnails']['medium']['url'] ) ) {
+			return $post['snippet']['thumbnails']['medium']['url'];
 		}
 
 		return '';

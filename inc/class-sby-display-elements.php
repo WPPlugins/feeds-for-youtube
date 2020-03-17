@@ -371,6 +371,8 @@ class SBY_Display_Elements
 			$include_array = $settings['include'];
 		}
 
+		$include_array = is_array( $include_array ) ? $include_array : explode( ',', str_replace( ' ', '', $include_array ) );
+
 		if ( in_array( $element, $include_array, true ) ) {
 			return true;
 		}
