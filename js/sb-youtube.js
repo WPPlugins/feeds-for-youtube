@@ -8,6 +8,133 @@ if(!sby_js_exists) {
 
     (function($){
 
+        function sbyAddImgLiquid() {
+            /*! imgLiquid v0.9.944 / 03-05-2013 https://github.com/karacas/imgLiquid */
+            var sby_imgLiquid = sby_imgLiquid || {VER: "0.9.944"};
+            sby_imgLiquid.bgs_Available = !1, sby_imgLiquid.bgs_CheckRunned = !1, function (i) {
+                function t() {
+                    if (!sby_imgLiquid.bgs_CheckRunned) {
+                        sby_imgLiquid.bgs_CheckRunned = !0;
+                        var t = i('<span style="background-size:cover" />');
+                        i("body").append(t), !function () {
+                            var i = t[0];
+                            if (i && window.getComputedStyle) {
+                                var e = window.getComputedStyle(i, null);
+                                e && e.backgroundSize && (sby_imgLiquid.bgs_Available = "cover" === e.backgroundSize)
+                            }
+                        }(), t.remove()
+                    }
+                }
+
+                i.fn.extend({
+                    sby_imgLiquid: function (e) {
+                        this.defaults = {
+                            fill: !0,
+                            verticalAlign: "center",
+                            horizontalAlign: "center",
+                            useBackgroundSize: !0,
+                            useDataHtmlAttr: !0,
+                            responsive: !0,
+                            delay: 0,
+                            fadeInTime: 0,
+                            removeBoxBackground: !0,
+                            hardPixels: !0,
+                            responsiveCheckTime: 500,
+                            timecheckvisibility: 500,
+                            onStart: null,
+                            onFinish: null,
+                            onItemStart: null,
+                            onItemFinish: null,
+                            onItemError: null
+                        }, t();
+                        var a = this;
+                        return this.options = e, this.settings = i.extend({}, this.defaults, this.options), this.settings.onStart && this.settings.onStart(), this.each(function (t) {
+                            function e() {
+                                -1 === u.css("background-image").indexOf(encodeURI(c.attr("src"))) && u.css({"background-image": 'url("' + encodeURI(c.attr("src")) + '")'}), u.css({
+                                    "background-size": g.fill ? "cover" : "contain",
+                                    "background-position": (g.horizontalAlign + " " + g.verticalAlign).toLowerCase(),
+                                    "background-repeat": "no-repeat"
+                                }), i("a:first", u).css({
+                                    display: "block",
+                                    width: "100%",
+                                    height: "100%"
+                                }), i("img", u).css({display: "none"}), g.onItemFinish && g.onItemFinish(t, u, c), u.addClass("sby_imgLiquid_bgSize"), u.addClass("sby_imgLiquid_ready"), l()
+                            }
+
+                            function o() {
+                                function e() {
+                                    c.data("sby_imgLiquid_error") || c.data("sby_imgLiquid_loaded") || c.data("sby_imgLiquid_oldProcessed") || (u.is(":visible") && c[0].complete && c[0].width > 0 && c[0].height > 0 ? (c.data("sby_imgLiquid_loaded", !0), setTimeout(r, t * g.delay)) : setTimeout(e, g.timecheckvisibility))
+                                }
+
+                                if (c.data("oldSrc") && c.data("oldSrc") !== c.attr("src")) {
+                                    var a = c.clone().removeAttr("style");
+                                    return a.data("sby_imgLiquid_settings", c.data("sby_imgLiquid_settings")), c.parent().prepend(a), c.remove(), c = a, c[0].width = 0, void setTimeout(o, 10)
+                                }
+                                return c.data("sby_imgLiquid_oldProcessed") ? void r() : (c.data("sby_imgLiquid_oldProcessed", !1), c.data("oldSrc", c.attr("src")), i("img:not(:first)", u).css("display", "none"), u.css({overflow: "hidden"}), c.fadeTo(0, 0).removeAttr("width").removeAttr("height").css({
+                                    visibility: "visible",
+                                    "max-width": "none",
+                                    "max-height": "none",
+                                    width: "auto",
+                                    height: "auto",
+                                    display: "block"
+                                }), c.on("error", n), c[0].onerror = n, e(), void d())
+                            }
+
+                            function d() {
+                                (g.responsive || c.data("sby_imgLiquid_oldProcessed")) && c.data("sby_imgLiquid_settings") && (g = c.data("sby_imgLiquid_settings"), u.actualSize = u.get(0).offsetWidth + u.get(0).offsetHeight / 1e4, u.sizeOld && u.actualSize !== u.sizeOld && r(), u.sizeOld = u.actualSize, setTimeout(d, g.responsiveCheckTime))
+                            }
+
+                            function n() {
+                                c.data("sby_imgLiquid_error", !0), u.addClass("sby_imgLiquid_error"), g.onItemError && g.onItemError(t, u, c), l()
+                            }
+
+                            function s() {
+                                var i = {};
+                                if (a.settings.useDataHtmlAttr) {
+                                    var t = u.attr("data-sby_imgLiquid-fill"),
+                                        e = u.attr("data-sby_imgLiquid-horizontalAlign"),
+                                        o = u.attr("data-sby_imgLiquid-verticalAlign");
+                                    ("true" === t || "false" === t) && (i.fill = Boolean("true" === t)), void 0 === e || "left" !== e && "center" !== e && "right" !== e && -1 === e.indexOf("%") || (i.horizontalAlign = e), void 0 === o || "top" !== o && "bottom" !== o && "center" !== o && -1 === o.indexOf("%") || (i.verticalAlign = o)
+                                }
+                                return sby_imgLiquid.isIE && a.settings.ieFadeInDisabled && (i.fadeInTime = 0), i
+                            }
+
+                            function r() {
+                                var i, e, a, o, d, n, s, r, m = 0, h = 0, f = u.width(), v = u.height();
+                                void 0 === c.data("owidth") && c.data("owidth", c[0].width), void 0 === c.data("oheight") && c.data("oheight", c[0].height), g.fill === f / v >= c.data("owidth") / c.data("oheight") ? (i = "100%", e = "auto", a = Math.floor(f), o = Math.floor(f * (c.data("oheight") / c.data("owidth")))) : (i = "auto", e = "100%", a = Math.floor(v * (c.data("owidth") / c.data("oheight"))), o = Math.floor(v)), d = g.horizontalAlign.toLowerCase(), s = f - a, "left" === d && (h = 0), "center" === d && (h = .5 * s), "right" === d && (h = s), -1 !== d.indexOf("%") && (d = parseInt(d.replace("%", ""), 10), d > 0 && (h = s * d * .01)), n = g.verticalAlign.toLowerCase(), r = v - o, "left" === n && (m = 0), "center" === n && (m = .5 * r), "bottom" === n && (m = r), -1 !== n.indexOf("%") && (n = parseInt(n.replace("%", ""), 10), n > 0 && (m = r * n * .01)), g.hardPixels && (i = a, e = o), c.css({
+                                    width: i,
+                                    height: e,
+                                    "margin-left": Math.floor(h),
+                                    "margin-top": Math.floor(m)
+                                }), c.data("sby_imgLiquid_oldProcessed") || (c.fadeTo(g.fadeInTime, 1), c.data("sby_imgLiquid_oldProcessed", !0), g.removeBoxBackground && u.css("background-image", "none"), u.addClass("sby_imgLiquid_nobgSize"), u.addClass("sby_imgLiquid_ready")), g.onItemFinish && g.onItemFinish(t, u, c), l()
+                            }
+
+                            function l() {
+                                t === a.length - 1 && a.settings.onFinish && a.settings.onFinish()
+                            }
+
+                            var g = a.settings, u = i(this), c = i("img:first", u);
+                            return c.length ? (c.data("sby_imgLiquid_settings") ? (u.removeClass("sby_imgLiquid_error").removeClass("sby_imgLiquid_ready"), g = i.extend({}, c.data("sby_imgLiquid_settings"), a.options)) : g = i.extend({}, a.settings, s()), c.data("sby_imgLiquid_settings", g), g.onItemStart && g.onItemStart(t, u, c), void (sby_imgLiquid.bgs_Available && g.useBackgroundSize ? e() : o())) : void n()
+                        })
+                    }
+                })
+            }(jQuery);
+
+            // Use imagefill to set the images as backgrounds so they can be square
+            !function () {
+                var css = sby_imgLiquid.injectCss,
+                    head = document.getElementsByTagName('head')[0],
+                    style = document.createElement('style');
+                style.type = 'text/css';
+                if (style.styleSheet) {
+                    style.styleSheet.cssText = css;
+                } else {
+                    style.appendChild(document.createTextNode(css));
+                }
+                head.appendChild(style);
+            }();
+        }
+
         function sbyAddVisibilityListener() {
             /* Detect when element becomes visible. Used for when the feed is initially hidden, in a tab for example. https://github.com/shaunbowe/jquery.visibilityChanged */
             !function (i) {
@@ -207,7 +334,6 @@ if(!sby_js_exists) {
 
                                 /** NEW PHOTO ACTION **/
                                 if(jQuery('iframe.sby_lb-player-loaded').length) {
-                                    console.log('swapping');
                                     jQuery('.sby_lb-player-placeholder').replaceWith(jQuery('iframe.sby_lb-player-loaded'));
                                     jQuery('iframe.sby_lb-player-loaded').removeClass('sby_lb-player-loaded').show();
                                 }
@@ -419,6 +545,10 @@ if(!sby_js_exists) {
             this.el = el;
             this.index = index;
             this.settings = settings;
+            this.placeholderURL = window.sby.options.placeholder;
+            if (settings.narrowPlayer) {
+                this.placeholderURL = window.sby.options.placeholderNarrow
+            }
             this.playerAPIReady = false;
             this.consentGiven = true;
             this.players = {};
@@ -434,6 +564,9 @@ if(!sby_js_exists) {
         SbyFeed.prototype = {
             init: function() {
                 var feed = this;
+                if ($(this.el).find('#sby_mod_error').length) {
+                    $(this.el).prepend($(this.el).find('#sby_mod_error'));
+                }
                 if (this.settings.ajaxPostLoad) {
                     this.getNewPostSet();
                 } else {
@@ -459,10 +592,8 @@ if(!sby_js_exists) {
             initGalleryLayout: function() {
                 var $self = $(this.el),
                     feed = this;
-
                 if ($self.hasClass('sby_layout_gallery') && $self.find('.sby_player_outer_wrap').length) {
                     this.maybeRaiseSingleImageResolution($self.find('.sby_player_outer_wrap'), 0, true);
-
                     $self.find('.sby_player_outer_wrap .sby_video_thumbnail').off().click(function (event) {
                         event.preventDefault();
                         feed.onThumbnailClick($(this), true);
@@ -488,6 +619,7 @@ if(!sby_js_exists) {
                     feed = this;
                 videoID = typeof videoID !== 'undefined' ? videoID : this.getVideoID($self.find('.sby_item').first());
                 autoplay = typeof autoplay !== 'undefined' ? autoplay : 0;
+
                 if (typeof args === 'undefined') {
                     args = {
                         host: window.location.protocol + '//www.youtube-nocookie.com',
@@ -527,6 +659,7 @@ if(!sby_js_exists) {
                                     }
                                 });
                             }
+
                         },
                     }
                 }
@@ -556,6 +689,7 @@ if(!sby_js_exists) {
                 this.revealNewImages();
                 this.afterNewImagesRevealed();
                 this.afterFeedSet();
+                this.sizePlayer();
             },
             afterResize: function() {
                 this.setImageHeight();
@@ -574,6 +708,7 @@ if(!sby_js_exists) {
                 this.beforeNewImagesRevealed();
                 this.revealNewImages();
                 this.afterNewImagesRevealed();
+                this.sizePlayer();
                 setTimeout(function () {
                     //Hide the loader in the load more button
                     $self.find('.sby_loader').addClass('sby_hidden');
@@ -589,9 +724,34 @@ if(!sby_js_exists) {
             afterFeedSet: function() {
 
             },
+            sizePlayer: function() {
+                var $self = $(this.el),
+                    feed = this;
+                if ($self.hasClass('sby_layout_gallery')) {
+                    $playerThumbnail = $self.find('.sby_player_item').find('.sby_player_video_thumbnail');
+                    var playerWidth = $playerThumbnail.innerWidth(),
+                        newPlayerHeight = Math.floor(playerWidth * 9 / 16);
+                    if (feed.settings.narrowPlayer) {
+                        newPlayerHeight = Math.floor(playerWidth * 3 / 4);
+                    }
+                    $playerThumbnail.css('height',newPlayerHeight+'px').css('overflow','hidden');
+
+                } else if ($self.hasClass('sby_layout_list')) {
+                    $self.find('.sby_item').each(function(){
+                        $playerThumbnail = $(this).find('.sby_item_video_thumbnail');
+                        var playerWidth = $playerThumbnail.innerWidth(),
+                            newPlayerHeight = Math.floor(playerWidth * 9 / 16);
+                        if (feed.settings.narrowPlayer) {
+                            newPlayerHeight = Math.floor(playerWidth * 3 / 4);
+                        }
+                        $playerThumbnail.css('height',newPlayerHeight+'px').css('overflow','hidden');
+                    });
+                }
+            },
             revealNewImages: function() {
                 var $self = $(this.el),
                     feed = this;
+                this.applyImageLiquid();
 
                 // Call Custom JS if it exists
                 if (typeof sbyCustomJS == 'function') setTimeout(function(){ sbyCustomJS(); }, 100);
@@ -624,10 +784,19 @@ if(!sby_js_exists) {
                     if (feed.settings.lightboxEnabled) {
                         $self.find('.sby_video_thumbnail').attr('data-sby-lightbox',feed.index);
                         if (typeof sbyOptions !== 'undefined' && typeof sbyOptions.lightboxPlaceholder !== 'undefined') {
-                            $self.find('.sby_video_thumbnail').attr('href',sbyOptions.lightboxPlaceholder);
+                            if (feed.settings.narrowPlayer) {
+                                $self.find('.sby_video_thumbnail').attr('href',sbyOptions.lightboxPlaceholderNarrow);
+                            } else {
+                                $self.find('.sby_video_thumbnail').attr('href',sbyOptions.lightboxPlaceholder);
+                            }
                         }
                     }
                     feed.afterItemRevealed($self);
+
+                    // no info
+                    if ($self.find('.sby_info_item').text().trim() === '') {
+                        $self.find('.sby_info_item').addClass('sby_no_space');
+                    }
                 }); //End .sby_item each
 
                 $self.find('.sby_player_item').each(function (index) {
@@ -702,13 +871,16 @@ if(!sby_js_exists) {
             },
             sendCheckWPPostsToServer: function() {
                 var feed = this;
-                if (feed.settings.checkWPPosts || feed.settings.cacheAll) {
+                if (feed.settings.checkWPPosts || feed.settings.singleCheckPosts) {
+                    var feedID = typeof feed.settings.feedID !== 'undefined' ? feed.settings.feedID : 'sby_single',
+                        posts = feed.mostRecentlyLoadedPosts;
+                    feed.mostRecentlyLoadedPosts = [];
                     var submitData = {
                         action: 'sby_check_wp_submit',
-                        feed_id: feed.settings.feedID,
+                        feed_id: feedID,
                         atts: feed.settings.shortCodeAtts,
-                        offset: $(this.el).find('.sby_item').length,
-                        cache_all: feed.settings.cacheAll
+                        offset: ! $(this.el).hasClass('sby_layout_carousel') ? $(this.el).find('.sby_item').length : Math.floor(($(this.el).find('.sby_item').length / 2) -1),
+                        posts: posts
                     };
                     var onSuccess = function(data) {
                         if (data.trim().indexOf('{') === 0) {
@@ -716,6 +888,8 @@ if(!sby_js_exists) {
                             if (feed.settings.debugEnabled) {
                                 console.log(response);
                             }
+                            feed.afterSendCheckWPPostsToServer(response);
+
                         }
                     };
                     sbyAjax(submitData,onSuccess);
@@ -745,9 +919,15 @@ if(!sby_js_exists) {
                     };
                 var onSuccess = function (data) {
                     if (data.trim().indexOf('{') === 0) {
-                        var response = JSON.parse(data);
+                        var response = JSON.parse(data),
+                            checkWPPosts = typeof response.feedStatus.checkWPPosts !== 'undefined' ? response.feedStatus.checkWPPosts : false;;
                         if (feed.settings.debugEnabled) {
                             console.log(response);
+                        }
+                        if (checkWPPosts) {
+                            feed.settings.checkWPPosts = true;
+                        } else {
+                            feed.settings.checkWPPosts = false;
                         }
                         feed.appendNewPosts(response.html);
                         feed.addResizedImages(response.resizedImages);
@@ -790,7 +970,7 @@ if(!sby_js_exists) {
             maybeRaiseSingleImageResolution: function ($item, index, forceChange) {
                 var feed = this,
                     imgSrcSet = feed.getImageUrls($item),
-                    currentUrl = $item.find('.sby_video_thumbnail img').attr('src'),
+                    currentUrl = $item.find('.sby_video_thumbnail > img').attr('src'),
                     currentRes = 150,
                     aspectRatio = 1, // all thumbnails are oriented the same so the best calculation uses 1
                     forceChange = typeof forceChange !== 'undefined' ? forceChange : false;
@@ -838,13 +1018,13 @@ if(!sby_js_exists) {
                         break;
                 }
 
-                if (newRes > currentRes || currentUrl === window.sby.options.placeholder || forceChange) {
+                if (newRes > currentRes || currentUrl === feed.placeholderURL || forceChange) {
                     if (feed.settings.debugEnabled) {
-                        var reason = currentUrl === window.sby.options.placeholder ? 'was placeholder' : 'too small';
+                        var reason = currentUrl === feed.placeholderURL ? 'was placeholder' : 'too small';
                         console.log('rais res for ' + currentUrl, reason);
                     }
                     var newUrl = imgSrcSet[newRes];
-                    $item.find('.sby_video_thumbnail img').attr('src', newUrl);
+                    $item.find('.sby_video_thumbnail > img').attr('src', newUrl);
                 }
 
                 $item.find('img').on('error', function () {
@@ -1078,6 +1258,19 @@ if(!sby_js_exists) {
                     this.needsResizing.push(id);
                 }
             },
+            applyImageLiquid: function () {
+                var $self = $(this.el),
+                    feed = this;
+                sbyAddImgLiquid();
+                if (typeof $self.find(".sby_player_item").sby_imgLiquid == 'function') {
+                    if ($self.find('.sby_player_item').length) {
+                        $self.find(".sby_player_item .sby_player_video_thumbnail").sby_imgLiquid({fill: true});
+                    }
+                    if ($self.hasClass('sby_layout_list')) {
+                        $self.find(".sby_item .sby_item_video_thumbnail").sby_imgLiquid({fill: true});
+                    }
+                }
+            },
             listenForVisibilityChange: function() {
                 var feed = this;
                 sbyAddVisibilityListener();
@@ -1116,6 +1309,7 @@ if(!sby_js_exists) {
 
                 var $self = $(this.el);
                 if ($self.hasClass('sby_layout_gallery')) {
+
                     $self.addClass('sby_player_added').find('.sby_player_outer_wrap').addClass('sby_player_loading');
                     $self.find('.sby_player_outer_wrap .sby_video_thumbnail').find('.sby_loader').show().removeClass('sby_hidden');
                     if (!$self.find('.sby_player_outer_wrap iframe').length) {
@@ -1140,13 +1334,13 @@ if(!sby_js_exists) {
                     }
 
                 } else if ($(this.el).hasClass('sby_layout_grid') || $(this.el).hasClass('sby_layout_carousel')) {
-                    var $sbyItem = $clicked.closest('.sby_item');
-                    var videoID = typeof videoID === 'undefined' ? this.getVideoID($sbyItem) : videoID;
+                    var $sbyItem = $clicked.closest('.sby_item'),
+                        videoID = typeof videoID === 'undefined' ? this.getVideoID($sbyItem) : videoID;
                     this.playVideoInPlayer(videoID);
                     this.afterVideoChanged();
                 } else if ($(this.el).hasClass('sby_layout_list')) {
-                    var $sbyItem = $clicked.closest('.sby_item');
-                    var videoID = typeof videoID === 'undefined' ? this.getVideoID($sbyItem) : videoID;
+                    var $sbyItem = $clicked.closest('.sby_item'),
+                        videoID = typeof videoID === 'undefined' ? this.getVideoID($sbyItem) : videoID;
                     if ($sbyItem.length && !$sbyItem.find('iframe').length) {
                         $sbyItem.find('.sby_loader').show().removeClass('sby_hidden');
                         $sbyItem.addClass('sby_player_loading sby_player_loaded');
@@ -1183,7 +1377,10 @@ if(!sby_js_exists) {
                 }
             },
             canCreatePlayer: function() {
-                return this.playerEagerLoaded() || (this.playerAPIReady && this.consentGiven);
+                if ($(this.el).find('#sby_blank').length) {
+                    return false;
+                }
+                return this.playerEagerLoaded() || (this.playerAPIReady && this.consentGiven) || (typeof window.sbyAPIReady !== 'undefined' && this.consentGiven);
             },
             playVideoInPlayer: function(videoID,playerID) {
                 if (typeof this.player !== 'undefined' && typeof this.player.loadVideoById !== 'undefined') {
@@ -1191,9 +1388,7 @@ if(!sby_js_exists) {
                 } else if (typeof window.sbyLightboxPlayer !== 'undefined' && typeof window.sbyLightboxPlayer.loadVideoById !== 'undefined') {
                     window.sbyLightboxPlayer.loadVideoById(videoID);
                 } else if (typeof playerID !== 'undefined' && typeof this.players !== 'undefined' && typeof this.players[playerID] !== 'undefined') {
-                    if (typeof this.players[playerID].loadVideoById === 'function') {
-                        this.players[playerID].loadVideoById(videoID);
-                    }
+                    this.players[playerID].loadVideoById(videoID);
                 }
             },
             afterVideoChanged: function() {
@@ -1210,7 +1405,6 @@ if(!sby_js_exists) {
                 }
             },
             maybeAddCTA: function() {
-
             }
         };
 
@@ -1263,6 +1457,14 @@ if(!sby_js_exists) {
                         $('#sby_lightbox .sby_lb-player').css('top',heightDif/2);
                     }
                 }
+            },
+            pausePlayer: function () {
+                if (typeof YT.get('sby_lb-player') !== 'undefined' && typeof YT.get('sby_lb-player').pauseVideo === 'function') {
+                    YT.get('sby_lb-player').pauseVideo()
+                } else if (typeof window.sbyLightboxPlayer !== 'undefined' && typeof window.sbyLightboxPlayer.pauseVideo === 'function') {
+                    window.sbyLightboxPlayer.pauseVideo();
+                }
+
             }
         };
 
@@ -1311,6 +1513,8 @@ if(!sby_js_exists) {
 } // if sby_js_exists
 
 window.onYouTubeIframeAPIReady = function() {
+    window.sbyAPIReady = true;
+
     var numFeeds = document.getElementsByClassName('sb_youtube').length;
     if (numFeeds > 0) {
         if (window.sbyEagerLoading) {
@@ -1388,12 +1592,11 @@ window.onYouTubeIframeAPIReady = function() {
                 window.sbyLightboxPlayer = player;
             }
 
-        } else if (typeof window.sby !== 'undefined') {
+        } else if (typeof window.sby !== 'undefined' && typeof window.sby.feeds[i] !== 'undefined') {
             for (var i = 0; i < numFeeds; i++) {
                 window.sby.feeds[i].playerAPIReady = true;
             }
-        } else {
-            window.sbyAPIReady = true;
         }
+
     }
 };

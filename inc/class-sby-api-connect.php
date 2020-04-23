@@ -13,7 +13,7 @@ class SBY_API_Connect
 	/**
 	 * @var object
 	 */
-	private $response;
+	protected $response;
 
 	public function __construct( $connected_account_or_url, $endpoint = '', $params = array() ) {
 		if ( is_array( $connected_account_or_url ) && isset( $connected_account_or_url['access_token'] ) ) {
@@ -43,7 +43,7 @@ class SBY_API_Connect
 		}
 	}
 
-	public function get_next_page() {
+	public function get_next_page( $params = false ) {
 		if ( ! empty( $this->response['nextPageToken'] ) ) {
 			return $this->response['nextPageToken'];
 		} else {

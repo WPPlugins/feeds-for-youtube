@@ -3,7 +3,7 @@
 Plugin Name: Feeds for YouTube
 Plugin URI: http://smashballoon.com/youtube-feed
 Description: The Feeds for YouTube plugin allows you to display customizable YouTube feeds from any YouTube channel.
-Version: 1.1.1
+Version: 1.2
 Author: Smash Balloon YouTube Team
 Author URI: http://smashballoon.com/
 Text Domain: feeds-for-youtube
@@ -26,7 +26,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 if ( ! defined( 'SBYVER' ) ) {
-	define( 'SBYVER', '1.1.1' );
+	define( 'SBYVER', '1.2' );
 }
 if ( ! defined( 'SBY_DBVERSION' ) ) {
 	define( 'SBY_DBVERSION', 1.1 );
@@ -134,6 +134,13 @@ if ( function_exists( 'sby_init' ) ) {
 		require_once trailingslashit( SBY_PLUGIN_DIR ) . 'inc/class-sby-settings.php';
 		require_once trailingslashit( SBY_PLUGIN_DIR ) . 'inc/class-sby-wp-post.php';
 		require_once trailingslashit( SBY_PLUGIN_DIR ) . 'inc/widget.php';
+		require_once trailingslashit( SBY_PLUGIN_DIR ) . 'inc/blocks/class-sby-blocks.php';
+
+		$sby_blocks = new SBY_Blocks();
+
+		if ( $sby_blocks->allow_load() ) {
+			$sby_blocks->load();
+		}
 
 		if ( is_admin() ) {
 			require_once trailingslashit( SBY_PLUGIN_DIR ) . 'inc/admin/admin-functions.php';
@@ -603,6 +610,7 @@ if ( function_exists( 'sby_init' ) ) {
 			'gridcolsmobile' => 2,
 			'include' => array( 'title', 'icon', 'user', 'views', 'date', 'countdown' ),
 			'hoverinclude' => array( 'description', 'stats' ),
+			'playerratio' => '9:16',
 			);
 
 		return $defaults;

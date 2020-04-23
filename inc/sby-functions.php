@@ -793,7 +793,7 @@ function sby_custom_css() {
  * Makes the JavaScript file available and enqueues the stylesheet
  * for the plugin
  */
-function sby_scripts_enqueue() {
+function sby_scripts_enqueue( $enqueue = false ) {
 	//Register the script to make it available
 
 	//Options to pass to JS file
@@ -815,14 +815,20 @@ function sby_scripts_enqueue() {
 	} else {
 		wp_enqueue_style( 'sby_styles', trailingslashit( SBY_PLUGIN_URL ) . 'css/sb-youtube.min.css', array(), SBYVER );
 	}
-
 	$data = array(
 		'adminAjaxUrl' => admin_url( 'admin-ajax.php' ),
 		'placeholder' => trailingslashit( SBY_PLUGIN_URL ) . 'img/placeholder.png',
+		'placeholderNarrow' => trailingslashit( SBY_PLUGIN_URL ) . 'img/placeholder-narrow.png',
 		'lightboxPlaceholder' => trailingslashit( SBY_PLUGIN_URL ) . 'img/lightbox-placeholder.png',
-        'autoplay' => $sby_settings['playvideo'] === 'automatically'
+		'lightboxPlaceholderNarrow' => trailingslashit( SBY_PLUGIN_URL ) . 'img/lightbox-placeholder-narrow.png',
+		'autoplay' => $sby_settings['playvideo'] === 'automatically'
 	);
 	//Pass option to JS file
 	wp_localize_script('sby_scripts', 'sbyOptions', $data );
+
+	if ( $enqueue ) {
+		wp_enqueue_style( 'sby_styles' );
+		wp_enqueue_script( 'sby_scripts' );
+	}
 }
 add_action( 'wp_enqueue_scripts', 'sby_scripts_enqueue', 2 );

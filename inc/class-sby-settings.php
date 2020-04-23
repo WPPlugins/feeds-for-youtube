@@ -90,6 +90,12 @@ class SBY_Settings {
 
 		$this->settings['nummobile'] = $this->settings['num'];
 		$this->settings['minnum'] = $this->settings['num'];
+
+		$this->after_settings_set();
+	}
+
+	protected function after_settings_set() {
+
 	}
 
 	/**

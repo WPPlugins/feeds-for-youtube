@@ -79,6 +79,9 @@ class SBY_Display_Elements
 			if ( $settings['layout'] !== 'list' ) {
 				$style_settings['padding'] = $item_spacing_setting;
 			}
+			if ( isset( $settings['descriptiontextsize'] ) && $settings['descriptiontextsize'] !== '13px' ) {
+				$style_settings['font-size'] = $settings['descriptiontextsize'];
+			}
 		} elseif ( $context === 'header' ) {
 			if ( $settings['itemspacing'] > 0 ) {
 				$style_settings['padding'] = $item_spacing_setting;
@@ -128,87 +131,12 @@ class SBY_Display_Elements
 		// only use the placeholder if it will be replaced using JS
 		if ( !$settings['disable_js_image_loading'] ) {
 			return trailingslashit( SBY_PLUGIN_URL ) . 'img/placeholder.png';
-		} elseif ( $settings['imageres'] === 'auto' ) {
+		} else {
 			$optimum_res = 'full';
 			$settings['imageres'] = 'full';
-		} else {
-			if ( $settings['imageres'] !== 'thumb' && ! empty( $resized_images ) ) {
-				$resolution = $settings['imageres'];
-				$post_id = SB_Instagram_Parse::get_post_id( $post );
-				if ( isset( $resized_images[ $post_id ] )
-				     && $resized_images[ $post_id ]['id'] !== 'error'
-				     && $resized_images[ $post_id ]['id'] !== 'pending'
-				     && $resized_images[ $post_id ]['id'] !== 'video' ) {
-					if ( $resolution === 'medium' ) {
-						if ( isset( $resized_images[ $post_id ]['sizes']['low'] ) ) {
-							$suffix = 'low';
-						} elseif ( isset( $resized_images[ $post_id ]['sizes']['full'] ) ) {
-							$suffix = 'full';
-						}
-					} elseif ( $resolution === 'full' ) {
-						if ( isset( $resized_images[ $post_id ]['sizes']['full'] ) ) {
-							$suffix = 'full';
-						} elseif ( isset( $resized_images[ $post_id ]['sizes']['low'] ) ) {
-							$suffix = 'low';
-						}
-					} elseif ( $resolution === 'lightbox' ) {
-						if ( isset( $resized_images[ $post_id ]['sizes']['full'] ) ) {
-							$suffix = 'full';
-						}
-					}
-					if ( isset( $suffix ) ) {
-						$media_url = sby_get_resized_uploads_url() . $resized_images[ $post_id ]['id'] . $suffix . '.jpg';
-						return $media_url;
-					}
-				}
-			}
 		}
 
-		if ( $account_type === 'personal' ) {
-			switch ( $optimum_res ) {
-				case 'thumb' :
-					$media_url = $post['images']['thumbnail']['url'];
-					break;
-				case 'medium' :
-					$media_url = $post['images']['low_resolution']['url'];
-					break;
-				default :
-					$media_url = $post['images']['standard_resolution']['url'];
-			}
-		} else {
-			$post_id = SB_Instagram_Parse::get_post_id( $post );
-
-			// use resized images if exists
-			if ( $optimum_res === 'full' && isset( $resized_images[ $post_id ]['id'] )
-			     && $resized_images[ $post_id ]['id'] !== 'pending'
-			     && $resized_images[ $post_id ]['id'] !== 'video'
-			     && $resized_images[ $post_id ]['id'] !== 'error' ) {
-				$media_url = sby_get_resized_uploads_url() . $resized_images[ $post_id ]['id'] . 'full.jpg';
-			} else {
-				$permalink = SB_Instagram_Parse::get_permalink( $post );
-				if ( substr_count( $permalink, '/' ) > 5 ) {
-					$permalink_array = explode( '/', $permalink );
-					$perm_id = $permalink_array[ count( $permalink_array ) - 2 ];
-					$permalink = 'https://www.instagram.com/p/' . $perm_id . '/';
-				}
-
-				if ( ($post['media_type'] === 'CAROUSEL_ALBUM' || $post['media_type'] === 'VIDEO') && ($optimum_res === 'lightbox' || $optimum_res === 'full')) {
-					$media_url = $permalink . 'media?size=l';
-				} else {
-					switch ($optimum_res) {
-						case 'thumb' :
-							$media_url = $permalink . 'media?size=t';
-							break;
-						case 'medium' :
-							$media_url = $permalink . 'media?size=m';
-							break;
-						default :
-							$media_url = $post['media_url'];
-					}
-				}
-			}
-
-		}
+		$media_url = SBY_Parse::get_media_url( $post, 'lightbox' );
 
 		return $media_url;
 	}
@@ -366,12 +294,10 @@ class SBY_Display_Elements
 	public static function should_show_element( $element, $context, $settings ) {
 		//user, views, date
 		if ( $context === 'item-hover' ) {
-			$include_array = $settings['hoverinclude'];
+			$include_array = is_array( $settings['hoverinclude'] ) ? $settings['hoverinclude'] : explode( ',', str_replace( ' ', '', $settings['hoverinclude'] ) );
 		} else {
-			$include_array = $settings['include'];
+			$include_array = is_array( $settings['include'] ) ? $settings['include'] : explode( ',', str_replace( ' ', '', $settings['include'] ) );
 		}
-
-		$include_array = is_array( $include_array ) ? $include_array : explode( ',', str_replace( ' ', '', $include_array ) );
 
 		if ( in_array( $element, $include_array, true ) ) {
 			return true;

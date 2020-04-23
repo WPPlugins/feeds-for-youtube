@@ -14,7 +14,7 @@ class SBY_Parse
 	 * @since 1.0
 	 */
 	public static function get_post_id( $post ) {
-		if ( isset( $post['id'] ) ) {
+		if ( isset( $post['id'] ) && ! is_array( $post['id'] ) ) {
 			return $post['id'];
 		} else {
 			return SBY_Parse::get_channel_id( $post ) . '_' . SBY_Parse::get_video_id( $post );
@@ -22,7 +22,15 @@ class SBY_Parse
 	}
 
 	public static function get_video_id( $post ) {
-		return $post['snippet']['resourceId']['videoId'];
+		if ( isset( $post['snippet']['resourceId']['videoId'] ) ) {
+			return $post['snippet']['resourceId']['videoId'];
+		} elseif ( isset( $post['id']['videoId'] ) ) {
+			return $post['id']['videoId'];
+		} elseif ( isset( $post['id']) ) {
+			return $post['id'];
+		}
+
+		return '';
 	}
 
 	/**
@@ -207,13 +215,26 @@ class SBY_Parse
 			return $header_data['local_avatar'];
 		} else {
 			if ( isset( $header_data['items'][0]['snippet']['thumbnails'] ) ) {
-				if ( $settings['headersize'] === 'large' ) {
+				$header_size = isset( $settings['headersize'] ) ? $settings['headersize'] : '';
+				if ( $header_size === 'large' ) {
 					return $header_data['items'][0]['snippet']['thumbnails']['high']['url'];
-				} elseif ( $settings['headersize'] === 'medium' ) {
+				} elseif ( $header_size === 'medium' ) {
 					return $header_data['items'][0]['snippet']['thumbnails']['medium']['url'];
 				} else {
 					return $header_data['items'][0]['snippet']['thumbnails']['default']['url'];
 				}
+			}
+		}
+		return '';
+	}
+
+	public static function get_item_avatar( $post, $avatars ) {
+		if ( empty ( $avatars ) ) {
+			return '';
+		} else {
+			$username = SBY_Parse::get_channel_id( $post );
+			if ( isset( $avatars[ $username ] ) ) {
+				return $avatars[ $username ];
 			}
 		}
 		return '';

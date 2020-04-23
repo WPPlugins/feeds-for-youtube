@@ -5,7 +5,7 @@ Support Website: http://smashballoon/youtube-feed/
 Tags: YouTube, YouTube feed, YouTube widget, YouTube channel, YouTube gallery
 Requires at least: 3.4
 Tested up to: 5.4
-Stable tag: 1.1.1
+Stable tag: 1.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -192,6 +192,12 @@ By default, the plugin retrieves new YouTube videos for your YouTube gallery onc
 7. To display a YouTube feed just copy and paste the [youtube-feed] shortcode into a widget or page
 
 == Changelog ==
+= 1.2 =
+* New: Display video players in 9:16 ratio. To use 3:4 ratio, go to the "Customize" tab, "Video Experience" area.
+* New: Added a “Feeds for YouTube” Gutenberg block to use in the block editor, allowing you to easily add a feed to posts and pages.
+* Tweak: Non Feeds for YouTube admin notices are removed when viewing settings pages for Feeds for YouTube.
+* Fix: Video player would sometimes not work when the YouTube iframe JS API was available earlier than the feeds were created.
+
 = 1.1.1 =
 * Tested with upcoming WordPress 5.4 update.
 * New: Added setting for using custom templates for feed HTML.

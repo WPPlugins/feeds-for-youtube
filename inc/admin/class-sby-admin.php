@@ -506,6 +506,33 @@ class SBY_Admin extends SB_YOUTUBE_Admin {
 
 		$select_options = array(
 			array(
+				'label' => '9:16',
+				'value' => '9:16'
+			),
+			array(
+				'label' => '3:4',
+				'value' => '3:4'
+			),
+		);
+		$args = array(
+			'name' => 'playerratio',
+			'default' => '9:16',
+			'section' => 'sbspf_experience',
+			'callback' => 'select',
+			'title' => __( 'Player Size Ratio', $text_domain ),
+			'shortcode' => array(
+				'key' => 'playerratio',
+				'example' => '9:16',
+				'description' => __( 'Player height relative to width e.g.', $text_domain ) . ' 9:16, 3:4',
+				'display_section' => 'experience'
+			),
+			'options' => $select_options,
+			'tooltip_info' => __( 'A 9:16 ratio does not leave room for video title and playback tools while a 3:4 ratio does.', $text_domain )
+		);
+		$this->add_settings_field( $args );
+
+		$select_options = array(
+			array(
 				'label' => __( 'Play when clicked', $text_domain ),
 				'value' => 'onclick'
 			),
