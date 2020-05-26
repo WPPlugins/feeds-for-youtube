@@ -355,4 +355,15 @@ class SBY_Display_Elements
 		}
 	}
 
+	public static function escaped_data_att_string( $atts ) {
+		if ( empty( $atts ) ) {
+			return '';
+		}
+		$string = '';
+		foreach ( $atts as $key => $value ) {
+			$string .= ' ' . esc_attr( $key ) . '="' . esc_attr( $value ) . '"';
+		}
+
+		return $string;
+	}
 }

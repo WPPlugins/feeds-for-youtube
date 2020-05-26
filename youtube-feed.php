@@ -3,7 +3,7 @@
 Plugin Name: Feeds for YouTube
 Plugin URI: http://smashballoon.com/youtube-feed
 Description: The Feeds for YouTube plugin allows you to display customizable YouTube feeds from any YouTube channel.
-Version: 1.2
+Version: 1.2.1
 Author: Smash Balloon YouTube Team
 Author URI: http://smashballoon.com/
 Text Domain: feeds-for-youtube
@@ -26,7 +26,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 if ( ! defined( 'SBYVER' ) ) {
-	define( 'SBYVER', '1.2' );
+	define( 'SBYVER', '1.2.1' );
 }
 if ( ! defined( 'SBY_DBVERSION' ) ) {
 	define( 'SBY_DBVERSION', 1.1 );
@@ -611,6 +611,7 @@ if ( function_exists( 'sby_init' ) ) {
 			'include' => array( 'title', 'icon', 'user', 'views', 'date', 'countdown' ),
 			'hoverinclude' => array( 'description', 'stats' ),
 			'playerratio' => '9:16',
+			'eagerload' => false
 			);
 
 		return $defaults;

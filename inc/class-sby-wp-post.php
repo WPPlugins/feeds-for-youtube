@@ -131,7 +131,7 @@ class SBY_WP_Post
 		return false;
 	}
 
-	protected function get_wp_post_id() {
+	public function get_wp_post_id() {
 		if ( isset( $this->wp_post_id ) ) {
 			return $this->wp_post_id;
 		}

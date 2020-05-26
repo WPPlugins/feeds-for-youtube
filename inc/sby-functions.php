@@ -821,7 +821,9 @@ function sby_scripts_enqueue( $enqueue = false ) {
 		'placeholderNarrow' => trailingslashit( SBY_PLUGIN_URL ) . 'img/placeholder-narrow.png',
 		'lightboxPlaceholder' => trailingslashit( SBY_PLUGIN_URL ) . 'img/lightbox-placeholder.png',
 		'lightboxPlaceholderNarrow' => trailingslashit( SBY_PLUGIN_URL ) . 'img/lightbox-placeholder-narrow.png',
-		'autoplay' => $sby_settings['playvideo'] === 'automatically'
+		'autoplay' => $sby_settings['playvideo'] === 'automatically',
+		'semiEagerload' => false,
+		'eagerload' => $sby_settings['eagerload']
 	);
 	//Pass option to JS file
 	wp_localize_script('sby_scripts', 'sbyOptions', $data );

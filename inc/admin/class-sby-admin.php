@@ -823,6 +823,16 @@ class SBY_Admin extends SB_YOUTUBE_Admin {
 		);
 		$this->add_settings_field( $args );
 
+		$args = array(
+			'name' => 'eagerload',
+			'section' => 'sbspf_advanced',
+			'callback' => 'checkbox',
+			'title' => __( 'Load Iframes on Page Load', $text_domain ),
+			'default' => false,
+			'tooltip_info' => __( 'To optimize the performance of your site and feeds, the plugin loads iframes only after a visitor interacts with the feed. Enabling this setting will cause YouTube player iframes to load when the page loads. Some features may work differently when this is enabled.', $text_domain )
+		);
+		$this->add_settings_field( $args );
+
 	}
 
 	public function cache( $args ) {

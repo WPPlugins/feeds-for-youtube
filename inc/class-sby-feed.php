@@ -511,6 +511,15 @@ class SBY_Feed
 		return true;
 	}
 
+	public function requires_workaround_connection( $type ) {
+		return false;
+	}
+
+	public function make_workaround_connection( $connected_account_for_term, $type, $params ) {
+		return $this->make_api_connection( $connected_account_for_term, $type, $params );
+	}
+
+
 	/**
 	 * Appends one filtered API request worth of posts for each feed term
 	 *
@@ -574,15 +583,22 @@ class SBY_Feed
 
 				if ( ! $this->is_efficient_type( $type ) && $this->is_pageable() ) {
 
-					if ( $play_list ) {
-						$params = array( 'playlist_id' => $play_list );
-						$api_connect_playlist_items = $this->make_api_connection( $connected_account_for_term, 'playlistItems', $params );
+					if ( $this->requires_workaround_connection( $type ) ) {
+						$api_connect_playlist_items = $this->make_workaround_connection( $connected_account_for_term, $type, $params );
+						$this->add_report( 'Workaround API call made for ' . $term );
+
 					} else {
-						$api_connect_playlist_items = $this->make_api_connection( $connected_account_for_term, $type, $params );
+						if ( $play_list ) {
+							$params = array( 'playlist_id' => $play_list );
+							$api_connect_playlist_items = $this->make_api_connection( $connected_account_for_term, 'playlistItems', $params );
+						} else {
+							$api_connect_playlist_items = $this->make_api_connection( $connected_account_for_term, $type, $params );
+						}
+
+						$api_connect_playlist_items->connect();
+						$this->add_report( 'API call made for ' . $term );
 					}
 
-					$api_connect_playlist_items->connect();
-					$this->add_report( 'API call made for ' . $term );
 
 					if ( ! $api_connect_playlist_items->is_wp_error() && ! $api_connect_playlist_items->is_youtube_error() ) {
 						$one_successful_connection = true;
@@ -724,7 +740,8 @@ class SBY_Feed
 							}
 
 							if ( ! $this->is_pageable()
-							     && empty( $next_pages[ $term . '_' . $type ] ) ) {
+							     && empty( $next_pages[ $term . '_' . $type ] )
+                                 && ! empty( $params['channel_id'] ) ) {
 								$this->add_report( 'using RSS to get first 15' );
 
 								$rss_connect_playlist_items = new SBY_RSS_Connect( 'playlistItems', $params );
@@ -1253,7 +1270,9 @@ class SBY_Feed
 			'placeholderNarrow' => trailingslashit( SBY_PLUGIN_URL ) . 'img/placeholder-narrow.png',
 			'lightboxPlaceholder' => trailingslashit( SBY_PLUGIN_URL ) . 'img/lightbox-placeholder.png',
 			'lightboxPlaceholderNarrow' => trailingslashit( SBY_PLUGIN_URL ) . 'img/lightbox-placeholder-narrow.png',
-			'autoplay' => $sby_settings['playvideo'] === 'automatically'
+			'autoplay' => $sby_settings['playvideo'] === 'automatically',
+			'semiEagerload' => $sby_settings['eagerload'],
+			'eagerload' => false
 		);
 
 		$encoded_options = wp_json_encode( $js_options );
@@ -1453,6 +1472,12 @@ class SBY_Feed
 			} else {
 				$merged_posts = isset( $post_sets[0] ) ? $post_sets[0] : array();
 			}
+		} elseif ( $settings['sortby'] === 'api' ) {
+			if ( isset( $post_sets[0] ) ) {
+				foreach ( $post_sets as $post_set ) {
+					$merged_posts = array_merge( $merged_posts, $post_set );
+				}
+			}
 		} else {
 			// don't bother merging posts if there is only one post set
 			if ( isset( $post_sets[1] ) ) {
@@ -1488,7 +1513,7 @@ class SBY_Feed
 		}
 
 		// sorting done with "merge_posts" to be more efficient
-		if ( $settings['sortby'] === 'alternate' ) {
+		if ( $settings['sortby'] === 'alternate' || $settings['sortby'] === 'api' ) {
 			$return_post_set = $post_set;
 		} elseif ( $settings['sortby'] === 'random' ) {
 			/*

@@ -23,10 +23,14 @@ $permalink = SBY_Parse::get_permalink( $post );
 $img_alt                 = SBY_Parse::get_caption( $post, __( 'Image for post' ) . ' ' . $post_id );
 $items_style_attr = SBY_Display_Elements::get_style_att( 'item', $settings );
 $title = SBY_Parse::get_video_title( $post );
+
+$additional_atts = apply_filters( 'sby_item_additional_data_atts', array(), $post, array() );
+$additional_atts_string = SBY_Display_Elements::escaped_data_att_string( $additional_atts );
 ?>
-<div class="sby_item <?php echo esc_attr( $classes ); ?>" id="sby_<?php echo esc_html( $post_id ); ?>" data-date="<?php echo esc_html( $timestamp ); ?>" data-video-id="<?php echo esc_attr( $video_id ); ?>"<?php echo $items_style_attr; ?>>
+<div class="sby_item <?php echo esc_attr( $classes ); ?>" id="sby_<?php echo esc_html( $post_id ); ?>" data-date="<?php echo esc_html( $timestamp ); ?>" data-video-id="<?php echo esc_attr( $video_id ); ?>"<?php echo $items_style_attr; ?><?php echo $additional_atts_string; ?>>
     <div class="sby_video_thumbnail_wrap">
         <a class="sby_video_thumbnail sby_item_video_thumbnail" href="<?php echo esc_url( $permalink ); ?>" target="_blank" rel="noopener" data-full-res="<?php echo esc_url( $media_full_res ); ?>" data-img-src-set="<?php echo esc_attr( wp_json_encode( $media_all_sizes_json ) ); ?>" data-video-id="<?php echo esc_attr( $video_id ); ?>">
+            <img src="<?php echo esc_url( $media_url ); ?>" alt="<?php echo esc_attr( $img_alt ); ?>">
 
             <div class="sby_thumbnail_hover">
                 <span class="sby_video_title"><?php echo esc_html( $title ); ?></span>
@@ -36,7 +40,6 @@ $title = SBY_Parse::get_video_title( $post );
 	        <?php if ( SBY_Display_Elements::should_show_element( 'icon', $context, $settings ) ) : ?>
             <span class="sby_play_btn"><?php echo SBY_Display_Elements::get_icon( 'play', 'svg' ); ?></span>
             <?php endif; ?>
-            <img src="<?php echo esc_url( $media_url ); ?>" alt="<?php echo esc_attr( $img_alt ); ?>">
             <span class="sby_loader sby_hidden" style="background-color: rgb(255, 255, 255);"></span>
         </a>
 
