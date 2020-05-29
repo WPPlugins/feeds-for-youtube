@@ -274,6 +274,10 @@ class SBY_Posts_Manager
 		}
 	}
 
+	public function remove_all_errors() {
+		delete_option( $this->options_prefix . '_errors' );
+	}
+
 	/**
 	 * @param $type
 	 * @param $message
@@ -318,27 +322,6 @@ class SBY_Posts_Manager
 	 */
 	public function are_current_api_request_delays( $account_id = false ) {
 		$is_delay = (get_transient( SBY_USE_BACKUP_PREFIX . $this->options_prefix . '_delay_requests' ) !== false);
-
-		if ( $is_delay ) {
-			$error = '<p><b>' . sprintf( __( 'Notice: API requests are being delayed for 5 minutes.', SBY_TEXT_DOMAIN ) ) . ' ' . __( 'Feed will not update.', SBY_TEXT_DOMAIN ) . '</b>';
-			$errors = $this->get_errors();
-			if ( ! empty( $errors )  && current_user_can( 'manage_options' ) ) {
-				if ( isset( $errors['api'] ) ) {
-					$error .= '<p>' . $errors['api'][1] . '</p>';
-				} elseif ( isset( $errors['connection'] ) ) {
-					$error .= '<p>' . $errors['connection'][1] . '</p>';
-				}
-			} else {
-				$error .= '<p>' . __( 'There may be an issue with the YouTube access token that you are using. Your server might also be unable to connect to YouTube at this time.', SBY_TEXT_DOMAIN );
-			}
-
-			$this->add_frontend_error( 'api_delay', $error );
-
-		}
-
-		if ( ! $is_delay && $account_id ) {
-			$is_delay = (get_transient( SBY_BACKUP_PREFIX . $this->options_prefix . '_'  . $account_id ) !== false);
-		}
 
 		return $is_delay;
 	}

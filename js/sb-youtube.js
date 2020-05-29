@@ -731,6 +731,8 @@ if(!sby_js_exists) {
                 this.setImageResolution();
                 this.maybeRaiseImageResolution();
                 this.setImageSizeClass();
+                this.sizePlayer();
+                this.sizeItems();
             },
             afterLoadMoreClicked: function($button) {
                 $button.find('.sby_loader').removeClass('sby_hidden');
@@ -1203,9 +1205,10 @@ if(!sby_js_exists) {
                     cols = this.getColumnCount(),
                     feedWidthSansPadding = feedWidth - (photoPadding * (cols+2)),
                     colWidth = (feedWidthSansPadding / cols);
-                if (colWidth > 120 && colWidth < 240) {
+
+                if (colWidth > 140 && colWidth < 240) {
                     $self.addClass('sby_medium');
-                } else if (colWidth <= 120) {
+                } else if (colWidth <= 140) {
                     $self.addClass('sby_small');
                 }
             },

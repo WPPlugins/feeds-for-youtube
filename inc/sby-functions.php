@@ -373,6 +373,24 @@ function sby_process_wp_posts() {
 add_action( 'wp_ajax_sby_check_wp_submit', 'sby_process_wp_posts' );
 add_action( 'wp_ajax_nopriv_sby_check_wp_submit', 'sby_process_wp_posts' );
 
+function sby_process_post_set_caching( $posts, $feed_id ) {
+
+	// if is an array of video ids already, don't need to get them
+	if ( isset( $posts[0] ) && SBY_Parse::get_video_id( $posts[0] ) === '' ) {
+		$vid_ids = $posts;
+	} else {
+		$vid_ids = array();
+		foreach ( $posts as $post ) {
+			$vid_ids[] = SBY_Parse::get_video_id( $post );
+			$wp_post = new SBY_WP_Post( $post, $feed_id );
+			$sby_video_settings = SBY_CPT::get_sby_cpt_settings();
+			$wp_post->update_post( $sby_video_settings['post_status'] );
+		}
+	}
+
+	return array();
+}
+
 function sby_debug_report( $youtube_feed, $feed_id ) {
 
 	if ( ! isset( $_GET['sby_debug'] ) ) {
@@ -707,6 +725,10 @@ function sby_get_utc_offset() {
 	return get_option( 'gmt_offset', 0 ) * HOUR_IN_SECONDS;
 }
 
+function sby_is_pro_version() {
+	return defined( 'SBY_PLUGIN_EDD_NAME' );
+}
+
 function sby_strip_after_hash( $string ) {
 	$string_array = explode( '#', $string );
 	$finished_string = $string_array[0];
@@ -715,11 +737,11 @@ function sby_strip_after_hash( $string ) {
 }
 
 function sby_get_account_bottom() {
-    return '1080046074015-mcpf8i271957vq1srjr153eb1a9g3efg.apps.googleusercontent.com';
+	return '';
 }
 
 function sby_get_account_top() {
-	return '0CWXAMs40D8U8uPLpe7xe9oo';
+	return '';
 }
 
 function sby_replace_double_quotes( &$element, $index ) {

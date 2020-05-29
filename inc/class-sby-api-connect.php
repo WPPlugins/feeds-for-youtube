@@ -84,26 +84,36 @@ class SBY_API_Connect
 	}
 
 	public static function handle_youtube_error( $response, $error_connected_account, $request_type = '' ) {
+		//
 		if ( isset( $response['error'] ) ) {
 			if ( isset( $response['error']['errors'][0]['reason'] ) && $response['error']['errors'][0]['message'] === 'Invalid Credentials' ) {
-				if ( isset( $error_connected_account['refresh_token'] ) ) {
-					$new_token_data = SBY_API_Connect::refresh_token( sby_get_account_bottom(), $error_connected_account['refresh_token'], sby_get_account_top() );
+				$error_message = '<p><b>' . __( 'Reconnect to YouTube to show this feed.', 'custom-facebook-feed' ) . '</b></p>';
+				$error_message .= '<p>' . __( 'To create a new feed, first connect to YouTube using the "Connect to YouTube to Create a Feed" button on the settings page and connect any account.', SBY_TEXT_DOMAIN ) . '</p>';
 
-					if ( isset( $new_token_data['access_token'] ) ) {
-						return $new_token_data;
-					}
-					global $sby_posts_manager;
-
-					$sby_posts_manager->add_api_request_delay( 300 );
-
-					return false;
+				if ( current_user_can( 'manage_youtube_feed_options' ) ) {
+					$error_message .= '<a href="' . admin_url( 'admin.php?page=youtube-feed' ) . '" target="blank" rel="noopener nofollow">' . __( 'Reconnect in the YouTube Feed Settings Area' ) . '</a>';
 				}
-			} elseif ( isset( $response['error']['errors'][0]['reason'] ) ) {
-				$error = $response['error']['errors'][0]['message'] . ' - ' . $response['error']['errors'][0]['reason'];
+				global $sby_posts_manager;
 
-				$error_message = '<p><b>' . sprintf( __( 'Error: %s.', 'instagram-feed' ), $error ) . '</b>';
-				if ( $response['error']['errors'][0]['reason'] === 'keyInvalid' ) {
-					$error_message .= '<p>' . __( 'There\'s an issue with the YouTube API Key that you are using. Please check to make sure that this is a valid API Key.', SBY_TEXT_DOMAIN );
+				$sby_posts_manager->add_frontend_error( 'accesstoken', $error_message );
+				$sby_posts_manager->add_error( 'accesstoken', array( 'Trying to connect a new account', $error_message ) );
+
+				return false;
+			} elseif ( isset( $response['error']['errors'][0]['reason'] ) ) {
+				$error = $response['error']['errors'][0]['message'];
+
+				$error_message = '<p><b>'. sprintf( __( 'Error %s: %s.', 'instagram-feed' ), $response['error']['code'], $error )  .'</b></p>';
+				$error_message .= '<p>Domain code: ' . $response['error']['errors'][0]['domain'];
+				$error_message .= '<br>Reason code: ' . $response['error']['errors'][0]['reason'];
+				if ( current_user_can( 'manage_youtube_feed_options' ) ) {
+					if ( isset( $response['error']['errors'][0]['extendedHelp'] ) ) {
+						$error_message .= '<br>Extended Help Link: ' . $response['error']['errors'][0]['extendedHelp'];
+					}
+					$error_message .= '</p>';
+
+					$error_message .= '<a href="https://smashballoon.com/youtube-feed/docs/errors/" target="blank" rel="noopener nofollow">' . __( 'Directions on how to resolve this issue' ) . '</a>';
+				} else {
+					$error_message .= '</p>';
 				}
 
 				global $sby_posts_manager;

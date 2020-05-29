@@ -32,6 +32,15 @@
 #sbspf_admin .sbspf_red {
     color: #eb381c;
 }
+#sbspf_admin #sbspf_get_token:hover{
+    background-color: #3880c4;
+    color: #fff;
+
+    -moz-transition: all 0.1s ease-in-out;
+    -webkit-transition: all 0.1s ease-in-out;
+    -o-transition: all 0.1s ease-in-out;
+    transition: all 0.1s ease-in-out;
+}
 /* Tooltips */
 #sbspf_admin .sbspf_tooltip {
     display: none;
@@ -263,6 +272,7 @@
     overflow: hidden;
     clear: both;
     border: 1px solid #ddd;
+    max-width: 700px;
 }
 #sbspf_admin .sbspf_connected_account .sbspf_ca_accesstoken input {
     min-height: auto;
@@ -355,8 +365,21 @@
 #sbspf_admin .sbspf_ca_alert {
     display: none;
 }
+#sbspf_admin .sbspf_ca_alert {
+    padding: 5px 10px;
+    margin: 0px 0 12px 0;
+    border-radius: 5px;
+    font-size: 13px;
+    border: 1px solid;
+}
+#sbspf_admin .sbspf_ca_updated {
+    display: inline-block;
+    background: #d3dec1;
+    color: #2e4506;
+    border-color: #a9b594;
+}
 #sbspf_admin .sbspf_account_invalid .sbspf_ca_alert {
-    display: block;
+    display: inline-block;
 }
 #sbspf_admin .sbspf_ca_avatar{
     float: left;

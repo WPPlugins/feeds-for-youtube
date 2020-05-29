@@ -503,8 +503,9 @@ function sby_delete_wp_posts() {
 add_action( 'wp_ajax_sby_delete_wp_posts', 'sby_delete_wp_posts' );
 
 function sby_attempt_connection() {
-
-
+	if ( ! current_user_can( 'manage_youtube_feed_options' ) ) {
+		return false;
+	}
 	if ( isset( $_GET['sby_access_token'] ) ) {
 		$access_token = sanitize_text_field( urldecode( $_GET['sby_access_token'] ) );
 		$refresh_token = sanitize_text_field( urldecode( $_GET['sby_refresh_token'] ) );
@@ -522,7 +523,7 @@ function sby_attempt_connection() {
 
 	$data = $sby_api_connect->get_data();
 
-	if ( isset( $data['audience'] ) && $data['audience'] === sby_get_account_bottom() ) {
+	if ( isset( $data['audience'] ) ) {
 		$expires = $data['expires_in'] + time();
 		$sby_api_connect = new SBY_API_Connect( $account_info, 'channels' );
 		$sby_api_connect->connect();

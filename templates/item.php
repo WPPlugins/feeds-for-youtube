@@ -38,7 +38,10 @@ $additional_atts_string = SBY_Display_Elements::escaped_data_att_string( $additi
 
             <span class="sby-screenreader"><?php echo sprintf( __( 'YouTube Video %s', 'feeds-for-youtube' ), $post_id ); ?></span>
 	        <?php if ( SBY_Display_Elements::should_show_element( 'icon', $context, $settings ) ) : ?>
-            <span class="sby_play_btn"><?php echo SBY_Display_Elements::get_icon( 'play', 'svg' ); ?></span>
+                <div class="sby_play_btn">
+                    <span class="sby_play_btn_bg"></span>
+                    <?php echo SBY_Display_Elements::get_icon( 'play', 'svg' ); ?>
+                </div>
             <?php endif; ?>
             <span class="sby_loader sby_hidden" style="background-color: rgb(255, 255, 255);"></span>
         </a>

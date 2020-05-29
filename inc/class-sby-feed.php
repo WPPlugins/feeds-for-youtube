@@ -427,6 +427,20 @@ class SBY_Feed
 		}
 
 		if ( empty( $this->channels_data[ $term ] ) ) {
+			if ( $connected_account_for_term['expires'] < time() + 5 ) {
+				$error_message = '<p><b>' . __( 'Reconnect to YouTube to show this feed.', 'custom-facebook-feed' ) . '</b></p>';
+				$error_message .= '<p>' . __( 'To create a new feed, first connect to YouTube using the "Connect to YouTube to Create a Feed" button on the settings page and connect any account.', SBY_TEXT_DOMAIN ) . '</p>';
+
+				if ( current_user_can( 'manage_youtube_feed_options' ) ) {
+					$error_message .= '<a href="' . admin_url( 'admin.php?page=youtube-feed' ) . '" target="blank" rel="noopener nofollow">' . __( 'Reconnect in the YouTube Feed Settings Area' ) . '</a>';
+				}
+				global $sby_posts_manager;
+
+				$sby_posts_manager->add_frontend_error( 'accesstoken', $error_message );
+				$sby_posts_manager->add_error( 'accesstoken', array( 'Trying to connect a new account', $error_message ) );
+
+				return false;
+			}
 			$channel_data         = array();
 			$api_connect_channels = $this->make_api_connection( $connected_account_for_term, 'channels', $params );
 
@@ -489,21 +503,6 @@ class SBY_Feed
 	}
 
 	public function maybe_refresh_token( $term, $connected_account_for_term ) {
-		if ( $connected_account_for_term['expires'] < time() + 5 ) {
-			$new_token_data = SBY_API_Connect::refresh_token( sby_get_account_bottom(), $connected_account_for_term['refresh_token'], sby_get_account_top() );
-
-			if ( isset( $new_token_data['access_token'] ) ) {
-				$connected_account_for_term['access_token'] = $new_token_data['access_token'];
-				$connected_account_for_term['expires'] = $new_token_data['expires_in'] + time();
-
-				sby_update_or_connect_account( $connected_account_for_term );
-
-				$this->add_report( 'refreshing access token for ' . $connected_account_for_term['channel_id'] );
-			} else {
-				$this->add_report( 'refresh failed for ' . $connected_account_for_term['channel_id'] );
-			}
-		}
-
 		return $connected_account_for_term;
 	}
 
@@ -741,7 +740,7 @@ class SBY_Feed
 
 							if ( ! $this->is_pageable()
 							     && empty( $next_pages[ $term . '_' . $type ] )
-                                 && ! empty( $params['channel_id'] ) ) {
+							     && ! empty( $params['channel_id'] ) ) {
 								$this->add_report( 'using RSS to get first 15' );
 
 								$rss_connect_playlist_items = new SBY_RSS_Connect( 'playlistItems', $params );
@@ -844,7 +843,6 @@ class SBY_Feed
 			while ( $feed_videos->have_posts() ) {
 				$feed_videos->the_post();
 				$json = get_post_meta( get_the_ID(), 'sby_json', true );
-
 				if ( $json ) {
 					$posts[] = json_decode( $json, true );
 				}
@@ -889,32 +887,45 @@ class SBY_Feed
 		if ( isset( $this->channels_data[ $first_user ] ) && ! $this->is_pageable() ) {
 			$this->header_data = $this->channels_data[ $first_user ];
 		} elseif ( ! empty( $first_user ) ) {
+			$connected_account_for_term = sby_get_first_connected_account();
+			if ( $connected_account_for_term['expires'] < time() + 5 ) {
+				$error_message = '<p><b>' . __( 'Reconnect to YouTube to show this feed.', 'custom-facebook-feed' ) . '</b></p>';
+				$error_message .= '<p>' . __( 'To create a new feed, first connect to YouTube using the "Connect to YouTube to Create a Feed" button on the settings page and connect any account.', SBY_TEXT_DOMAIN ) . '</p>';
 
-			$params = strpos( $first_user, 'UC' ) !== 0 ? array( 'channel_name' => $first_user ) : array( 'channel_id' => $first_user );
-			$connection = $this->make_api_connection( sby_get_first_connected_account(), 'channels', $params );
-
-			$connection->connect();
-			$this->add_report( 'api call made for header - ' . $first_user );
-
-			if ( ! $connection->is_wp_error() && ! $connection->is_youtube_error() ) {
-				$this->header_data = $connection->get_data();
-				$channel_id = SBY_Parse::get_channel_id( $this->header_data );
-				$this->set_channel_cache( $channel_id, $this->header_data );
-				$this->channels_data[ $channel_id ] = $this->header_data;
-				$this->channels_data[ $first_user ] = $this->header_data;
-
-				if ( isset( $connected_accounts_for_feed[ $first_user ]['local_avatar'] ) && $connected_accounts_for_feed[ $first_user ]['local_avatar'] ) {
-					$upload = wp_upload_dir();
-					$resized_url = trailingslashit( $upload['baseurl'] ) . trailingslashit( SBY_UPLOADS_NAME );
-
-					$full_file_name = $resized_url . $this->header_data['username']  . '.jpg';
-					$this->header_data['local_avatar'] = $full_file_name;
+				if ( current_user_can( 'manage_youtube_feed_options' ) ) {
+					$error_message .= '<a href="' . admin_url( 'admin.php?page=youtube-feed' ) . '" target="blank" rel="noopener nofollow">' . __( 'Reconnect in the YouTube Feed Settings Area' ) . '</a>';
 				}
+				global $sby_posts_manager;
+
+				$sby_posts_manager->add_frontend_error( 'accesstoken', $error_message );
+				$sby_posts_manager->add_error( 'accesstoken', array( 'Trying to connect a new account', $error_message ) );
 			} else {
-				if ( $connection->is_wp_error() ) {
-					SBY_API_Connect::handle_wp_remote_get_error( $connection->get_wp_error() );
+				$params = strpos( $first_user, 'UC' ) !== 0 ? array( 'channel_name' => $first_user ) : array( 'channel_id' => $first_user );
+				$connection = $this->make_api_connection( $connected_account_for_term, 'channels', $params );
+
+				$connection->connect();
+				$this->add_report( 'api call made for header - ' . $first_user );
+
+				if ( ! $connection->is_wp_error() && ! $connection->is_youtube_error() ) {
+					$this->header_data = $connection->get_data();
+					$channel_id = SBY_Parse::get_channel_id( $this->header_data );
+					$this->set_channel_cache( $channel_id, $this->header_data );
+					$this->channels_data[ $channel_id ] = $this->header_data;
+					$this->channels_data[ $first_user ] = $this->header_data;
+
+					if ( isset( $connected_accounts_for_feed[ $first_user ]['local_avatar'] ) && $connected_accounts_for_feed[ $first_user ]['local_avatar'] ) {
+						$upload = wp_upload_dir();
+						$resized_url = trailingslashit( $upload['baseurl'] ) . trailingslashit( SBY_UPLOADS_NAME );
+
+						$full_file_name = $resized_url . $this->header_data['username']  . '.jpg';
+						$this->header_data['local_avatar'] = $full_file_name;
+					}
 				} else {
-					SBY_API_Connect::handle_youtube_error( $connection->get_data(), $connected_accounts_for_feed[ $first_user ], 'header' );
+					if ( $connection->is_wp_error() ) {
+						SBY_API_Connect::handle_wp_remote_get_error( $connection->get_wp_error() );
+					} else {
+						SBY_API_Connect::handle_youtube_error( $connection->get_data(), $connected_accounts_for_feed[ $first_user ], 'header' );
+					}
 				}
 			}
 		}

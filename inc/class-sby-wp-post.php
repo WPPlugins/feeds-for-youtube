@@ -52,12 +52,13 @@ class SBY_WP_Post
 		update_post_meta( $this->wp_post_id, $prefix . 'last_updated', date( 'Y-m-d H:i:s' ) );
 		update_post_meta( $this->wp_post_id, $prefix . 'thumbnails', SBY_Parse::get_media_src_set( $this->youtube_api_data ) );
 		update_post_meta( $this->wp_post_id, $prefix . 'youtube_publish_date', date( 'Y-m-d H:i:s', SBY_Parse::get_timestamp( $this->youtube_api_data ) ) );
-		if ( class_exists( 'SBY_Parse_Pro' ) ) {
-			update_post_meta( $this->wp_post_id, $prefix . 'live_broadcast_content', SBY_Parse_Pro::get_live_broadcast_content( $this->youtube_api_data ) );
-		}
+		update_post_meta( $this->wp_post_id, $prefix . 'live_broadcast_content', SBY_Parse_Pro::get_live_broadcast_content( $this->youtube_api_data ) );
+
 		$post_array = $this->youtube_api_data;
+
 		array_walk_recursive( $post_array, 'sby_replace_double_quotes' );
-		update_post_meta( $this->wp_post_id, $prefix . 'json', wp_json_encode( $post_array ) );
+
+		update_post_meta( $this->wp_post_id, $prefix . 'json', esc_sql( wp_json_encode( $post_array ) ) );
 
 		return true;
 	}

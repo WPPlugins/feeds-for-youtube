@@ -3,7 +3,7 @@
 Plugin Name: Feeds for YouTube
 Plugin URI: http://smashballoon.com/youtube-feed
 Description: The Feeds for YouTube plugin allows you to display customizable YouTube feeds from any YouTube channel.
-Version: 1.2.1
+Version: 1.2.2
 Author: Smash Balloon YouTube Team
 Author URI: http://smashballoon.com/
 Text Domain: feeds-for-youtube
@@ -26,7 +26,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 if ( ! defined( 'SBYVER' ) ) {
-	define( 'SBYVER', '1.2.1' );
+	define( 'SBYVER', '1.2.2' );
 }
 if ( ! defined( 'SBY_DBVERSION' ) ) {
 	define( 'SBY_DBVERSION', 1.1 );
@@ -47,6 +47,14 @@ if ( ! defined( 'SBY_ITEMS_FEEDS' ) ) {
 if ( ! defined( 'SBY_CPT' ) ) {
 	define( 'SBY_CPT', 'sby_videos' );
 }
+// Plugin Folder Path.
+if ( ! defined( 'SBY_PLUGIN_DIR' ) ) {
+	define( 'SBY_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+}
+// Plugin Folder URL.
+if ( ! defined( 'SBY_PLUGIN_URL' ) ) {
+	define( 'SBY_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+}
 
 if ( function_exists( 'sby_init' ) ) {
 	wp_die( "Please deactivate Feeds for YouTube.<br /><br />Back to the WordPress <a href='".get_admin_url( null, 'plugins.php' )."'>Plugins page</a>." );
@@ -57,14 +65,6 @@ if ( function_exists( 'sby_init' ) ) {
 	 * @since  2.0
 	 */
 	function sby_init() {
-		// Plugin Folder Path.
-		if ( ! defined( 'SBY_PLUGIN_DIR' ) ) {
-			define( 'SBY_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
-		}
-		// Plugin Folder URL.
-		if ( ! defined( 'SBY_PLUGIN_URL' ) ) {
-			define( 'SBY_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
-		}
 		// Plugin Base Name
 		if ( ! defined( 'SBY_PLUGIN_BASENAME' ) ) {
 			define( 'SBY_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
@@ -208,6 +208,8 @@ if ( function_exists( 'sby_init' ) ) {
 	 * @since  1.0
 	 */
 	function sby_activate( $network_wide ) {
+		include_once trailingslashit( SBY_PLUGIN_DIR ) . 'inc/sby-functions.php';
+
 		//Clear page caching plugins and autoptomize
 		if ( is_callable( 'sby_clear_page_caches' ) ) {
 			sby_clear_page_caches();

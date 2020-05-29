@@ -5,7 +5,7 @@ Support Website: http://smashballoon/youtube-feed/
 Tags: YouTube, YouTube feed, YouTube widget, YouTube channel, YouTube gallery
 Requires at least: 3.4
 Tested up to: 5.4
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -165,6 +165,14 @@ By default, the plugin retrieves new videos for your YouTube gallery once every 
 7. To display a YouTube feed just copy and paste the [youtube-feed] shortcode into a widget or page
 
 == Changelog ==
+= 1.2.2 =
+* Tweak: More details are provided for API errors such as an API key not working after being created.
+* Tweak: If an API key has not been entered, an account reconnection is required if trying to display videos from a previously unused channel and more than an hour has passed since the last account connection.
+* Tweak: Play icon changed to YouTube logo to comply with their terms of service.
+* Fix: Prevented a Fatal PHP error caused by retrieving YouTube videos without using an API key and either entering a non-existing YouTube channel ID or having allow_url_fopen disabled on the server.
+* Fix: Non-latin characters were displaying incorrectly in titles and descriptions when a feed was using backup data.
+* Fix: Thumbnails were not resizing properly when the browser was resized.
+
 = 1.2.1 =
 * Tweak: Video thumbnails are cropped to a 9:16 aspect ratio to remove black bars at the top and bottom of the images.
 * Tweak: Improved workarounds for video player issues caused by having iframes from other sources on the same page.
