@@ -41,7 +41,7 @@ class SBY_Feed
 	/**
 	 * @var array
 	 */
-	private $next_pages;
+	protected $next_pages;
 
 	/**
 	 * @var array
@@ -565,6 +565,7 @@ class SBY_Feed
 
 				$term = $term_and_params['term'];
 				$params = array_merge( $params, $term_and_params['params'] );
+
 				$connected_accounts_for_feed[ $term ] = $this->maybe_refresh_token( $term, $connected_accounts_for_feed[ $term ] );
 				$connected_account_for_term = $connected_accounts_for_feed[ $term ];
 
@@ -588,7 +589,7 @@ class SBY_Feed
 
 					} else {
 						if ( $play_list ) {
-							$params = array( 'playlist_id' => $play_list );
+							$params['playlist_id'] = $play_list;
 							$api_connect_playlist_items = $this->make_api_connection( $connected_account_for_term, 'playlistItems', $params );
 						} else {
 							$api_connect_playlist_items = $this->make_api_connection( $connected_account_for_term, $type, $params );
@@ -628,9 +629,52 @@ class SBY_Feed
 					$this->num_api_calls++;
 
 				} else {
-					if ( ! $this->is_pageable()
-					     && isset( $params['channel_id'] )
-					     && (! isset( $next_pages[ $term . '_' . $type ] ) || $next_pages[ $term . '_' . $type ] !== 'rss') ) {
+
+					if ( ! $this->is_pageable() && (int)self::get_channel_status( $term ) !== 1 ) {
+						self::update_channel_status( $term, 1 );
+						$this->do_page_cache_all = true;
+						$play_list = $this->get_play_list_for_term( $type, $term, $connected_account_for_term, $params );
+
+						$channel_id = isset( $this->channels_data[ $term ] ) ? SBY_Parse::get_channel_id( $this->channels_data[ $term ] ) : '';
+						$params['channel_id'] = $channel_id;
+						$params['num'] = 50;
+
+						if ( $play_list ) {
+
+							$params['playlist_id'] = $play_list;
+							if ( ! empty( $next_pages[ $term . '_' . $type ] ) && $next_pages[ $term . '_' . $type ] !== 'rss' ) {
+								$params['nextPageToken'] = $next_pages[ $term . '_' . $type ];
+							}
+
+							self::update_channel_status( $term, 1 );
+							$this->do_page_cache_all = true;
+							$this->add_report( 'using API request to get first 50 videos' );
+
+							$api_connect_playlist_items = $this->make_api_connection( $connected_account_for_term, 'playlistItems', $params );
+
+							$api_connect_playlist_items->connect();
+
+							if ( ! $api_connect_playlist_items->is_wp_error() && ! $api_connect_playlist_items->is_youtube_error() ) {
+								$one_successful_connection = true;
+								$data = $api_connect_playlist_items->get_data();
+
+								if ( isset( $data['items'][0] ) ) {
+									$post_set = $this->filter_posts( $data['items'], $settings );
+
+									$this->successful_video_api_request_made = true;
+
+									$new_post_sets[] = $post_set;
+								}
+
+								$next_pages[ $term . '_' . $type ] = false;
+							}
+						} else {
+							$this->add_report( 'no first playlist' );
+						}
+
+					} elseif ( ! $this->is_pageable()
+					           && isset( $params['channel_id'] )
+					           && (! isset( $next_pages[ $term . '_' . $type ] ) || $next_pages[ $term . '_' . $type ] !== 'rss') ) {
 
 						$rss_connect_playlist_items = new SBY_RSS_Connect( 'playlistItems', $params );
 						$this->add_report( 'RSS call made for ' . $term );
@@ -693,11 +737,11 @@ class SBY_Feed
 							$play_list = $this->get_play_list_for_term( $type, $term, $connected_account_for_term, $params );
 
 							$channel_id = isset( $this->channels_data[ $term ] ) ? SBY_Parse::get_channel_id( $this->channels_data[ $term ] ) : '';
-							$params = array( 'channel_id' => $channel_id );
+							$params['channel_id'] = $channel_id;
 
 							if ( $play_list ) {
 
-								$params = array( 'playlist_id' => $play_list );
+								$params['playlist_id'] = $play_list;
 								if ( ! empty( $next_pages[ $term . '_' . $type ] ) && $next_pages[ $term . '_' . $type ] !== 'rss' ) {
 									$params['nextPageToken'] = $next_pages[ $term . '_' . $type ];
 								}
@@ -900,7 +944,8 @@ class SBY_Feed
 				$sby_posts_manager->add_frontend_error( 'accesstoken', $error_message );
 				$sby_posts_manager->add_error( 'accesstoken', array( 'Trying to connect a new account', $error_message ) );
 			} else {
-				$params = strpos( $first_user, 'UC' ) !== 0 ? array( 'channel_name' => $first_user ) : array( 'channel_id' => $first_user );
+				$channel_params_type = strpos( $first_user, 'UC' ) !== 0 ? 'channel_name' : 'channel_id';
+				$params[ $channel_params_type ] = $first_user;
 				$connection = $this->make_api_connection( $connected_account_for_term, 'channels', $params );
 
 				$connection->connect();

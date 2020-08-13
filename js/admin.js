@@ -490,6 +490,15 @@
                 sbAjax(submitData,function() {});
             });
 
+            $('.sbspf_dismiss_at_warning_button').click(function() {
+                event.preventDefault();
+                $('#sbspf_modal_overlay').remove();
+                var submitData = {
+                    'action' : $(this).attr('data-action')
+                };
+                sbAjax(submitData,function() {});
+            });
+
             $('.sby_api_key_needed').each(function() {
                 $(this).find('label').append('<span class="sby_api_key_needed_message"><svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="key" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="svg-inline--fa fa-key fa-w-16"><path fill="currentColor" d="M512 176.001C512 273.203 433.202 352 336 352c-11.22 0-22.19-1.062-32.827-3.069l-24.012 27.014A23.999 23.999 0 0 1 261.223 384H224v40c0 13.255-10.745 24-24 24h-40v40c0 13.255-10.745 24-24 24H24c-13.255 0-24-10.745-24-24v-78.059c0-6.365 2.529-12.47 7.029-16.971l161.802-161.802C163.108 213.814 160 195.271 160 176 160 78.798 238.797.001 335.999 0 433.488-.001 512 78.511 512 176.001zM336 128c0 26.51 21.49 48 48 48s48-21.49 48-48-21.49-48-48-48-48 21.49-48 48z" class=""></path></svg> API Key Needed</span>');
             });
@@ -593,6 +602,22 @@
                 jQuery('.sbspf_pro_tooltip').hide();
             });
 
+            if (typeof $('#sbspf_get_token').attr('data-show-warning') !== 'undefined') {
+                $('#sbspf_get_token').click(function(event) {
+                    event.preventDefault();
+                    var html = self.getModal();
+                    $('#sbspf_admin').append(html);
+                    $('#sbspf_admin').find('.sbspf_modal_close').click(function() {
+                        $('#sbspf_admin').find('#sbspf_modal_overlay').remove();
+                    });
+
+                    var submitData = {
+                        'action' : 'sby_dismiss_connect_warning_button'
+                    };
+                    sbAjax(submitData,function() {});
+                })
+            }
+
         };
 
         this.toggleCustomDateField = function() {
@@ -631,6 +656,39 @@
                 });
             }
 
+        };
+
+        this.getModal = function () {
+
+            var modal = '<div id="sbspf_modal_overlay">' +
+                '<div class="sbspf_modal">' +
+                '<div class="sbspf_modal_message">' +
+                '            <div class="sby_before_connection">' +
+                '                <p>The Feeds for YouTube plugin requires <strong>"read only"</strong> access to your YouTube account in order to retrieve data from the YouTube API.</p>' +
+                '                <p><strong>Please note:</strong> The plugin is only able to read public data from your account and cannot be used to edit or write to your YouTube account in any way.</p>' +
+                '                <p class="sbspf_submit">' +
+                '                    <a href="'+$('#sbspf_get_token').attr('href')+'" class="button button-primary sbspf_dismiss_connect_warning_button" data-action="sby_dismiss_connect_warning_notice">Continue</a>' +
+                '                </p>' +
+                '                <a href="JavaScript:void(0);" class="sbspf_modal_close sbspf_dismiss_connect_warning_button" data-action="sby_dismiss_connect_warning_notice"><i class="fa fa-times"></i></a>' +
+                '' +
+                '            </div>' +
+                '</div>' +
+                '' +
+                '</div>' +
+                '</div>';
+
+            return modal;
+        };
+
+        this.toggleAccessTokenDisclaimer = function () {
+            var self = this;
+            if ($('.sby_account_just_added').length) {
+                $('.sby_api_needed').remove();
+                $('.sby_after_connection').show();
+            } else {
+                $('.sby_after_connection').remove();
+                $('.sby_api_needed').show();
+            }
         };
 
         this.addAccessTokenListener = function () {
@@ -722,9 +780,86 @@
 
             });
         };
+        this.addManualAccessTokenListener = function() {
+            var self = this,
+                id = '#'+this.plugin,
+                cla = '.'+this.plugin;
+
+            $(cla+'_manually_connect_wrap').hide();
+            $(cla+'_manually_connect').click(function(event) {
+                event.preventDefault();
+                if ( $(cla+'_manually_connect_wrap').is(':visible') ) {
+                    $(cla+'_manually_connect_wrap').slideUp(200);
+                } else {
+                    $(cla+'_manually_connect_wrap').slideDown(200);
+                    $(id+'_manual_at').focus();
+                }
+            });
+
+            $(id+'_manual_submit').click(function(event) {
+                event.preventDefault();
+                var $self = $(this);
+                var accessToken = $(id+'_manual_at').val(),
+                    refreshToken = $(id+'_manual_rt').val(),
+                    error = false;
+
+                if (accessToken.length < 15) {
+                    if (!$(cla+'_manually_connect_wrap').find(cla+'_user_id_error').length) {
+                        $(cla+'_manually_connect_wrap').show().prepend('<div class="'+self.plugin+'_user_id_error" style="display:block;">Please enter a valid access token</div>');
+                    }
+                } else if (! error) {
+                    $(this).attr('disabled',true);
+                    $(this).closest(cla+'_manually_connect_wrap').fadeOut();
+                    $(cla+'_connected_accounts_wrap').fadeTo("slow" , 0.5).find(cla+'_user_id_error').remove();
+
+                    var submitData = {
+                        'sby_access_token' : accessToken,
+                        'sby_refresh_token' : refreshToken,
+                        'action' : 'sby_process_access_token',
+                        'sbspf_nonce' : sbspf.nonce
+                    };
+                    var onSuccess = function (data) {
+                        $(cla+'_connected_accounts_wrap').fadeTo("slow" , 1);
+                        $self.removeAttr('disabled');
+                        if (data.trim().indexOf('{') === 0) {
+                            var returnObj = JSON.parse(data.trim());
+                            if (typeof returnObj.error === 'undefined') {
+                                if (!$('#sbspf_connected_account_'+returnObj.account_id).length) {
+                                    $('.'+self.plugin +'_connected_accounts_wrap').prepend(returnObj.html);
+                                    self.initClickRemove($('.'+self.plugin +'_connected_accounts_wrap').last());
+                                    self.initInfoToggle($('.'+self.plugin +'_connected_accounts_wrap').last());
+                                    console.log('added');
+                                } else {
+                                    $('#sbspf_connected_account_'+returnObj.account_id).replaceWith(returnObj.html);
+                                    self.initClickRemove($('#sbspf_connected_account_'+returnObj.account_id));
+                                    self.initInfoToggle($('#sbspf_connected_account_'+returnObj.account_id));
+                                    console.log('updated');
+                                }
+                            } else {
+                                alert(returnObj.error);
+                            }
+                        }
+
+                        self.toggleAccessTokenDisclaimer();
+                        $('.sbspf_dismiss_at_warning_button').click(function() {
+                            event.preventDefault();
+                            $('#sbspf_modal_overlay').remove();
+                            var submitData = {
+                                'action' : $(this).attr('data-action')
+                            };
+                            sbAjax(submitData,function() {});
+                        });
+
+                    };
+                    sbAjax(submitData,onSuccess);
+                }
+
+            });
+        };
         this.getAction = function(action) {
             return 'sby_' + action;
         };
+
 
     }
 

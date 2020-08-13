@@ -467,6 +467,11 @@ function sby_process_access_token() {
 		$slug = SBY_SLUG;
 		ob_start();
 		include trailingslashit( SBY_PLUGIN_DIR ) . 'inc/admin/templates/single-connected-account.php';
+		if ( sby_notice_not_dismissed() ) {
+			include trailingslashit( SBY_PLUGIN_DIR ) . 'inc/admin/templates/modal.php';
+			echo '<span class="sby_account_just_added"></span>';
+		}
+
 		$html = ob_get_contents();
 		ob_get_clean();
 
@@ -508,10 +513,10 @@ function sby_attempt_connection() {
 	}
 	if ( isset( $_GET['sby_access_token'] ) ) {
 		$access_token = sanitize_text_field( urldecode( $_GET['sby_access_token'] ) );
-		$refresh_token = sanitize_text_field( urldecode( $_GET['sby_refresh_token'] ) );
+		$refresh_token = '';
 	} else {
 		$access_token = sanitize_text_field( $_POST['sby_access_token'] );
-		$refresh_token = sanitize_text_field( $_POST['sby_refresh_token'] );
+		$refresh_token = '';
 	}
 
 	$account_info = array(
@@ -601,6 +606,17 @@ function sby_reset_cron( $settings ) {
 }
 add_action( 'sby_settings_after_configure_save', 'sby_reset_cron', 10, 1 );
 
+function sby_maybe_start_cron_clear_cache( $settings ) {
+	$sby_doing_cron_clear = isset( $settings['cronclear'] ) ? $settings['cronclear'] : false;
+
+	if ( $sby_doing_cron_clear ) {
+		wp_clear_scheduled_hook( 'sby_cron_job' );
+
+		wp_schedule_event( time(), 'hourly', 'sby_cron_job' );
+	}
+}
+add_action( 'sby_settings_after_customize_save', 'sby_maybe_start_cron_clear_cache', 10, 1 );
+
 function sby_clear_wp_posts() {
 
 	global $wpdb;
@@ -615,6 +631,37 @@ function sby_clear_wp_posts() {
 }
 
 /** Notices */
+
+function sby_dismiss_at_warning_notice() {
+
+	update_user_meta( get_current_user_id(), 'sby_at_warning_notice', time() );
+
+	die();
+}
+add_action( 'wp_ajax_sby_dismiss_at_warning_notice', 'sby_dismiss_at_warning_notice' );
+
+function sby_dismiss_connect_warning_notice() {
+
+	update_user_meta( get_current_user_id(), 'sby_connect_warning_notice', time() );
+
+	die();
+}
+add_action( 'wp_ajax_sby_dismiss_connect_warning_button', 'sby_dismiss_connect_warning_notice' );
+
+function sby_notice_not_dismissed( $key = 'sby_at_warning_notice' ) {
+	$meta = get_user_meta( get_current_user_id(), $key, true );
+	return (int)$meta + DAY_IN_SECONDS < time();
+}
+
+function sby_access_token_warning_modal() {
+	if ( isset( $_GET['page'] ) && $_GET['page'] === SBY_SLUG && isset( $_GET['sby_access_token'] ) && sby_notice_not_dismissed() ) {
+		$text_domain = SBY_TEXT_DOMAIN;
+		include trailingslashit( SBY_PLUGIN_DIR ) . 'inc/admin/templates/modal.php';
+		echo '<span class="sby_account_just_added"></span>';
+	}
+
+}
+add_action( 'admin_footer', 'sby_access_token_warning_modal', 1 );
 
 function sby_get_current_time() {
 	$current_time = time();

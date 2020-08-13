@@ -804,6 +804,16 @@ class SBY_Admin extends SB_YOUTUBE_Admin {
 		$this->add_settings_field( $args );
 
 		$args = array(
+			'name' => 'cronclear',
+			'section' => 'sbspf_advanced',
+			'callback' => 'checkbox',
+			'title' => __( 'Cron Clear Cache', $text_domain ),
+			'default' => false,
+			'tooltip_info' => __( 'If your YouTube feed is not updating, your WordPress installation may have a rare issue with clearing temporary data in your database. Enable this setting to use WordPress cron to clear your feed caches.', $text_domain )
+		);
+		$this->add_settings_field( $args );
+
+		$args = array(
 			'name' => 'ajaxtheme',
 			'section' => 'sbspf_advanced',
 			'callback' => 'checkbox',
@@ -840,6 +850,7 @@ class SBY_Admin extends SB_YOUTUBE_Admin {
 		$type_selected = isset( $this->settings['caching_type'] ) ? $this->settings['caching_type'] : 'page';
 		$caching_time = isset( $this->settings['caching_time'] ) ? $this->settings['caching_time'] : 1;
 		$cache_time_unit_selected = isset( $this->settings['cache_time_unit'] ) ? $this->settings['cache_time_unit'] : 'hours';
+
 		$cache_cron_interval_selected = isset( $this->settings['cache_cron_interval'] ) ? $this->settings['cache_cron_interval'] : '';
 		$cache_cron_time = isset( $this->settings['cache_cron_time'] ) ? $this->settings['cache_cron_time'] : '';
 		$cache_cron_am_pm = isset( $this->settings['cache_cron_am_pm'] ) ? $this->settings['cache_cron_am_pm'] : '';
@@ -858,7 +869,7 @@ class SBY_Admin extends SB_YOUTUBE_Admin {
             <div class="sbspf_row sbspf-caching-page-options" style="display: none;">
 				<?php _e ( 'Every', $this->vars->text_domain() ); ?>:
                 <input name="<?php echo $this->option_name.'[caching_time]'; ?>" type="text" value="<?php echo esc_attr( $caching_time ); ?>" size="4">
-                <select name="<?php echo $this->option_name.'[caching_time_unit]'; ?>">
+                <select name="<?php echo $this->option_name.'[cache_time_unit]'; ?>">
                     <option value="minutes"<?php if ( $cache_time_unit_selected === 'minutes' ) echo ' selected'?>><?php _e ( 'Minutes', $this->vars->text_domain() ); ?></option>
                     <option value="hours"<?php if ( $cache_time_unit_selected === 'hours' ) echo ' selected'?>><?php _e ( 'Hours', $this->vars->text_domain() ); ?></option>
                     <option value="days"<?php if ( $cache_time_unit_selected === 'days' ) echo ' selected'?>><?php _e ( 'Days', $this->vars->text_domain() ); ?></option>

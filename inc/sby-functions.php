@@ -471,6 +471,16 @@ function sby_clear_cache() {
 }
 add_action( 'sby_settings_after_configure_save', 'sby_clear_cache' );
 
+function sby_maybe_clear_cache_using_cron() {
+	global $sby_settings;
+	$sby_doing_cron_clear = isset( $sby_settings['cronclear'] ) ? $sby_settings['cronclear'] : false;
+
+	if ( $sby_doing_cron_clear ) {
+		sby_clear_cache();
+	}
+}
+add_action( 'sby_cron_job', 'sby_maybe_clear_cache_using_cron' );
+
 /**
  * When certain events occur, page caches need to
  * clear or errors occur or changes will not be seen

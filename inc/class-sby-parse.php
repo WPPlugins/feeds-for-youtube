@@ -88,7 +88,7 @@ class SBY_Parse
 				$thumbnail_key = 'high';
 				break;
 			case 'lightbox' :
-				$thumbnail_key = 'high';
+				$thumbnail_key = 'maxres';
 				break;
 		}
 

@@ -960,7 +960,8 @@ if(!sby_js_exists) {
                         feed_id: feedID,
                         atts: feed.settings.shortCodeAtts,
                         offset: ! $(this.el).hasClass('sby_layout_carousel') ? $(this.el).find('.sby_item').length : Math.floor(($(this.el).find('.sby_item').length / 2) -1),
-                        posts: posts
+                        posts: posts,
+                        cache_all : feed.settings.cacheAll
                     };
                     var onSuccess = function(data) {
                         if (data.trim().indexOf('{') === 0) {

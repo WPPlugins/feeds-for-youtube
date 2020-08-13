@@ -49,7 +49,7 @@ class SBY_Cron_Updater
 				$feed_data                  = json_decode( $transient, true );
 
 				// shortcode attributes are saved in order to recreate the feed is needed
-				$atts = isset( $feed_data['atts'] ) ? $feed_data['atts'] : false;
+				$atts = isset( $feed_data['atts'] ) ? $feed_data['atts'] : array();
 				$last_retrieve = isset( $feed_data['last_retrieve'] ) ? (int)$feed_data['last_retrieve'] : 0;
 				// the last approximate time the feed was requested to be displayed on a page is recorded
 				// in order to stop updating feeds not in use.
@@ -128,15 +128,10 @@ class SBY_Cron_Updater
 			$youtube_feed->cache_header_data( $sby_settings_obj->get_cache_time_in_seconds(), $settings['backup_cache_enabled'] );
 		}
 
-		if ( $include_resize ) {
-			$post_data = $youtube_feed->get_post_data();
-			$post_data = array_slice( $post_data, 0, $settings['num'] );
+		$post_data = $youtube_feed->get_post_data();
+		$post_data = array_slice( $post_data, 0, $settings['num'] );
 
-			foreach ( $post_data as $post ) {
-				$wp_post = new SBY_WP_Post( $post, $transient_name );
-				$wp_post->update_post();
-			}
-		}
+		sby_process_post_set_caching( $post_data, $transient_name );
 
 	}
 

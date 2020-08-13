@@ -901,8 +901,11 @@ class SB_YOUTUBE_Admin {
 			}
 		}
 
+
 		if ( $tab === 'configure' ) {
 			do_action( $this->option_name . '_after_configure_save', $updated_options );
+		} elseif ( $tab === 'customize' ) {
+			do_action( $this->option_name . '_after_customize_save', $updated_options );
 		}
 
 		return $updated_options;

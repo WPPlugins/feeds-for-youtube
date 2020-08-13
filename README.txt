@@ -4,8 +4,8 @@ Contributors: smashballoon, craig-at-smash-balloon
 Support Website: http://smashballoon/youtube-feed/
 Tags: YouTube, YouTube feed, YouTube widget, YouTube channel, YouTube gallery
 Requires at least: 3.4
-Tested up to: 5.4
-Stable tag: 1.2.2
+Tested up to: 5.5
+Stable tag: 1.2.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -165,6 +165,12 @@ By default, the plugin retrieves new videos for your YouTube gallery once every 
 7. To display a YouTube feed just copy and paste the [youtube-feed] shortcode into a widget or page
 
 == Changelog ==
+= 1.2.3 =
+* New: Added setting to use WordPress cron to clear feed caches on an interval. If your feeds are not updating automatically, try enabling the setting found on the "Customize" tab "Cron Clear Cache".
+* Tweak: Added notice explaining the account connection and what it can and can't be used for when connecting an account.
+* Tweak: Removed refresh token from being required for a manual connection.
+* Fix: Improved performance of API requests for creating feeds.
+
 = 1.2.2 =
 * Tweak: More details are provided for API errors such as an API key not working after being created.
 * Tweak: If an API key has not been entered, an account reconnection is required if trying to display videos from a previously unused channel and more than an hour has passed since the last account connection.

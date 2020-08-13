@@ -1,6 +1,10 @@
 <h3><?php _e( 'Configure', $text_domain ); ?></h3>
 <div id="sbspf_config">
-    <a href="<?php echo $oauth_processor_url . admin_url( 'admin.php?page=' . esc_attr( $slug ) ); ?>" id="sbspf_get_token"><?php echo sby_icon( $slug, 'sbspf_small_svg' ); ?> <?php echo sprintf( __( 'Connect to %s to Create a Feed', $text_domain ), $social_network ); ?></a>
+	<?php
+	$notice_not_dismissed = sby_notice_not_dismissed( 'sby_connect_warning_notice' );
+	$warning_data_att = $notice_not_dismissed ? ' data-show-warning="1"' : '';
+	?>
+    <a href="<?php echo $oauth_processor_url . admin_url( 'admin.php?page=' . esc_attr( $slug ) ); ?>" id="sbspf_get_token"<?php echo $warning_data_att; ?>><?php echo sby_icon( $slug, 'sbspf_small_svg' ); ?> <?php echo sprintf( __( 'Connect to %s to Create a Feed', $text_domain ), $social_network ); ?></a>
     <a class="sbspf_not_working" href="https://smashballoon.com/<?php echo esc_attr( $slug ); ?>/token/" target="_blank"><?php _e( "Button not working?", $text_domain ); ?></a>
 </div>
 
