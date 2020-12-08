@@ -544,6 +544,16 @@ function sby_attempt_connection() {
 			SBY_Admin::connect_account( $account_info );
 
 			return $account_info;
+		} else {
+			$account_info['username'] = '(No Channel)';
+			$account_info['channel_id'] = '';
+			$account_info['profile_picture'] = '';
+			$account_info['privacy'] = '';
+			$account_info['expires'] = $expires;
+			//privacyStatus
+			SBY_Admin::connect_account( $account_info );
+
+			return $account_info;
 		}
 	}
 	return false;
@@ -675,253 +685,14 @@ function sby_get_current_time() {
 // generates the html for the admin notices
 function sby_notices_html() {
 
-	if ( function_exists( 'sbi_notices_html' ) || function_exists( 'cff_notices_html' || function_exists( 'ctf_notices_html' ) ) ) {
-		return;
-	}
-
-	$current_screen = get_current_screen();
-	$is_plugins_page = isset( $current_screen->id ) && $current_screen->id === 'plugins';
-	$page = isset( $_GET['page'] ) ? sanitize_text_field( $_GET['page'] ) : '';
-	//Only show to admins
-	if ( ! current_user_can( 'manage_options' ) ) {
-		return;
-	}
-
-	$sby_statuses_option = get_option( 'sby_statuses', array() );
-	$current_time = sby_get_current_time();
-	$sby_bfcm_discount_code = 'happysmashgiving' . date('Y', $current_time );
-
-	// reset everything for testing
-	if ( false ) {
-		global $current_user;
-		$user_id = $current_user->ID;
-		delete_user_meta( $user_id, 'sby_ignore_bfcm_sale_notice' );
-		//delete_user_meta( $user_id, 'sby_ignore_new_user_sale_notice' );
-		//$sby_statuses_option = array( 'first_install' => strtotime( 'December 8, 2019' ) );
-		//$sby_statuses_option = array( 'first_install' => time() );
-
-		//update_option( 'sby_statuses', $sby_statuses_option, false );
-		//delete_option( 'sby_rating_notice');
 		//delete_transient( 'instagram_feed_rating_notice_waiting' );
 
 		//set_transient( 'instagram_feed_rating_notice_waiting', 'waiting', 2 * WEEK_IN_SECONDS );
 		//update_option( 'sby_rating_notice', 'pending', false );
-	}
 
-	//$sby_statuses_option['rating_notice_dismissed'] = time();
-	//update_option( 'sby_statuses', $sby_statuses_option, false );
-	// rating notice logic
-	$sby_rating_notice_option = get_option( 'sby_rating_notice', false );
-	$sby_rating_notice_waiting = get_transient( 'feeds_for_youtube_rating_notice_waiting' );
-	$should_show_rating_notice = ($sby_rating_notice_waiting !== 'waiting' && $sby_rating_notice_option !== 'dismissed');
-
-	// black friday cyber monday logic
-	$thanksgiving_this_year = sby_get_future_date( 11, date('Y', $current_time ), 4, 4, 1 );
-	$one_week_before_black_friday_this_year = $thanksgiving_this_year - 7*24*60*60;
-	$one_day_after_cyber_monday_this_year = $thanksgiving_this_year + 5*24*60*60;
-	$has_been_two_days_since_rating_dismissal = isset( $sby_statuses_option['rating_notice_dismissed'] ) ? ((int)$sby_statuses_option['rating_notice_dismissed'] + 2*24*60*60) < $current_time : true;
-
-	$could_show_bfcm_discount = ($current_time > $one_week_before_black_friday_this_year && $current_time < $one_day_after_cyber_monday_this_year);
-	$should_show_bfcm_discount = false;
-	if ( $could_show_bfcm_discount && $has_been_two_days_since_rating_dismissal ) {
-		global $current_user;
-		$user_id = $current_user->ID;
-
-		$ignore_bfcm_sale_notice_meta = get_user_meta( $user_id, 'sby_ignore_bfcm_sale_notice' );
-		$ignore_bfcm_sale_notice_meta = isset( $ignore_bfcm_sale_notice_meta[0] ) ? $ignore_bfcm_sale_notice_meta[0] : '';
-
-		/* Check that the user hasn't already clicked to ignore the message */
-		$should_show_bfcm_discount = ($ignore_bfcm_sale_notice_meta !== 'always' && $ignore_bfcm_sale_notice_meta !== date( 'Y', $current_time ));
-	}
-
-	// new user discount logic
-	$in_new_user_month_range = true;
-	$should_show_new_user_discount = false;
-	$has_been_one_month_since_rating_dismissal = isset( $sby_statuses_option['rating_notice_dismissed'] ) ? ((int)$sby_statuses_option['rating_notice_dismissed'] + 30*24*60*60) < $current_time + 1: true;
-
-	if ( isset( $sby_statuses_option['first_install'] ) && $sby_statuses_option['first_install'] === 'from_update' ) {
-		global $current_user;
-		$user_id = $current_user->ID;
-		$ignore_new_user_sale_notice_meta = get_user_meta( $user_id, 'sby_ignore_new_user_sale_notice' );
-		$ignore_new_user_sale_notice_meta = isset( $ignore_new_user_sale_notice_meta[0] ) ? $ignore_new_user_sale_notice_meta[0] : '';
-
-		if ( $ignore_new_user_sale_notice_meta !== 'always' ) {
-			$should_show_new_user_discount = true;
-		}
-	} elseif ( $in_new_user_month_range && $has_been_one_month_since_rating_dismissal ) {
-		global $current_user;
-		$user_id = $current_user->ID;
-		$ignore_new_user_sale_notice_meta = get_user_meta( $user_id, 'sby_ignore_new_user_sale_notice' );
-		$ignore_new_user_sale_notice_meta = isset( $ignore_new_user_sale_notice_meta[0] ) ? $ignore_new_user_sale_notice_meta[0] : '';
-
-		if ( $ignore_new_user_sale_notice_meta !== 'always'
-		     && isset( $sby_statuses_option['first_install'] )
-		     && $current_time > (int)$sby_statuses_option['first_install'] + 60*60*24*30 ) {
-			$should_show_new_user_discount = true;
-		}
-	}
-
-	// for debugging
-	if ( false ) {
-		global $current_user;
-		$user_id = $current_user->ID;
-		$ignore_bfcm_sale_notice_meta = get_user_meta( $user_id, 'sby_ignore_bfcm_sale_notice' );
-		$ignore_new_user_sale_notice_meta = get_user_meta( $user_id, 'sby_ignore_new_user_sale_notice' );
-
-		var_dump( 'new user rating option', $sby_rating_notice_option );
-		var_dump( 'new user rating transient', $sby_rating_notice_waiting );
-
-		var_dump( 'should show new user rating notice?', $should_show_rating_notice );
-
-		var_dump( 'new user discount month range?', $in_new_user_month_range );
-		var_dump( 'should show new user discount?', $should_show_new_user_discount );
-
-		var_dump( 'Thanksgiving this year?', date('m/d/Y', $thanksgiving_this_year ) );
-
-		var_dump( 'could show bfcm discount?', $could_show_bfcm_discount );
-		var_dump( 'rating was dismissed?', date('m/d/Y', $sby_statuses_option['rating_notice_dismissed']  ) );
-
-		var_dump( 'should show bfcm discount?', $should_show_bfcm_discount );
-
-		var_dump( 'ignore_bfcm_sale_notice_meta', $ignore_bfcm_sale_notice_meta );
-		var_dump( 'ignore_new_user_sale_notice_meta', $ignore_new_user_sale_notice_meta );
-
-		var_dump( $sby_statuses_option );
-	}
-
-
-	// no pro version yet, set these to false
-	$should_show_new_user_discount = false;
-	$should_show_bfcm_discount = false;
-	
-	if ( $should_show_rating_notice ) {
-		$other_notice_html = '';
-		$dismiss_url = add_query_arg( 'sby_ignore_rating_notice_nag', '1' );
-		$later_url = add_query_arg( 'sby_ignore_rating_notice_nag', 'later' );
-		if ( $should_show_bfcm_discount ) {
-			$other_notice_html = '<p class="sby_other_notice">' .  __( 'PS. We currently have a <a href="https://smashballoon.com/video-feed/?utm_source=plugin-free&utm_campaign=sby&discount='.$sby_bfcm_discount_code.'" target="_blank"><b style="font-weight: 700;">Black Friday deal</b></a> for 60% off the Pro version!', SBY_TEXT_DOMAIN ) . '</p>';
-
-			$dismiss_url = add_query_arg( array(
-					'sby_ignore_rating_notice_nag' => '1',
-					'sby_ignore_bfcm_sale_notice' => date( 'Y', $current_time )
-				)
-			);
-			$later_url = add_query_arg( array(
-					'sby_ignore_rating_notice_nag' => 'later',
-					'sby_ignore_bfcm_sale_notice' => date( 'Y', $current_time )
-				)
-			);
-		}
-
-		echo "
-            <div class='sby_notice sby_review_notice'>
-                <img src='". SBY_PLUGIN_URL . 'img/sby-icon.png' ."' alt='" . SBY_PLUGIN_NAME . "'>
-                <div class='sby-notice-text'>
-                    <p style='padding-top: 4px;'>" . sprintf( __( "It's great to see that you've been using the %s plugin for a while now. Hopefully you're happy with it!&nbsp; If so, would you consider leaving a positive review? It really helps to support the plugin and helps others to discover it too!", SBY_TEXT_DOMAIN ), '<strong style=\'font-weight: 700;\'>'.SBY_PLUGIN_NAME.'</strong>' ) . "</p>
-                    <p class='links'";
-		if( $should_show_bfcm_discount ) echo " style='margin-top: 0 !important;'";
-		echo ">
-                        <a class='sby_notice_dismiss' href='https://wordpress.org/support/plugin/feeds-for-youtube/reviews/' target='_blank'>" . __( 'Sure, I\'d love to!', SBY_TEXT_DOMAIN ) . "</a>
-                        &middot;
-                        <a class='sby_notice_dismiss' href='" .esc_url( $dismiss_url ). "'>" . __( 'No thanks', SBY_TEXT_DOMAIN ) . "</a>
-                        &middot;
-                        <a class='sby_notice_dismiss' href='" .esc_url( $dismiss_url ). "'>" . __( 'I\'ve already given a review', SBY_TEXT_DOMAIN ) . "</a>
-                        &middot;
-                        <a class='sby_notice_dismiss' href='" .esc_url( $later_url ). "'>" . __( 'Ask Me Later', SBY_TEXT_DOMAIN ) . "</a>
-                    </p>"
-		     . $other_notice_html .
-		     "</div>
-                <a class='sby_notice_close' href='" .esc_url( $dismiss_url ). "'><i class='fa fa-close'></i></a>
-            </div>";
-
-	} elseif ( $should_show_new_user_discount ) {
-		global $current_user;
-		$user_id = $current_user->ID;
-		$ignore_new_user_sale_notice_meta = get_user_meta( $user_id, 'sby_ignore_new_user_sale_notice' );
-		if ( $ignore_new_user_sale_notice_meta !== 'always' ) {
-
-			echo "
-        <div class='sby_notice sby_review_notice sby_new_user_sale_notice'>
-            <img src='" . SBY_PLUGIN_URL . 'img/sby-icon-offer.png' . "' alt='".SBY_PLUGIN_NAME."'>
-            <div class='sby-notice-text'>
-                <p>" . __( '<b style="font-weight: 700;">Exclusive offer!</b>  We don\'t run promotions very often, but for a limited time we\'re offering <b style="font-weight: 700;">60% off</b> our Pro version to all users of our free Feeds for YouTube plugin.', SBY_TEXT_DOMAIN ) . "</p>
-                <p class='sby-links'>
-                    <a class='sby_notice_dismiss sby_offer_btn' href='https://smashballoon.com/youtube-feed/?utm_source=plugin-free&utm_campaign=sby&discount=youtubethankyou' target='_blank'><b>" . __( 'Get this offer', SBY_TEXT_DOMAIN ) . "</b></a>
-                    <a class='sby_notice_dismiss' style='margin-left: 5px;' href='" . esc_url( add_query_arg( 'sby_ignore_new_user_sale_notice', 'always' ) ) . "'>" . __( 'I\'m not interested', SBY_TEXT_DOMAIN ) . "</a>
-
-                </p>
-            </div>
-            <a class='sby_new_user_sale_notice_close' href='" . esc_url( add_query_arg( 'sby_ignore_new_user_sale_notice', 'always' ) ) . "'><i class='fa fa-close'></i></a>
-        </div>
-        ";
-		}
-
-	} elseif ( $should_show_bfcm_discount ) {
-
-		echo "
-        <div class='sby_notice sby_review_notice sby_bfcm_sale_notice'>
-            <img src='". SBY_PLUGIN_URL . 'img/sby-icon-offer.png' ."' alt='".SBY_PLUGIN_NAME."'>
-            <div class='sby-notice-text'>
-                <p>" . sprintf( __( '<b style="font-weight: 700;">Black Friday/Cyber Monday Deal!</b> Thank you for using our free %s plugin. For a limited time, we\'re offering <b style="font-weight: 700;">60% off</b> the Pro version for all of our users.', SBY_TEXT_DOMAIN ), SBY_PLUGIN_NAME ) . "</p>
-                <p class='sby-links'>
-                    <a class='sby_notice_dismiss sby_offer_btn' href='https://smashballoon.com/youtube-feed/?utm_source=plugin-free&utm_campaign=sby&discount=".$sby_bfcm_discount_code."' target='_blank'><b>" . __( 'Get this offer', SBY_TEXT_DOMAIN ) . "</b></a>
-                    <a class='sby_notice_dismiss' style='margin-left: 5px;' href='" .esc_url( add_query_arg( 'sby_ignore_bfcm_sale_notice', date( 'Y', $current_time ) ) ). "'>" . __( 'I\'m not interested', SBY_TEXT_DOMAIN ) . "</a>
-                </p>
-            </div>
-            <a class='sby_bfcm_sale_notice_close' href='" .esc_url( add_query_arg( 'sby_ignore_bfcm_sale_notice', date( 'Y', $current_time ) ) ). "'><i class='fa fa-close'></i></a>
-        </div>
-        ";
-
-	}
 
 }
-add_action( 'admin_notices', 'sby_notices_html', 12 ); // priority 8 for Instagram, priority 10 for Facebook
-
-function sby_process_nags() {
-
-	global $current_user;
-	$user_id = $current_user->ID;
-	$sby_statuses_option = get_option( 'sby_statuses', array() );
-
-	if ( isset( $_GET['sby_ignore_rating_notice_nag'] ) ) {
-		if ( (int)$_GET['sby_ignore_rating_notice_nag'] === 1 ) {
-			update_option( 'sby_rating_notice', 'dismissed', false );
-			$sby_statuses_option['rating_notice_dismissed'] = sby_get_current_time();
-			update_option( 'sby_statuses', $sby_statuses_option, false );
-
-		} elseif ( $_GET['sby_ignore_rating_notice_nag'] === 'later' ) {
-			set_transient( 'feeds_for_youtube_rating_notice_waiting', 'waiting', 2 * WEEK_IN_SECONDS );
-			update_option( 'sby_rating_notice', 'pending', false );
-		}
-	}
-
-	if ( isset( $_GET['sby_ignore_new_user_sale_notice'] ) ) {
-		$response = sanitize_text_field( $_GET['sby_ignore_new_user_sale_notice'] );
-		if ( $response === 'always' ) {
-			update_user_meta( $user_id, 'sby_ignore_new_user_sale_notice', 'always' );
-
-			$current_month_number = (int)date('n', sby_get_current_time() );
-			$not_early_in_the_year = ($current_month_number > 5);
-
-			if ( $not_early_in_the_year ) {
-				update_user_meta( $user_id, 'sby_ignore_bfcm_sale_notice', date( 'Y', sby_get_current_time() ) );
-			}
-
-		}
-	}
-
-	if ( isset( $_GET['sby_ignore_bfcm_sale_notice'] ) ) {
-		$response = sanitize_text_field( $_GET['sby_ignore_bfcm_sale_notice'] );
-		if ( $response === 'always' ) {
-			update_user_meta( $user_id, 'sby_ignore_bfcm_sale_notice', 'always' );
-		} elseif ( $response === date( 'Y', sby_get_current_time() ) ) {
-			update_user_meta( $user_id, 'sby_ignore_bfcm_sale_notice', date( 'Y', sby_get_current_time() ) );
-		}
-		update_user_meta( $user_id, 'sby_ignore_new_user_sale_notice', 'always' );
-	}
-
-}
-add_action( 'admin_init', 'sby_process_nags' );
+//add_action( 'admin_notices', 'sby_notices_html', 12 ); // priority 8 for Instagram, priority 10 for Facebook
 
 
 function sby_lite_dismiss() {

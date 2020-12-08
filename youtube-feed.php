@@ -3,7 +3,7 @@
 Plugin Name: Feeds for YouTube
 Plugin URI: http://smashballoon.com/youtube-feed
 Description: The Feeds for YouTube plugin allows you to display customizable YouTube feeds from any YouTube channel.
-Version: 1.2.3
+Version: 1.2.4
 Author: Smash Balloon YouTube Team
 Author URI: http://smashballoon.com/
 Text Domain: feeds-for-youtube
@@ -26,10 +26,10 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 if ( ! defined( 'SBYVER' ) ) {
-	define( 'SBYVER', '1.2.3' );
+	define( 'SBYVER', '1.2.4' );
 }
 if ( ! defined( 'SBY_DBVERSION' ) ) {
-	define( 'SBY_DBVERSION', 1.1 );
+	define( 'SBY_DBVERSION', 1.3 );
 }
 // Upload folder name for local image files for posts
 if ( ! defined( 'SBY_UPLOADS_NAME' ) ) {
@@ -147,6 +147,17 @@ if ( function_exists( 'sby_init' ) ) {
 			require_once trailingslashit( SBY_PLUGIN_DIR ) . 'inc/admin/class-sbspf-admin.php';
 			require_once trailingslashit( SBY_PLUGIN_DIR ) . 'inc/admin/class-sby-admin.php';
 			sby_admin_init();
+
+			if ( version_compare( PHP_VERSION,  '5.3.0' ) >= 0
+			     && version_compare( get_bloginfo('version'), '4.6' , '>' ) ) {
+				require_once trailingslashit( SBY_PLUGIN_DIR ) . 'inc/admin/class-sby-notifications.php';
+				$sby_notifications = new SBY_Notifications();
+				$sby_notifications->init();
+
+				require_once trailingslashit( SBY_PLUGIN_DIR ) . 'inc/admin/class-sby-new-user.php';
+				$sby_notifications = new SBY_New_User();
+				$sby_notifications->init();
+			}
 		}
 
 		global $sby_posts_manager;
@@ -193,6 +204,10 @@ if ( function_exists( 'sby_init' ) ) {
 			'interval' => 30 * 60,
 			'display'  => __( 'Every 30 minutes' )
 		);
+		$schedules['sbyweekly'] = array(
+			'interval' => 3600 * 24 * 7,
+			'display'  => __( 'Weekly' )
+		);
 
 		return $schedules;
 	}
@@ -218,6 +233,13 @@ if ( function_exists( 'sby_init' ) ) {
 		//Run cron twice daily when plugin is first activated for new users
 		if ( ! wp_next_scheduled( 'sby_cron_job' ) ) {
 			wp_schedule_event( time(), 'twicedaily', 'sby_cron_job' );
+		}
+		if ( ! wp_next_scheduled( 'sby_notification_update' ) ) {
+			$timestamp = strtotime( 'next monday' );
+			$timestamp = $timestamp + (3600 * 24 * 7);
+			$six_am_local = $timestamp + sby_get_utc_offset() + (6*60*60);
+
+			wp_schedule_event( $six_am_local, 'sbyweekly', 'sby_notification_update' );
 		}
 
 		$sby_settings = get_option( 'sby_settings', array() );
@@ -263,6 +285,9 @@ if ( function_exists( 'sby_init' ) ) {
 	 */
 	function sby_deactivate() {
 		wp_clear_scheduled_hook( 'sby_cron_job' );
+		wp_clear_scheduled_hook( 'sby_notification_update' );
+		wp_clear_scheduled_hook( 'sby_feed_update' );
+		wp_clear_scheduled_hook( 'sby_usage_tracking_cron' );
 	}
 	register_deactivation_hook( __FILE__, 'sby_deactivate' );
 
@@ -319,6 +344,18 @@ if ( function_exists( 'sby_init' ) ) {
 
 		if ( (float) $db_ver < 1.2 ) {
 			sby_add_caps();
+
+			update_option( 'sby_db_version', SBY_DBVERSION );
+		}
+
+		if ( (float) $db_ver < 1.3 ) {
+			if ( ! wp_next_scheduled( 'sby_notification_update' ) ) {
+				$timestamp = strtotime( 'next monday' );
+				$timestamp = $timestamp + (3600 * 24 * 7);
+				$six_am_local = $timestamp + sby_get_utc_offset() + (6*60*60);
+
+				wp_schedule_event( $six_am_local, 'sbyweekly', 'sby_notification_update' );
+			}
 
 			update_option( 'sby_db_version', SBY_DBVERSION );
 		}
@@ -398,6 +435,8 @@ if ( function_exists( 'sby_init' ) ) {
 		delete_option( 'sby_errors' );
 		delete_option( 'sby_ajax_status' );
 		delete_option( 'sby_statuses' );
+		delete_option( 'sby_notifications' );
+		delete_option( 'sby_newuser_notifications' );
 
 		// Clear backup caches
 		global $wpdb;

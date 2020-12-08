@@ -758,6 +758,9 @@ function sby_replace_double_quotes( &$element, $index ) {
 	$element = str_replace( '"', "&quot;", $element );
 }
 
+function sby_esc_attr_with_br( $text ) {
+	return str_replace( array( '&lt;br /&gt;', '&lt;br&gt;' ), '&lt;br /&gt;', esc_attr( nl2br( $text ) ) );
+}
 /**
  * Adds the ajax url and custom JavaScript to the page
  */

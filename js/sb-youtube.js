@@ -392,6 +392,9 @@ if(!sby_js_exists) {
                                             });
                                         },400);
 
+                                        if (this.$lightbox.find('iframe').length) {
+                                            this.$lightbox.find('iframe').attr('title',this.album[this.currentImageIndex].videoTitle);
+                                        }
                                     }
                                 }
                             }, b.prototype.preloadNeighboringImages = function() {
@@ -1502,6 +1505,7 @@ if(!sby_js_exists) {
                 return {
                     feedIndex : closestFeedIndex,
                     link: a.attr("href"),
+                    videoTitle: typeof a.attr("data-video-title") !== 'undefined' ? a.attr("data-video-title") : 'YouTube Video',
                     video: a.attr("data-video-id")
                 }
             },

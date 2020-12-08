@@ -37,6 +37,8 @@ $tabs = $this->get_tabs();
         </div>
 	<?php endif; ?>
 
+	<?php do_action( 'sby_admin_overview_before_title' ); ?>
+
 	<h1><?php echo esc_html( $plugin_name ); ?></h1>
 
 	<!-- Display the tabs along with styling for the 'active' tab -->

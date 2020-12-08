@@ -1,11 +1,11 @@
-=== Feeds for YouTube (YouTube video, channel, and gallery plugin) ===
+=== Feeds for YouTube - YouTube video, channel, and gallery plugin ===
 Author: Smash Balloon
 Contributors: smashballoon, craig-at-smash-balloon
 Support Website: http://smashballoon/youtube-feed/
 Tags: YouTube, YouTube feed, YouTube widget, YouTube channel, YouTube gallery
 Requires at least: 3.4
-Tested up to: 5.5
-Stable tag: 1.2.3
+Tested up to: 5.6
+Stable tag: 1.2.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,7 +15,7 @@ The Feeds for YouTube plugin allows you to display customizable YouTube feeds fr
 **Display customizable YouTube channel feeds on your website. Feed YouTube channel content automatically to your website in a powerful and customizable gallery.**
 
 ### YouTube Feed Features
-* **Completely Customizable** YouTube feeds - by default inherits your theme's styles
+* **Completely Customizable** feeds - by default inherits your theme's styles
 * **Completely responsive and mobile optimized** - your feeds look great on any screen size
 * **Light and low overhead** - minimal bloat and optimized requests to YouTube
 * **Multiple layouts** - display videos from any YouTube channel in a list, gallery, or grid layout
@@ -32,8 +32,8 @@ For simple step-by-step directions on how to set up the Feeds for YouTube plugin
 ### Benefits
 * **Increase social engagement** between you and your subscribers
 * **Save time** by using the plugin to generate dynamic, search engine crawlable content on your website
-* **Get more subscribers** by displaying your videos directly on your site
-* Display your channel content **your way** to perfectly match your website's style
+* **Get more YouTube subscribers** by displaying your YouTube videos directly on your site
+* Display your YouTube channel content **your way** to perfectly match your website's style
 * The plugin is **updated regularly** with new features, bug-fixes and API changes
 * Support is quick, effective, and always happy to help
 * We're dedicated to providing the **most customizable**, **robust** and **well supported** YouTube gallery plugin in the world!
@@ -165,6 +165,12 @@ By default, the plugin retrieves new videos for your YouTube gallery once every 
 7. To display a YouTube feed just copy and paste the [youtube-feed] shortcode into a widget or page
 
 == Changelog ==
+= 1.2.4 =
+* Tweak: Minor update to item.php template to accommodate dynamic title attribute in lightbox.
+* Tweak: Added support for improved notices on the plugin settings page.
+* Fix: Connecting an account that didn't have an associated YouTube channel would result in nothing happening. Now an empty channel is connected that can be used to create feeds.
+* Fix: Iframe player now uses the video title as the iframe element title attribute.
+
 = 1.2.3 =
 * New: Added setting to use WordPress cron to clear feed caches on an interval. If your feeds are not updating automatically, try enabling the setting found on the "Customize" tab "Cron Clear Cache".
 * Tweak: Added notice explaining the account connection and what it can and can't be used for when connecting an account.

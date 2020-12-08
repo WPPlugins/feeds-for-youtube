@@ -23,6 +23,9 @@ if ( ! $sby_preserve_settings ) {
 	delete_option( 'sby_ajax_status' );
 	delete_option( 'sby_db_version' );
 
+	delete_option( 'sby_rating_notice' );
+	delete_option( 'sby_notifications' );
+
 	// delete role
 	global $wp_roles;
 	$wp_roles->remove_cap( 'administrator', 'manage_youtube_feed_options' );
