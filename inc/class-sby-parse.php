@@ -42,10 +42,17 @@ class SBY_Parse
 	 */
 	public static function get_timestamp( $post ) {
 		$timestamp = 0;
-		if ( isset( $post['snippet']['publishedAt'] ) ) {
-			$remove_extra = str_replace( array( 'T', '+00:00', '.000Z', '+' ), ' ', $post['snippet']['publishedAt'] );
+
+		if ( isset( $post['contentDetails']['videoPublishedAt'] ) ) {
+			$data = $post['contentDetails']['videoPublishedAt'];
+		} elseif ( isset( $post['snippet']['publishedAt'] ) ) {
+			$data = $post['snippet']['publishedAt'];
+		}
+		if ( isset( $data ) ) {
+			$remove_extra = str_replace( array( 'T', '+00:00', '.000Z', '+' ), ' ', $data );
 			$timestamp = strtotime( $remove_extra );
 		}
+
 
 		return $timestamp;
 	}

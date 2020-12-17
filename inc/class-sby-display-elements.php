@@ -108,6 +108,13 @@ class SBY_Display_Elements
 		return $style_att;
 	}
 
+	public static function get_display_avatar( $header_data, $settings ) {
+		if ( SBY_GDPR_Integrations::doing_gdpr( $settings ) && $settings['disablecdn'] ) {
+			return trailingslashit( SBY_PLUGIN_URL ) . 'img/placeholder.png';
+		}
+		return SBY_Parse::get_avatar( $header_data, $settings );
+	}
+
 	/**
 	 * Returns the best media url for an image based on settings.
 	 * By default a white placeholder image is loaded and replaced
@@ -129,7 +136,7 @@ class SBY_Display_Elements
 		$account_type = isset( $post['images'] ) ? 'personal' : 'business';
 
 		// only use the placeholder if it will be replaced using JS
-		if ( !$settings['disable_js_image_loading'] ) {
+		if ( !$settings['disable_js_image_loading'] || $settings['disablecdn'] ) {
 			return trailingslashit( SBY_PLUGIN_URL ) . 'img/placeholder.png';
 		} else {
 			$optimum_res = 'full';

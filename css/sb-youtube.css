@@ -281,12 +281,27 @@
     -moz-transition: opacity .2s ease-in-out;
     -webkit-transition: opacity .2s ease-in-out;
 }
+[id^=sb_youtube_].sb_youtube .sby_current .sby_thumbnail_hover {
+    opacity: 1;
+}
 [id^=sb_youtube_].sb_youtube.sby_layout_list .sby_video_thumbnail:hover .sby_thumbnail_hover {
     opacity: 0;
     display: none;
     transition: none;
     -moz-transition: none;
     -webkit-transition: none;
+}
+
+a.sby_video_thumbnail:after {
+    box-shadow: inset 0 0 1px 0 rgba(0,0,0,0.7);
+    bottom: 0;
+    content: '';
+    left: 0;
+    position: absolute;
+    z-index: 1;
+    right: 0;
+    top: 0;
+    width: 100%;
 }
 
 /* Play Button */
@@ -583,7 +598,12 @@
     color: #fff;
     background: rgba(0,0,0,0.75);
 }
-
+[id^=sb_youtube_].sb_youtube .sb_youtube_header.sby_no_consent .sby_header_img {
+    height: 50px;
+}
+[id^=sb_youtube_].sb_youtube .sb_youtube_header.sby_no_consent .sby_header_img_hover{
+    opacity: 1;
+}
 [id^=sb_youtube_].sb_youtube .sb_youtube_header .sby_header_img_hover .sby_new_logo{
     position: absolute;
     top: 50%;
@@ -1249,7 +1269,26 @@
     padding-top: 4px;
     font-size: 18px;
 }
-
+#sby_lightbox .sby_gdpr_notice {
+    z-index: 6;
+    display: block;
+    position: absolute;
+    top:  50%;
+    left:  50%;
+    margin-left: -44px;
+    margin-top: -44px;
+    padding: 20px;
+}
+#sby_lightbox .sby_gdpr_notice svg:not(:root).svg-inline--fa {
+    position: relative;
+    display: block !important;
+    height: 48px;
+    width: 48px;
+    opacity: .8;
+}
+#sby_lightbox .sby_gdpr_notice:hover svg:not(:root).svg-inline--fa {
+    opacity: 1;
+}
 /* Hide photos tooltip */
 #sby_lightbox #sby_mod_box{
     width: 280px;

@@ -1236,6 +1236,12 @@ class SBY_Feed
 		if ( $settings['playerratio'] === '3:4' ) {
 			$flags[] = 'narrowPlayer';
 		}
+		if ( SBY_GDPR_Integrations::doing_gdpr( $settings ) ) {
+			$flags[] = 'gdpr';
+		}
+		if ( $settings['disablecdn'] ) {
+			$flags[] = 'disablecdn';
+		}
 		if ( isset( $_GET['sby_debug'] ) ) {
 			$flags[] = 'debug';
 		}

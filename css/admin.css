@@ -41,6 +41,21 @@
     -o-transition: all 0.1s ease-in-out;
     transition: all 0.1s ease-in-out;
 }
+/* Quick Links */
+#sbspf_admin .sbspf-contents-links a,
+#sbspf_admin .sbspf-contents-links span {
+    display: block;
+    float: left;
+    padding: 2px 5px;
+}
+#sbspf_admin .sbspf-contents-links{
+    float: left;
+    clear: both;
+    width: 100%;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #ccc;
+    margin-bottom: 15px;
+}
 /* Tooltips */
 #sbspf_admin .sbspf_tooltip {
     display: none;
@@ -577,7 +592,56 @@
         width: 70%;
     }
 }
-
+/* GDPR Settings */
+#sbspf_admin .sby-list{
+    list-style: inside disc;
+}
+.gdpr_tooltip p{
+    padding: 0 0 10px 0;
+}
+.gdpr_tooltip span{
+    display: inline-block;
+    margin: 0;
+    font-weight: bold;
+    font-size: 14px;
+}
+.gdpr_tooltip .sby-list{
+    padding: 0 0 10px 0;
+}
+.gdpr_tooltip li{
+    padding: 0;
+}
+.sbspf_gdpr_plugin_active .sbspf_active{
+    display: inline-block;
+    padding: 10px 20px 15px 20px;
+    border-radius: 5px;
+    background: #edf4f0;
+    border: 1px solid #2c8649;
+    color: #2c8649;
+    margin: 8px 0 0 0;
+}
+.sbspf_gdpr_plugin_active svg{
+    width: 16px;
+    height: 16px;
+    position: relative;
+    top: 3px;
+    margin-right: 2px;
+}
+.sbspf_gdpr_plugin_active path{
+    fill: green;
+}
+.sbspf_gdpr_list,
+.sbspf_gdpr_yes,
+.sbspf_gdpr_no{
+    display: none;
+}
+#sbspf_admin .sbspf_gdpr_error{
+    padding: 10px 20px 15px 20px;
+    border-radius: 5px;
+    background: #F7E6E6;
+    border: 1px solid #BA7B7B;
+    color: #592626;
+}
 /* Configure */
 #sbspf_config {
     float: left;
@@ -721,14 +785,19 @@
     border: 1px solid #ddd;
     margin-top: 5px;
 }
+.sbspf_box {
+    margin-top: 10px;
+    margin-bottom: 5px;
+}
 #sbspf_admin .sbspf_layout_settings,
-#sbspf_admin .sbspf_sub_option_settings{
+#sbspf_admin .sbspf_sub_option_settings,
+.sbspf_box_setting{
     float: left;
     clear: both;
     width: 96%;
     max-width: 700px;
 
-    padding: 20px 2%;
+    padding: 15px;
     margin: 0 0 10px 0;
     font-size: 13px;
     background: #f9f9f9;
@@ -856,7 +925,8 @@
     position: relative;
 }
 #sbspf_admin .sbspf_sub_options:after,
-#sbspf_admin .sbspf_disabled_wrap{
+#sbspf_admin .sbspf_disabled_wrap,
+.sbspf_box:after{
     clear: both;
     display: table;
     content: ""

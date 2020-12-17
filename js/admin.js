@@ -143,7 +143,12 @@
 
             // tooltips
             $(id +'_admin '+ cla + '_tooltip_link').click(function(){
-                $(this).closest('tr, h3, '+ cla + '_tooltip_wrap').find(cla + '_tooltip').slideToggle();
+                if ($(this).closest( cla + '_box').length) {
+                    $(this).closest( cla + '_box').find(cla + '_tooltip').slideToggle();
+
+                } else {
+                    $(this).closest('tr, h3, '+ cla + '_tooltip_wrap').find(cla + '_tooltip').slideToggle();
+                }
             });
 
             $(id +'_admin '+ cla + '_type_tooltip_link').click(function(){
@@ -617,6 +622,35 @@
                     sbAjax(submitData,function() {});
                 })
             }
+
+            jQuery('.sbspf_show_gdpr_list').on('click', function(){
+                jQuery(this).closest('div').find('.sbspf_gdpr_list').slideToggle();
+            });
+
+            //Selecting a post style
+            jQuery('#sbspf_gdpr_setting').on('change', function(){
+                sbspfCheckGdprSetting( jQuery(this).val() );
+            });
+            function sbspfCheckGdprSetting(option) {
+                if( option == 'yes' ){
+                    jQuery('.sbspf_gdpr_yes,#sbspf_images_options').show();
+                    jQuery('.sbspf_gdpr_no, .sbspf_gdpr_auto').hide();
+                }
+                if( option == 'no' ){
+                    jQuery('.sbspf_gdpr_no').show();
+                    jQuery('.sbspf_gdpr_yes, .sbspf_gdpr_auto, #sbspf_images_options').hide();
+                }
+                if( option == 'auto' ){
+                    jQuery('.sbspf_gdpr_auto').show();
+                    jQuery('.sbspf_gdpr_yes, .sbspf_gdpr_no').hide();
+                    if (jQuery('.sbspf_gdpr_plugin_active').length) {
+                        jQuery('#sbspf_images_options').show();
+                    } else {
+                        jQuery('#sbspf_images_options').hide();
+                    }
+                }
+            }
+            sbspfCheckGdprSetting(jQuery('#sbspf_gdpr_setting').val());
 
         };
 

@@ -4,6 +4,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	die( '-1' );
 }
 $avatar                  = SBY_Parse::get_avatar( $header_data, $settings );
+$display_avatar          = SBY_Display_Elements::get_display_avatar( $header_data, $settings );
 $channel_title           = SBY_Parse::get_channel_title( $header_data );
 $channel_description     = SBY_Parse::get_channel_description( $header_data );
 $permalink               = SBY_Parse::get_channel_permalink( $header_data );
@@ -23,7 +24,7 @@ $bio_class               = ! $should_show_bio ? ' sby_no_bio' : '';
         </div>
         <div class="sby_header_img" data-avatar-url="<?php echo esc_attr( $avatar ); ?>">
             <div class="sby_header_img_hover"><?php echo SBY_Display_Elements::get_icon( 'newlogo', $icon_type ); ?></div>
-            <img src="<?php echo esc_url( $avatar ); ?>" alt="<?php echo esc_attr( $channel_title ); ?>" width="50" height="50">
+            <img src="<?php echo esc_url( $display_avatar ); ?>" alt="<?php echo esc_attr( $channel_title ); ?>" width="50" height="50">
         </div>
     </a>
 </div>

@@ -9,6 +9,7 @@ class SBY_Admin extends SB_YOUTUBE_Admin {
 		$text_domain = $this->vars->text_domain();
 
 		$defaults = sby_settings_defaults();
+		$this->add_false_field( 'disablecdn', 'customize' );
 
 		/**
 		 * Configure Tab
@@ -759,6 +760,21 @@ class SBY_Admin extends SB_YOUTUBE_Admin {
 		$this->add_settings_field( $args );
 
 		$args = array(
+			'title' => __( 'GDPR', $text_domain ),
+			'id' => 'sbspf_gdpr',
+			'tab' => 'customize',
+			'save_after' => 'true'
+		);
+		$this->add_settings_section( $args );
+
+		$this->add_settings_field( array(
+			'name' => 'gdpr',
+			'title' => __( 'Enable GDPR Settings', $text_domain ),
+			'callback'  => 'gdpr', // name of the function that outputs the html
+			'section' => 'sbspf_gdpr', // matches the section name
+		));
+
+		$args = array(
 			'title' => __( 'Advanced', $text_domain ),
 			'id' => 'sbspf_advanced',
 			'tab' => 'customize',
@@ -933,6 +949,125 @@ class SBY_Admin extends SB_YOUTUBE_Admin {
             </div>
         </div>
 		<?php
+	}
+
+	public function gdpr( $args ) {
+		$gdpr = ( isset( $this->settings['gdpr'] ) ) ? $this->settings['gdpr'] : 'auto';
+		$select_options = array(
+			array(
+				'label' => __( 'Automatic', 'youtube-feed' ),
+				'value' => 'auto'
+			),
+			array(
+				'label' => __( 'Yes', 'youtube-feed' ),
+				'value' => 'yes'
+			),
+			array(
+				'label' => __( 'No', 'youtube-feed' ),
+				'value' => 'no'
+			)
+		)
+		?>
+		<?php
+		$gdpr_list = "<ul class='sby-list'>
+                            	<li>" . __('YouTube Player API will not be loaded.', 'youtube-feed') . "</li>
+                            	<li>" . __('Thumbnail images for videos will display instead of actual video.', 'youtube-feed') . "</li>
+                            	<li>" . __('To view videos, visitors will click on links to view the video on youtube.com.', 'youtube-feed') . "</li>
+                            </ul>";
+		?>
+        <div>
+            <select name="<?php echo $this->option_name.'[gdpr]'; ?>" id="sbspf_gdpr_setting">
+				<?php foreach ( $select_options as $select_option ) :
+					$selected = $select_option['value'] === $gdpr ? ' selected' : '';
+					?>
+                    <option value="<?php echo esc_attr( $select_option['value'] ); ?>"<?php echo $selected; ?> ><?php echo esc_html( $select_option['label'] ); ?></option>
+				<?php endforeach; ?>
+            </select>
+            <a class="sbspf_tooltip_link" href="JavaScript:void(0);"><?php echo $this->default_tooltip_text(); ?></a>
+            <div class="sbspf_tooltip sbspf_more_info gdpr_tooltip">
+
+                <p><span><?php _e("Yes", 'youtube-feed' ); ?>:</span> <?php _e("Enabling this setting prevents all videos and external code from loading on your website. To accommodate this, some features of the plugin will be disabled or limited.", 'youtube-feed' ); ?> <a href="JavaScript:void(0);" class="sbspf_show_gdpr_list"><?php _e( 'What will be limited?', 'youtube-feed' ); ?></a></p>
+
+				<?php echo "<div class='sbspf_gdpr_list'>" . $gdpr_list . '</div>'; ?>
+
+
+                <p><span><?php _e("No", 'youtube-feed' ); ?>:</span> <?php _e("The plugin will still make some requests to display and play videos directly from YouTube.", 'youtube-feed' ); ?></p>
+
+
+                <p><span><?php _e("Automatic", 'youtube-feed' ); ?>:</span> <?php echo sprintf( __( 'The plugin will only videos if consent has been given by one of these integrated %s', 'youtube-feed' ), '<a href="https://smashballoon.com/doc/gdpr-plugin-list/?youtube" target="_blank" rel="noopener">' . __( 'GDPR cookie plugins', 'youtube-feed' ) . '</a>' ); ?></p>
+
+                <p><?php echo sprintf( __( '%s to learn more about GDPR compliance in the Feeds for YouTube plugin.', 'youtube-feed' ), '<a href="https://smashballoon.com/doc/feeds-for-youtube-gdpr-compliance/?youtube" target="_blank" rel="noopener">'. __( 'Click here', 'youtube-feed' ).'</a>' ); ?></p>
+            </div>
+        </div>
+
+        <div id="sbspf_images_options" class="sbspf_box">
+            <div class="sbspf_box_setting">
+				<?php
+				$checked = isset( $this->settings['disablecdn'] ) && $this->settings['disablecdn'] ? ' checked' : false;
+				?>
+                <input name="<?php echo $this->option_name.'[disablecdn]'; ?>" id="sbspf_disablecdn" class="sbspf_single_checkbox" type="checkbox"<?php echo $checked; ?>>
+                <label for="sbspf_disablecdn"><?php _e("Block CDN Images", 'youtube-feed' ); ?></label>
+                <a class="sbspf_tooltip_link" href="JavaScript:void(0);"><?php echo $this->default_tooltip_text(); ?></a>
+                <div class="sbspf_tooltip sbspf_more_info">
+					<?php _e("Images in the feed come from YouTube's CDN. Enabling this setting will show a placeholder image until consent is given.", 'youtube-feed' ); ?>
+                </div>
+            </div>
+        </div>
+
+		<?php if ( ! SBY_GDPR_Integrations::gdpr_tests_successful( isset( $_GET['retest'] ) ) ) :
+			$errors = SBY_GDPR_Integrations::gdpr_tests_error_message();
+			?>
+            <div class="sbspf_box sbspf_gdpr_error">
+                <div class="sbspf_box_setting">
+                    <p>
+                        <strong><?php _e( 'Error:', 'youtube-feed' ); ?></strong> <?php _e("Due to a configuration issue on your web server, the GDPR setting is unable to be enabled. Please see below for more information.", 'youtube-feed' ); ?></p>
+                    <p>
+						<?php echo $errors; ?>
+                    </p>
+                </div>
+            </div>
+		<?php else: ?>
+
+            <div class="sbspf_gdpr_auto">
+				<?php if ( SBY_GDPR_Integrations::gdpr_plugins_active() ) :
+					$active_plugin = SBY_GDPR_Integrations::gdpr_plugins_active();
+					?>
+                    <div class="sbspf_gdpr_plugin_active">
+                        <div class="sbspf_active">
+                            <p>
+                                <svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="check-circle" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="svg-inline--fa fa-check-circle fa-w-16 fa-2x"><path fill="currentColor" d="M504 256c0 136.967-111.033 248-248 248S8 392.967 8 256 119.033 8 256 8s248 111.033 248 248zM227.314 387.314l184-184c6.248-6.248 6.248-16.379 0-22.627l-22.627-22.627c-6.248-6.249-16.379-6.249-22.628 0L216 308.118l-70.059-70.059c-6.248-6.248-16.379-6.248-22.628 0l-22.627 22.627c-6.248 6.248-6.248 16.379 0 22.627l104 104c6.249 6.249 16.379 6.249 22.628.001z" class=""></path></svg>
+                                <b><?php echo sprintf( __( '%s detected', 'youtube-feed' ), $active_plugin ); ?></b>
+                                <br />
+								<?php _e( 'Some Feeds for YouTube features will be limited for visitors to ensure GDPR compliance until they give consent.', 'youtube-feed' ); ?>
+                                <a href="JavaScript:void(0);" class="sbspf_show_gdpr_list"><?php _e( 'What will be limited?', 'youtube-feed' ); ?></a>
+                            </p>
+							<?php echo "<div class='sbspf_gdpr_list'>" . $gdpr_list . '</div>'; ?>
+                        </div>
+
+                    </div>
+				<?php else: ?>
+                    <div class="sbspf_box">
+                        <div class="sbspf_box_setting">
+                            <p><?php _e( 'No GDPR consent plugin detected. Install a compatible <a href="https://smashballoon.com/doc/gdpr-plugin-list/?youtube">GDPR consent plugin</a>, or manually enable the setting above to display a GDPR compliant version of the feed to all visitors.', 'youtube-feed' ); ?></p>
+                        </div>
+                    </div>
+				<?php endif; ?>
+            </div>
+
+            <div class="sbspf_box sbspf_gdpr_yes">
+                <div class="sbspf_box_setting">
+                    <p><?php _e( "No requests will be made to third-party websites. To accommodate this, some features of the plugin will be limited:", 'youtube-feed' ); ?></p>
+					<?php echo $gdpr_list; ?>
+                </div>
+            </div>
+
+            <div class="sbspf_box sbspf_gdpr_no">
+                <div class="sbspf_box_setting">
+                    <p><?php _e( "The plugin will function as normal and load images and videos directly from Twitter.", 'youtube-feed' ); ?></p>
+                </div>
+            </div>
+
+		<?php endif;
 	}
 
 	public function get_connected_accounts() {

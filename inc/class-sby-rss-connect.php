@@ -15,7 +15,13 @@ class SBY_RSS_Connect
 	 */
 	private $response;
 
+	private $is_live_stream;
+
 	public function __construct( $endpoint = '', $params = array() ) {
+		$this->is_live_stream = false;
+		if ( isset( $params['livestream'] ) ) {
+			$this->is_live_stream = true;
+		}
 		$this->set_url( $endpoint, $params );
 	}
 
@@ -34,10 +40,18 @@ class SBY_RSS_Connect
 	public function connect() {
 
 		if ( ! ini_get( 'allow_url_fopen' ) ) {
-			$error_message = '<p><b>'. __( 'Unable to retrieve new videos without an API key.', 'youtube-feed' ) .'</b></p>';
-			if ( current_user_can( 'manage_youtube_feed_options' ) ) {
-				$error_message .= '<p>' . sprintf( __( 'Due to your server configuration, an API key is required to update your feed. See %sthis FAQ%s to set up an API key.', 'youtube-feed' ), '<a href="https://smashballoon.com/youtube-api-key/" target="_blank" rel="noopener nofollow">', '</a>' ) . '</p>';
+			if ( ! $this->is_live_stream ) {
+				$error_message = '<p><b>'. __( 'Unable to retrieve new videos without an API key.', 'youtube-feed' ) .'</b></p>';
+				if ( current_user_can( 'manage_youtube_feed_options' ) ) {
+					$error_message .= '<p>' . sprintf( __( 'Due to your server configuration, an API key is required to update your feed. See %sthis FAQ%s to set up an API key.', 'youtube-feed' ), '<a href="https://smashballoon.com/youtube-api-key/" target="_blank" rel="noopener nofollow">', '</a>' ) . '</p>';
+				}
+			} else {
+				$error_message = '<p><b>'. __( 'Unable to retrieve new videos due to server configuration.', 'youtube-feed' ) .'</b></p>';
+				if ( current_user_can( 'manage_youtube_feed_options' ) ) {
+					$error_message .= '<p>' . sprintf( __( 'You must have the allow_url_fopen directive enabled in your server\'s php.ini file to retrieve live streams.', 'youtube-feed' ), '<a href="https://smashballoon.com/youtube-api-key/" target="_blank" rel="noopener nofollow">', '</a>' ) . '</p>';
+				}
 			}
+
 			global $sby_posts_manager;
 
 			$sby_posts_manager->add_frontend_error( 'api', $error_message );
