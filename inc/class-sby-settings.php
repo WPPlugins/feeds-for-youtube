@@ -215,6 +215,21 @@ class SBY_Settings {
 		}
 	}
 
+	public function feed_type_and_terms_display() {
+
+		if ( ! isset( $this->feed_type_and_terms ) ) {
+			return array();
+		}
+		$return = array();
+		foreach ( $this->feed_type_and_terms as $feed_type => $type_terms ) {
+			foreach ( $type_terms as $term ) {
+				$return[] = $term['term'];
+			}
+		}
+		return $return;
+
+	}
+
 	/**
 	 * Based on the settings related to retrieving post data from the API,
 	 * this setting is used to make sure all endpoints needed for the feed are

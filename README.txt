@@ -4,8 +4,8 @@ Contributors: smashballoon, craig-at-smash-balloon
 Support Website: http://smashballoon/youtube-feed/
 Tags: YouTube, YouTube feed, YouTube widget, YouTube channel, YouTube gallery
 Requires at least: 3.4
-Tested up to: 5.6
-Stable tag: 1.3
+Tested up to: 5.7
+Stable tag: 1.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,7 +44,7 @@ Customer support is a huge deal to us. We pride ourselves on always providing qu
 If you like the plugin then please consider leaving a review, as it really helps to support the plugin. If you have an issue then please allow us to help you fix it before leaving a review. Just [let us know](https://smashballoon.com/youtube-feed/support/?utm_source=wordpress&utm_campaign=sby 'Feeds for YouTube Support') what the problem is and we'll get back to you right away.
 
 ### Pro Version
-We plan on releasing a [Pro version](http://smashballoon.com/youtube-feed/?utm_source=wordpress&utm_campaign=sby 'Feeds for YouTube Pro') which includes some awesome additional features to help you display your content in even more powerful ways:
+In order to maintain the free version of the plugin on an ongoing basis, and to provide quick and effective support for free, we offer a [Pro version](http://smashballoon.com/youtube-feed/?utm_source=wordpress&utm_campaign=sby 'Feeds for YouTube Pro') of the plugin which includes some awesome additional features to help you display your content in even more powerful ways:
 
 * Display YouTube videos from your **favorites list**
 * Integrate the **YouTube Live API** to show live streaming videos on your site.
@@ -54,6 +54,8 @@ We plan on releasing a [Pro version](http://smashballoon.com/youtube-feed/?utm_s
 * **Combine multiple feeds** into one
 * Customizable **actions when video completes** like displaying a link to a product page for example, or displaying thumbnails of your other videos.
 * Download video data into a **custom post type** to allow visitors to browse and view videos on your website.
+
+Check out the [Pro version](http://smashballoon.com/youtube-feed/?utm_source=wordpress&utm_campaign=sby 'Feeds for YouTube Pro').
 
 ### How to use the "Feeds for YouTube" plugin
 
@@ -165,8 +167,13 @@ By default, the plugin retrieves new videos for your YouTube gallery once every 
 7. To display a YouTube feed just copy and paste the [youtube-feed] shortcode into a widget or page
 
 == Changelog ==
+= 1.4 =
+* New: The locations of the YouTube feeds on your site will now be logged and listed on a single page for easier management. After this feature has been active for awhile, a "Feed Finder" link will appear next to the Feed Type setting on the plugin Settings page which allows you to see a list of all feeds on your site along with their locations.
+* Fix: Pro version of the Web Toffee GDPR Cookie Consent plugin was not being detected.
+* Fix: Updated jQuery methods for compatibility with WordPress 5.7.
+
 = 1.3 =
-* New: Integrations with popular GDPR cookie consent solutions added: Cookie Notice by dFactory, GDPR Cookie Consent by WebToffee, Cookiebot by Cybot A/S, Complianz by Really Simple Plugins, and Borlabs Cookie by Borlabs. Visit the YouTube Feed settings page, Customize tab, GDPR section for more information.
+* New: Integrations with popular GDPR cookie consent solutions added. Visit the YouTube Feed settings page, Customize tab, GDPR section for more information.
 * Fix: Date that video was published would not always match what was shown on YouTube.com.
 
 = 1.2.4 =

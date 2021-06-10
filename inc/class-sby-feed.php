@@ -1239,6 +1239,10 @@ class SBY_Feed
 		if ( SBY_GDPR_Integrations::doing_gdpr( $settings ) ) {
 			$flags[] = 'gdpr';
 		}
+		if ( ! is_admin()
+		     && SBY_Feed_Locator::should_do_ajax_locating( $this->regular_feed_transient_name, get_the_ID() ) ) {
+			$flags[] = 'locator';
+		}
 		if ( $settings['disablecdn'] ) {
 			$flags[] = 'disablecdn';
 		}
@@ -1249,7 +1253,7 @@ class SBY_Feed
 		if ( ! empty( $flags ) ) {
 			$other_atts .= ' data-sby-flags="' . implode(',', $flags ) . '"';
 		}
-
+		$other_atts .= ' data-postid="' . get_the_ID() . '"';
 		if ( $settings['layout'] === 'grid' || $settings['layout'] === 'carousel' ) {
 			$other_atts .= ' data-sby-supports-lightbox="1"';
 		}

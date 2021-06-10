@@ -31,7 +31,7 @@ class SBY_GDPR_Integrations {
 		if ( class_exists( 'Cookie_Notice' ) ) {
 			return 'Cookie Notice by dFactory';
 		}
-		if ( function_exists( 'run_cookie_law_info' ) ) {
+		if ( function_exists( 'run_cookie_law_info' ) || class_exists( 'Cookie_Law_Info' ) ) {
 			return 'GDPR Cookie Consent by WebToffee';
 		}
 		if ( class_exists( 'Cookiebot_WP' ) ) {

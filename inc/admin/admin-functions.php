@@ -35,6 +35,13 @@ function sby_admin_init() {
 			'slug' => 'support',
 			'capability' => $capability,
 			'numbered_tab' => false
+		),
+		array(
+			'title' => __( 'All Feeds', SBY_TEXT_DOMAIN ),
+			'slug' => 'allfeeds',
+			'capability' => $capability,
+			'numbered_tab' => false,
+			'has_nav_tab' => false
 		)
 	);
 

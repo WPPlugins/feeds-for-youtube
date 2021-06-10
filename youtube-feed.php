@@ -3,13 +3,13 @@
 Plugin Name: Feeds for YouTube
 Plugin URI: http://smashballoon.com/youtube-feed
 Description: The Feeds for YouTube plugin allows you to display customizable YouTube feeds from any YouTube channel.
-Version: 1.3
+Version: 1.4
 Author: Smash Balloon YouTube Team
 Author URI: http://smashballoon.com/
 Text Domain: feeds-for-youtube
 */
 /*
-Copyright 2020 Smash Balloon LLC (email : hey@smashballoon.com)
+Copyright 2021 Smash Balloon LLC (email : hey@smashballoon.com)
 This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
 the Free Software Foundation; either version 2 of the License, or
@@ -26,10 +26,10 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 if ( ! defined( 'SBYVER' ) ) {
-	define( 'SBYVER', '1.3' );
+	define( 'SBYVER', '1.4' );
 }
 if ( ! defined( 'SBY_DBVERSION' ) ) {
-	define( 'SBY_DBVERSION', 1.3 );
+	define( 'SBY_DBVERSION', '1.4' );
 }
 // Upload folder name for local image files for posts
 if ( ! defined( 'SBY_UPLOADS_NAME' ) ) {
@@ -54,6 +54,9 @@ if ( ! defined( 'SBY_PLUGIN_DIR' ) ) {
 // Plugin Folder URL.
 if ( ! defined( 'SBY_PLUGIN_URL' ) ) {
 	define( 'SBY_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+}
+if ( ! defined( 'SBY_FEED_LOCATOR' ) ) {
+	define( 'SBY_FEED_LOCATOR', 'sby_feed_locator' );
 }
 
 if ( function_exists( 'sby_init' ) ) {
@@ -128,6 +131,7 @@ if ( function_exists( 'sby_init' ) ) {
 		require_once trailingslashit( SBY_PLUGIN_DIR ) . 'inc/class-sby-cron-update.php';
 		require_once trailingslashit( SBY_PLUGIN_DIR ) . 'inc/class-sby-display-elements.php';
 		require_once trailingslashit( SBY_PLUGIN_DIR ) . 'inc/class-sby-feed.php';
+		include_once trailingslashit( SBY_PLUGIN_DIR ) . 'inc/class-sby-feed-locator.php';
 		include_once trailingslashit( SBY_PLUGIN_DIR ) . 'inc/class-sby-gdpr-integrations.php';
 		require_once trailingslashit( SBY_PLUGIN_DIR ) . 'inc/class-sby-parse.php';
 		require_once trailingslashit( SBY_PLUGIN_DIR ) . 'inc/class-sby-posts-manager.php';
@@ -303,12 +307,7 @@ if ( function_exists( 'sby_init' ) ) {
 
 		$db_ver = get_option( 'sby_db_version', 0 );
 
-		if ( (float) $db_ver < 1.0 ) {
-			update_option( 'sby_db_version', SBY_DBVERSION );
-		}
-
-		if ( (float) $db_ver < 1.1 ) {
-			
+		if ( version_compare( $db_ver, '1.1', '<' ) ) {
 			$sby_statuses_option = get_option( 'sby_statuses', array() );
 
 			if ( ! isset( $sby_statuses_option['first_install'] ) ) {
@@ -343,13 +342,13 @@ if ( function_exists( 'sby_init' ) ) {
 			update_option( 'sby_db_version', SBY_DBVERSION );
 		}
 
-		if ( (float) $db_ver < 1.2 ) {
+		if ( version_compare( $db_ver, '1.2', '<' ) ) {
 			sby_add_caps();
 
 			update_option( 'sby_db_version', SBY_DBVERSION );
 		}
 
-		if ( (float) $db_ver < 1.3 ) {
+		if ( version_compare( $db_ver, '1.3', '<' ) ) {
 			if ( ! wp_next_scheduled( 'sby_notification_update' ) ) {
 				$timestamp = strtotime( 'next monday' );
 				$timestamp = $timestamp + (3600 * 24 * 7);
@@ -357,6 +356,14 @@ if ( function_exists( 'sby_init' ) ) {
 
 				wp_schedule_event( $six_am_local, 'sbyweekly', 'sby_notification_update' );
 			}
+
+			update_option( 'sby_db_version', SBY_DBVERSION );
+		}
+
+		if ( version_compare( $db_ver, '1.4', '<' ) ) {
+			include_once trailingslashit( SBY_PLUGIN_DIR ) . 'inc/class-sby-feed-locator.php';
+
+			SBY_Feed_Locator::create_table();
 
 			update_option( 'sby_db_version', SBY_DBVERSION );
 		}

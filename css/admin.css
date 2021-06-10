@@ -1151,3 +1151,33 @@
     width: 20px;
     -webkit-font-smoothing: antialiased
 }
+
+/* Locator Summary */
+.sby-feed-locator-summary-wrap {
+    max-width: 1100px;
+    margin-bottom: 40px;
+}
+.sby-full-wrap {
+    display: none;
+}
+.sby-locator-more {
+    display: inline-block;
+    margin: 0 0 0 1px;
+    padding: 0 5px;
+    border: 1px solid rgba(0,0,0,0.1);
+    border-radius: 3px;
+    line-height: 1.6;
+}
+
+.sby_shortcode_visible .sby_locations_link {
+    display: none;
+}
+.sby_locations_link a {
+    font-weight: normal;
+    text-decoration: none;
+}
+.sby_locations_link svg {
+    width: 11px;
+    position: relative;
+    top: 1px;
+}

@@ -176,6 +176,19 @@ function sby_get_next_post_set() {
 	$youtube_feed_settings->set_transient_name( $feed_id );
 	$transient_name = $youtube_feed_settings->get_transient_name();
 
+	$location = isset( $_POST['location'] ) && in_array( $_POST['location'], array( 'header', 'footer', 'sidebar', 'content' ), true ) ? sanitize_text_field( $_POST['location'] ) : 'unknown';
+	$post_id = isset( $_POST['post_id'] ) && $_POST['post_id'] !== 'unknown' ? (int)$_POST['post_id'] : 'unknown';
+	$feed_details = array(
+		'feed_id' => $feed_id,
+		'atts' => $atts,
+		'location' => array(
+			'post_id' => $post_id,
+			'html' => $location
+		)
+	);
+
+	sby_do_background_tasks( $feed_details );
+
 	if ( $transient_name !== $feed_id ) {
 		die( 'id does not match' );
 	}
@@ -325,6 +338,19 @@ function sby_process_wp_posts() {
 	}
 	$atts = $atts_raw; // now sanitized
 
+	$location = isset( $_POST['location'] ) && in_array( $_POST['location'], array( 'header', 'footer', 'sidebar', 'content' ), true ) ? sanitize_text_field( $_POST['location'] ) : 'unknown';
+	$post_id = isset( $_POST['post_id'] ) && $_POST['post_id'] !== 'unknown' ? (int)$_POST['post_id'] : 'unknown';
+	$feed_details = array(
+		'feed_id' => $feed_id,
+		'atts' => $atts,
+		'location' => array(
+			'post_id' => $post_id,
+			'html' => $location
+		)
+	);
+
+	sby_do_background_tasks( $feed_details );
+
 	$offset = isset( $_POST['offset'] ) ? (int)$_POST['offset'] : 0;
 
 	$cache_all = isset( $_POST['cache_all'] ) ? $_POST['cache_all'] === 'true' : false;
@@ -389,6 +415,47 @@ function sby_process_post_set_caching( $posts, $feed_id ) {
 	}
 
 	return array();
+}
+
+function sby_do_locator() {
+	if ( ! isset( $_POST['feed_id'] ) || strpos( $_POST['feed_id'], 'sbi' ) === false ) {
+		die( 'invalid feed ID');
+	}
+
+	$feed_id = sanitize_text_field( $_POST['feed_id'] );
+
+	$atts_raw = isset( $_POST['atts'] ) ? json_decode( stripslashes( $_POST['atts'] ), true ) : array();
+	if ( is_array( $atts_raw ) ) {
+		array_map( 'sanitize_text_field', $atts_raw );
+	} else {
+		$atts_raw = array();
+	}
+	$atts = $atts_raw; // now sanitized
+
+	$location = isset( $_POST['location'] ) && in_array( $_POST['location'], array( 'header', 'footer', 'sidebar', 'content' ), true ) ? sanitize_text_field( $_POST['location'] ) : 'unknown';
+	$post_id = isset( $_POST['post_id'] ) && $_POST['post_id'] !== 'unknown' ? (int)$_POST['post_id'] : 'unknown';
+	$feed_details = array(
+		'feed_id' => $feed_id,
+		'atts' => $atts,
+		'location' => array(
+			'post_id' => $post_id,
+			'html' => $location
+		)
+	);
+
+	sby_do_background_tasks( $feed_details );
+
+	wp_die( 'locating success' );
+}
+add_action( 'wp_ajax_sby_do_locator', 'sby_do_locator' );
+add_action( 'wp_ajax_nopriv_sby_do_locator', 'sby_do_locator' );
+
+function sby_do_background_tasks( $feed_details ) {
+	$locator = new SBY_Feed_Locator( $feed_details );
+	$locator->add_or_update_entry();
+	if ( $locator->should_clear_old_locations() ) {
+		$locator->delete_old_locations();
+	}
 }
 
 function sby_debug_report( $youtube_feed, $feed_id ) {
@@ -480,6 +547,14 @@ function sby_maybe_clear_cache_using_cron() {
 	}
 }
 add_action( 'sby_cron_job', 'sby_maybe_clear_cache_using_cron' );
+
+function sby_json_encode( $thing ) {
+	if ( function_exists( 'wp_json_encode' ) ) {
+		return wp_json_encode( $thing );
+	} else {
+		return json_encode( $thing );
+	}
+}
 
 /**
  * When certain events occur, page caches need to

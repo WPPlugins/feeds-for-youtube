@@ -328,6 +328,10 @@ class SB_YOUTUBE_Admin {
 			}
 			$formatted_label .= '</code><br>';
 
+			if ( isset( $args['shortcode']['after_description'] ) ) {
+				$formatted_label .= $args['shortcode']['after_description'];
+			}
+
 			$title = $formatted_label;
 		} else {
 			$title = $this->format_title( $args['title'], $args['name'], $shortcode, $title_after );
@@ -936,7 +940,8 @@ class SB_YOUTUBE_Admin {
 		);
 
 		foreach ( $this->tabs as $tab ) {
-			if ( $tab['slug'] !== 'configure' ) {
+			if ( $tab['slug'] !== 'configure'
+                && ! isset( $tab['has_nav_tab'] ) ) {
 				$title = isset( $tab['title'] ) ? $tab['title'] : '';
 				$capability = isset( $tab['capability'] ) ? $tab['capability'] : 'manage_options';
 				$slug = isset( $tab['slug'] ) ? $tab['slug'] : '';

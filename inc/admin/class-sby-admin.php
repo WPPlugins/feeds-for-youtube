@@ -21,16 +21,23 @@ class SBY_Admin extends SB_YOUTUBE_Admin {
 		);
 		$this->add_settings_section( $args );
 
+		$locator_html = '';
+		if ( SBY_Feed_Locator::count_unique() > -1 ) {
+			$locator_html .= '<div class="sby_locations_link">';
+			$locator_html .= '<a href="?page=' . $this->slug .'&amp;tab=allfeeds"><svg aria-hidden="true" focusable="false" data-prefix="far" data-icon="search" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="svg-inline--fa fa-search fa-w-16 fa-2x"><path fill="currentColor" d="M508.5 468.9L387.1 347.5c-2.3-2.3-5.3-3.5-8.5-3.5h-13.2c31.5-36.5 50.6-84 50.6-136C416 93.1 322.9 0 208 0S0 93.1 0 208s93.1 208 208 208c52 0 99.5-19.1 136-50.6v13.2c0 3.2 1.3 6.2 3.5 8.5l121.4 121.4c4.7 4.7 12.3 4.7 17 0l22.6-22.6c4.7-4.7 4.7-12.3 0-17zM208 368c-88.4 0-160-71.6-160-160S119.6 48 208 48s160 71.6 160 160-71.6 160-160 160z" class=""></path></svg> ' . __( 'Feed Finder', $text_domain ) . '</a>';
+			$locator_html .= '</div>';
+		}
 		/* Types */
 		$args = array(
 			'name' => 'type',
 			'section' => 'sbspf_types',
 			'callback' => 'types',
-			'title' => '<label>' . __( 'Feed Type', $text_domain ) .'</label>',
+			'title' => '<label>' . __( 'Select a Feed Type', $text_domain ) .'</label>',
 			'shortcode' => array(
 				'key' => 'type',
 				'example' => 'channel',
 				'description' => __( 'Type of feed to display', $text_domain ) . ' e.g. channel, playlist, search, favorites, live',
+				'after_description' => $locator_html,
 				'display_section' => 'configure'
 			),
 			'types' => $this->types
@@ -856,6 +863,16 @@ class SBY_Admin extends SB_YOUTUBE_Admin {
 			'title' => __( 'Load Iframes on Page Load', $text_domain ),
 			'default' => false,
 			'tooltip_info' => __( 'To optimize the performance of your site and feeds, the plugin loads iframes only after a visitor interacts with the feed. Enabling this setting will cause YouTube player iframes to load when the page loads. Some features may work differently when this is enabled.', $text_domain )
+		);
+		$this->add_settings_field( $args );
+
+		$args = array(
+			'name' => 'enqueue_js_in_head',
+			'section' => 'sbspf_advanced',
+			'callback' => 'checkbox',
+			'title' => __( 'Enqueue JS file in head', $text_domain ),
+			'default' => false,
+			'tooltip_info' => __( 'Check this box if you\'d like to enqueue the JavaScript file for the plugin in the head instead of the footer.', $text_domain )
 		);
 		$this->add_settings_field( $args );
 

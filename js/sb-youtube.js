@@ -198,7 +198,7 @@ if(!sby_js_exists) {
                         sby_timer = setTimeout(sby_callback, sby_ms);
                     };
                 })();
-                jQuery(window).resize(function () {
+                jQuery(window).on('resize',function () {
                     sby_lb_delay(function () {
                         lbBuilder.afterResize();
                     }, 200);
@@ -467,7 +467,7 @@ if(!sby_js_exists) {
                             new c(a)
 
                             //Lightbox hide photo function
-                            $('.sby_lightbox_action a').unbind().bind('click', function(){
+                            $('.sby_lightbox_action a').off().on('click', function(){
                                 $(this).parent().find('.sby_lightbox_tooltip').toggle();
                             });
                         }
@@ -499,6 +499,7 @@ if(!sby_js_exists) {
                             num : $self.attr('data-num'),
                             imgRes : $self.attr('data-res'),
                             feedID : $self.attr('data-feedid'),
+                            postID : typeof $self.attr( 'data-postid' ) !== 'undefind' ? $self.attr( 'data-postid' ) : 'unknown',
                             shortCodeAtts : $self.attr('data-shortcode-atts'),
                             resizingEnabled : (flags.indexOf('resizeDisable') === -1),
                             imageLoadEnabled : (flags.indexOf('imageLoadDisable') === -1),
@@ -511,6 +512,7 @@ if(!sby_js_exists) {
                             consentGiven : (flags.indexOf('gdpr') === -1),
                             noCDN : (flags.indexOf('disablecdn') > -1),
                             lightboxEnabled : typeof $self.attr('data-sby-supports-lightbox') !== 'undefined',
+                            locator : (flags.indexOf('locator') > -1),
                             autoMinRes : 1,
                             general : general
                         };
@@ -533,10 +535,15 @@ if(!sby_js_exists) {
                 // enable header hover action
                 $('.sb_instagram_header').each(function () {
                     var $thisHeader = $(this);
-                    $thisHeader.find('.sby_header_link').hover(function () {
-                        $thisHeader.find('.sby_header_img_hover').addClass('sby_fade_in');
-                    }, function () {
-                        $thisHeader.find('.sby_header_img_hover').removeClass('sby_fade_in');
+                    $thisHeader.find('.sby_header_link').on('mouseenter mouseleave', function(e) {
+                        switch(e.type) {
+                            case 'mouseenter':
+                                $thisHeader.find('.sby_header_img_hover').addClass('sby_fade_in');
+                                break;
+                            case 'mouseleave':
+                                $thisHeader.find('.sby_header_img_hover').removeClass('sby_fade_in');
+                                break;
+                        }
                     });
                 });
 
@@ -612,7 +619,7 @@ if(!sby_js_exists) {
                         sby_timer = setTimeout(sby_callback, sby_ms);
                     };
                 })();
-                jQuery(window).resize(function () {
+                jQuery(window).on('resize',function () {
                     sby_delay(function () {
                         feed.afterResize();
                     }, 500);
@@ -627,7 +634,7 @@ if(!sby_js_exists) {
                     feed = this;
                 if ($self.hasClass('sby_layout_gallery') && $self.find('.sby_player_outer_wrap').length) {
                     this.maybeRaiseSingleImageResolution($self.find('.sby_player_outer_wrap'), 0, true);
-                    $self.find('.sby_player_outer_wrap .sby_video_thumbnail').off().click(function (event) {
+                    $self.find('.sby_player_outer_wrap .sby_video_thumbnail').off().on('click',function (event) {
                         if ((!feed.settings.lightboxEnabled || (feed.settings.lightboxEnabled && feed.settings.noCDN))
                             && (feed.settings.noCDN || !feed.settings.consentGiven)) {
                             if (typeof $(this).closest('.sby_item').length
@@ -879,14 +886,14 @@ if(!sby_js_exists) {
                         });
                     }
 
-                    $self.find('.sby_video_thumbnail').mouseenter(function() {
+                    $self.find('.sby_video_thumbnail').on('mouseenter',function() {
                         feed.onThumbnailEnter($(this), false);
                     });
-                    $self.find('.sby_player_wrap').mouseleave(function() {
+                    $self.find('.sby_player_wrap').on('mouseleave',function() {
                         feed.onThumbnailLeave($(this), false);
                     });
                     //init click
-                    $self.find('.sby_video_thumbnail').click(function(event) {
+                    $self.find('.sby_video_thumbnail').on('click',function(event) {
                         if ((!feed.settings.lightboxEnabled || (feed.settings.lightboxEnabled && feed.settings.noCDN))
                             && (feed.settings.noCDN || !feed.settings.consentGiven)) {
                             if (typeof $(this).closest('.sby_item').length
@@ -975,6 +982,8 @@ if(!sby_js_exists) {
                         needs_resizing: feed.needsResizing,
                         offset: itemOffset,
                         feed_id: feed.settings.feedID,
+                        location: feed.locationGuess(),
+                        post_id: feed.settings.postID,
                         atts: feed.settings.shortCodeAtts,
                     };
                     var onSuccess = function(data) {
@@ -998,6 +1007,8 @@ if(!sby_js_exists) {
                         action: 'sby_check_wp_submit',
                         feed_id: feedID,
                         atts: feed.settings.shortCodeAtts,
+                        location: feed.locationGuess(),
+                        post_id: feed.settings.postID,
                         offset: ! $(this.el).hasClass('sby_layout_carousel') ? $(this.el).find('.sby_item').length : Math.floor(($(this.el).find('.sby_item').length / 2) -1),
                         posts: posts,
                         cache_all : feed.settings.cacheAll
@@ -1034,6 +1045,8 @@ if(!sby_js_exists) {
                         action: 'sby_load_more_clicked',
                         offset: itemOffset,
                         feed_id: feed.settings.feedID,
+                        location: feed.locationGuess(),
+                        post_id: feed.settings.postID,
                         atts: feed.settings.shortCodeAtts,
                         current_resolution: feed.imageResolution
                     };
@@ -1646,6 +1659,22 @@ if(!sby_js_exists) {
                     }
 
                 }
+            },
+            locationGuess: function() {
+                var $feed = $(this.el),
+                    location = 'content';
+
+                if ($feed.closest('footer').length) {
+                    location = 'footer';
+                } else if ($feed.closest('.header').length
+                    || $feed.closest('header').length) {
+                    location = 'header';
+                } else if ($feed.closest('.sidebar').length
+                    || $feed.closest('aside').length) {
+                    location = 'sidebar';
+                }
+
+                return location;
             }
         };
 
@@ -1775,7 +1804,7 @@ if(!sby_js_exists) {
         }
 
         // Cookie Notice by dFactory
-        $('#cookie-notice a').click(function() {
+        $('#cookie-notice a').on('click',function() {
             setTimeout(function() {
                 $.each(window.sby.feeds,function(index){
                     window.sby.feeds[ index ].afterConsentToggled();
@@ -1784,7 +1813,7 @@ if(!sby_js_exists) {
         });
 
         // Cookie Notice by dFactory
-        $('#cookie-law-info-bar a').click(function() {
+        $('#cookie-law-info-bar a').on('click',function() {
             setTimeout(function() {
                 $.each(window.sby.feeds,function(index){
                     window.sby.feeds[ index ].afterConsentToggled();
@@ -1793,7 +1822,7 @@ if(!sby_js_exists) {
         });
 
         // GDPR Cookie Consent by WebToffee
-        $('.cli-user-preference-checkbox').click(function(){
+        $('.cli-user-preference-checkbox').on('click',function(){
             setTimeout(function() {
                 $.each(window.sby.feeds,function(index){
                     window.sby.feeds[ index ].settings.consentGiven = false;
@@ -1916,7 +1945,7 @@ window.onYouTubeIframeAPIReady = function() {
                                         $self.find('.sby_item').css('opacity',1);
                                         $self.find('.sby_player_loading').removeClass('sby_player_loading');
                                         if ($self.hasClass('sby_layout_list')) {
-                                            $self.find('.sby_item_video_thumbnail').mouseenter(function() {
+                                            $self.find('.sby_item_video_thumbnail').on('mouseenter',function() {
                                                 jQuery(this).css('z-index',-1);
                                             })
                                         }

@@ -46,11 +46,13 @@ $tabs = $this->get_tabs();
 		<?php
 		$i = 1;
 		foreach ( $tabs as $tab ) :
+            if ( ! isset( $tab['has_nav_tab'] ) ) :
 			$title = isset( $tab['numbered_tab'] ) && ! $tab['numbered_tab'] ? __( $tab['title'], 'feeds-for-youtube' ) : $i . '. ' . __( $tab['title'], 'feeds-for-youtube' );
 			?>
 			<a href="admin.php?page=<?php echo esc_attr( $slug ); ?>&tab=<?php echo esc_attr( $tab['slug'] ); ?>" class="nav-tab <?php if ( $active_tab === $tab['slug'] ){ echo 'nav-tab-active'; } ?>"><?php echo $title; ?></a>
 		<?php
-		$i ++;
+            $i ++;
+            endif;
 		endforeach; ?>
 	</h2>
 	<?php

@@ -22,9 +22,10 @@ if ( ! $sby_preserve_settings ) {
 	delete_option( 'sby_errors' );
 	delete_option( 'sby_ajax_status' );
 	delete_option( 'sby_db_version' );
-
+	delete_option( 'sby_statuses' );
 	delete_option( 'sby_rating_notice' );
-	delete_option( 'sby_notifications' );
+	delete_option( 'sby_newuser_notifications' );
+	delete_option( 'sby_usage_tracking_config' );
 
 	// delete role
 	global $wp_roles;
@@ -91,6 +92,9 @@ if ( ! $sby_preserve_settings ) {
 	$upload                 = wp_upload_dir();
 	$wpdb->query( "DROP TABLE IF EXISTS $posts_table_name" );
 	$wpdb->query( "DROP TABLE IF EXISTS $feeds_posts_table_name" );
+
+	$locator_table_name = $wpdb->prefix . SBY_FEED_LOCATOR;
+	$wpdb->query( "DROP TABLE IF EXISTS $locator_table_name" );
 
 	$image_files = glob( trailingslashit( $upload['basedir'] ) . trailingslashit( 'sby-local-media' ) . '*' ); // get all file names
 	foreach ( $image_files as $file ) { // iterate files
