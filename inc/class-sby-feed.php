@@ -1174,6 +1174,10 @@ class SBY_Feed
 
 		$other_atts = '';
 
+        // The plugin settings did not mention heightunit but instead accepts px or % in the height option directly. This is a check for this to make sure heightunit is assigned properly.
+        $settings['heightunit'] = ( strpos( $settings['height'], 'px' ) === false && strpos( $settings['height'], '%' ) === false ) ? $settings['heightunit'] : (strpos( $settings['height'], 'px' ) !== false ? 'px' : '%' );
+
+
 		$classes = array();
 		if ( empty( $settings['widthresp'] ) || $settings['widthresp'] == 'on' || $settings['widthresp'] == 'true' || $settings['widthresp'] === true ) {
 			if ( $settings['widthresp'] !== 'false' ) {

@@ -278,6 +278,7 @@ class SBY_New_User extends SBY_Notifications {
 
 		foreach ( $notifications as $notification ) {
 			$type = sanitize_text_field( $notification['id'] );
+			$close_href = add_query_arg( array( 'sby_dismiss' => $type ) );
 			$img_src = SBY_PLUGIN_URL . 'img/' . sanitize_text_field( $notification['image'] );
 			$content = '';
 			if ( ! empty( $notification['content'] ) ) {
@@ -327,7 +328,7 @@ class SBY_New_User extends SBY_Notifications {
 					<?php endforeach; ?>
 				</p>
 			</div>
-			<a class="sby_notice_close" href="<?php echo add_query_arg( array( 'sby_dismiss' => $type ) ); ?>"><i class="fa fa-close"></i></a>
+			<a class="sby_notice_close" href="<?php echo esc_attr( $close_href ); ?>"><i class="fa fa-close"></i></a>
 		</div>
 		<?php
 	}

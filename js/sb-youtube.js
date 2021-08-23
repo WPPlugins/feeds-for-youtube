@@ -744,6 +744,8 @@ if(!sby_js_exists) {
                 evt.feed = this;
                 jQuery(window).trigger(evt);
 
+                $self.find('.sby_player_outer_wrap .sby_play_btn').remove();
+
                 return newPlayer;
             },
             afterStateChange: function(playerID,videoID,data,$player) {
@@ -1585,7 +1587,14 @@ if(!sby_js_exists) {
                 if (typeof CLI_Cookie !== "undefined") { // GDPR Cookie Consent by WebToffee
                     if (CLI_Cookie.read(CLI_ACCEPT_COOKIE_NAME) !== null)  {
 
-                        this.settings.consentGiven = CLI_Cookie.read('cookielawinfo-checkbox-non-necessary') === 'yes';
+                        // WebToffee no longer uses this cookie but being left here to maintain backwards compatibility
+                        if (CLI_Cookie.read('cookielawinfo-checkbox-non-necessary') !== null) {
+                            this.settings.consentGiven = CLI_Cookie.read('cookielawinfo-checkbox-non-necessary') === 'yes';
+                        }
+    
+                        if (CLI_Cookie.read('cookielawinfo-checkbox-necessary') !== null) {
+                            this.settings.consentGiven = CLI_Cookie.read('cookielawinfo-checkbox-necessary') === 'yes';
+                        }
                     }
 
                 } else if (typeof window.cnArgs !== "undefined") { // Cookie Notice by dFactory
@@ -1648,7 +1657,6 @@ if(!sby_js_exists) {
                 $self.find('.sby_no_consent').removeClass('sby_no_consent');
                 if ($self.hasClass('sby_layout_gallery') && $self.find('.sby_player_outer_wrap').length) {
                     this.maybeRaiseSingleImageResolution($self.find('.sby_player_outer_wrap'), 0, true);
-                    $self.find('.sby_player_outer_wrap .sby_play_btn').remove();
                     $self.find('.sby_item').first().addClass('sby_current');
 
                     if (!feed.canCreatePlayer()) {

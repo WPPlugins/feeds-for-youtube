@@ -1,11 +1,11 @@
-=== Feeds for YouTube (YouTube video, channel, and gallery plugin) ===
+=== Feeds for YouTube (YouTube video, channel, and feed plugin) ===
 Author: Smash Balloon
 Contributors: smashballoon, craig-at-smash-balloon
 Support Website: http://smashballoon/youtube-feed/
 Tags: YouTube, YouTube feed, YouTube widget, YouTube channel, YouTube gallery
 Requires at least: 3.4
-Tested up to: 5.7
-Stable tag: 1.4
+Tested up to: 5.8
+Stable tag: 1.4.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,9 +31,9 @@ For simple step-by-step directions on how to set up the Feeds for YouTube plugin
 
 ### Benefits
 * **Increase social engagement** between you and your subscribers
-* **Save time** by using the plugin to generate dynamic, search engine crawlable content on your website
-* **Get more subscribers** by displaying your videos directly on your site
-* Display your channel content **your way** to perfectly match your website's style
+* **Save time** by using the plugin to generate dynamic, search engine crawlable YouTube feed content on your website
+* **Get more subscribers** by displaying your YouTube videos directly on your site
+* Display your YouTube channel content **your way** to perfectly match your website's style
 * The plugin is **updated regularly** with new features, bug-fixes and API changes
 * Support is quick, effective, and always happy to help
 * We're dedicated to providing the **most customizable**, **robust** and **well supported** YouTube gallery plugin in the world!
@@ -44,18 +44,16 @@ Customer support is a huge deal to us. We pride ourselves on always providing qu
 If you like the plugin then please consider leaving a review, as it really helps to support the plugin. If you have an issue then please allow us to help you fix it before leaving a review. Just [let us know](https://smashballoon.com/youtube-feed/support/?utm_source=wordpress&utm_campaign=sby 'Feeds for YouTube Support') what the problem is and we'll get back to you right away.
 
 ### Pro Version
-In order to maintain the free version of the plugin on an ongoing basis, and to provide quick and effective support for free, we offer a [Pro version](http://smashballoon.com/youtube-feed/?utm_source=wordpress&utm_campaign=sby 'Feeds for YouTube Pro') of the plugin which includes some awesome additional features to help you display your content in even more powerful ways:
+We offer a [Pro version](http://smashballoon.com/youtube-feed/?utm_source=wordpress&utm_campaign=sby 'Feeds for YouTube Pro') which includes some awesome additional features to help you display your content in even more powerful ways:
 
 * Display YouTube videos from your **favorites list**
-* Integrate the **YouTube Live API** to show live streaming videos on your site.
+* Integrate the **YouTube Live API** to show live streaming YouTube videos on your site.
 * Display a YouTube gallery in a carousel slider
 * Allow **filtering** of videos using keywords in the description or title
-* Fully functional **search endpoint** for display videos from a search result
+* Fully functional **search endpoint** for display YouTube videos from a search result
 * **Combine multiple feeds** into one
-* Customizable **actions when video completes** like displaying a link to a product page for example, or displaying thumbnails of your other videos.
-* Download video data into a **custom post type** to allow visitors to browse and view videos on your website.
-
-Check out the [Pro version](http://smashballoon.com/youtube-feed/?utm_source=wordpress&utm_campaign=sby 'Feeds for YouTube Pro').
+* Customizable **actions when video completes** like displaying a link to a product page for example, or displaying thumbnails of your other YouTube videos.
+* Download video data into a **custom post type** to allow visitors to browse and view YouTube videos on your website.
 
 ### How to use the "Feeds for YouTube" plugin
 
@@ -63,9 +61,9 @@ One of our main priorities has always been to make our plugins as easy as possib
 
 * 1) Click the "Log in to YouTube and connect an account" button on the "Feeds for YouTube" plugin settings page. This will prompt you to log into your Google account to authorize the plugin.
 * 2) Once you've connected your account, save the plugin settings.
-* 3) Then simply copy and paste the `[youtube-feed]` shortcode onto any page, post, or widget where you want your feed to be displayed.
+* 3) Then simply copy and paste the `[youtube-feed]` shortcode onto any page, post, or widget where you want your YouTube feed to be displayed.
 
-That's it!  You can then customize the feed as needed using the settings on the plugin "Customize" page.
+That's it!  You can then customize the YouTube feed as needed using the settings on the plugin "Customize" page.
 
 For full step-by-step setup directions with screenshots, see [here](https://smashballoon.com/youtube-feed/free/ "YouTube Feed Free Setup Doc").
 
@@ -76,7 +74,7 @@ We're Smash Balloon; a fun-loving WordPress plugin development company birthed i
 To find out more about the team, see [here](https://smashballoon.com/about/ "Team Smash Balloon").
 
 == Installation ==
-1. Install the plugin either via the WordPress plugin directory, or by uploading the files to your web server (in the /wp-content/plugins/ directory).
+1. Install the Feeds for YouTube plugin either via the WordPress plugin directory, or by uploading the files to your web server (in the /wp-content/plugins/ directory).
 2. Activate the plugin through the 'Plugins' menu in WordPress.
 3. Navigate to the 'Feeds for YouTube' settings page to configure your YouTube gallery.
 4. Use the shortcode [youtube-feed] in your page, post or widget to display your YouTube feed.
@@ -98,7 +96,7 @@ The Feeds for YouTube plugin is brand new and so we're currently working on impr
 
 5) Enter a channel name to display videos from.
 
-6) Navigate to the Customize and Style pages to customize your feed.
+6) Navigate to the Customize and Style pages to customize your YouTube feed.
 
 7) Once you've customized your feed, click on the "Display Your Feed" tab for directions on how to display your YouTube feed (or multiple feeds).
 
@@ -114,27 +112,27 @@ The Feeds for YouTube plugin is brand new and so we're currently working on impr
 
 = Can I display multiple YouTube feeds on my site or on the same page? =
 
-Yep. You can display multiple feeds by using our built-in shortcode options, for example: `[youtube-feed channel="smashballoon" num=3]`.
+Yep. You can display multiple YouTube feeds by using our built-in shortcode options, for example: `[youtube-feed channel="smashballoon" num=3]`.
 
 = How do I embed a YouTube gallery directly into a WordPress page template? =
 
-You can embed a gallery directly into a template file by using the WordPress [do_shortcode](http://codex.wordpress.org/Function_Reference/do_shortcode) function: `<?php echo do_shortcode('[youtube-feed]'); ?>`.
+You can embed a YouTube gallery directly into a template file by using the WordPress [do_shortcode](http://codex.wordpress.org/Function_Reference/do_shortcode) function: `<?php echo do_shortcode('[youtube-feed]'); ?>`.
 
 = Will the plugin work with W3 Total Cache or other caching plugins? =
 
-The Feeds for YouTube plugin should work in compatibility with most, if not all, caching plugins, but you may need to tweak the settings in order to allow the feed to update successfully and display your latest posts.  If you are experiencing problems with your feed not updating then try disabling either 'Page Caching' or 'Object Caching' in W3 Total Cache (or any other similar caching plugin) to see whether that fixes the problem and the feed displays and updates successfully.
+The Feeds for YouTube plugin should work in compatibility with most, if not all, caching plugins, but you may need to tweak the settings in order to allow the feed to update successfully and display your latest posts.  If you are experiencing problems with your YouTube feed not updating then try disabling either 'Page Caching' or 'Object Caching' in W3 Total Cache (or any other similar caching plugin) to see whether that fixes the problem and the feed displays and updates successfully.
 
-= Can I change whether the video autoplays or plays on click =
+= Can I change whether the YouTube video autoplays or plays on click =
 
 Yep, just use the following setting: Feeds for YouTube > Customize > Video Experience > When does video play? You can then set the video to play when clicked or to autoplay.
 
-= How can I change the layout of my feed? =
+= How can I change the layout of my YouTube feed? =
 
-This free plugin has several layout options built into it. Use the settings in the following location to display your videos in a list, grid, or gallery layout: Feeds for YouTube > Customize > Layout.  You can also change the spacing/padding between the videos by using the "Spacing between videos" setting in this same section.
+This free plugin has several layout options built into it. Use the settings in the following location to display your YouTube videos in a list, grid, or gallery layout: Feeds for YouTube > Customize > Layout.  You can also change the spacing/padding between the videos by using the "Spacing between videos" setting in this same section.
 
 = Can I select how many YouTube videos should be displayed in the feed? =
 
-Yep, you can choose to display between 1-50 videos in your feed by using the following setting: Feeds for YouTube > Customize > Layout > Number of Videos. The plugin also contains a "Load More" button to allow you to infinitely load more videos into your feed.
+Yep, you can choose to display between 1-50 videos in your YouTube feed by using the following setting: Feeds for YouTube > Customize > Layout > Number of Videos. The plugin also contains a "Load More" button to allow you to infinitely load more videos into your feed.
 
 = Will my YouTube gallery be responsive to accommodate mobile visitors? =
 
@@ -142,31 +140,40 @@ Yes. All feed layouts are completely mobile responsive. Using the plugin's galle
 
 = Will videos from my YouTube channel be cached? =
 
-Yes. The plugin will cache all of the posts collected from the API. Your YouTube videos and information about your channel can then be retrieved and used for future page loads.
+Yes. The plugin will cache all of the posts collected from the YouTube API. Your YouTube videos and information about your YouTube channel can then be retrieved and used for future page loads.
 
-= How do I find the nickname of channel ID for different channels? =
+= How do I find the nickname or channel ID for different YouTube channels? =
 
-You can display videos from any channel using the unique YouTube channel ID. This can be found by viewing the channel page on YouTube and looking at the end of the URL. ex: https://www.youtube.com/channel/UC1a2b3c4D5F6g7i8j9k. You can also use the channel nickname.
+You can display videos from any YouTube channel using the unique YouTube channel ID. This can be found by viewing the channel page on YouTube and looking at the end of the URL. ex: https://www.youtube.com/channel/UC1a2b3c4D5F6g7i8j9k. You can also use the YouTube channel nickname.
 
 = Will displaying my YouTube channel affect the time it takes to load the page? =
 
-The plugin has a few features to minimize the impact it has on page load time. For example, iframes for playing YouTube videos are not loaded until the feed is interacted with by a visitor. Thumbnails of your videos are the smallest resolution necessary relative to the size of the feed. Also, these video thumbnails are not loaded until the rest of the content on the page is loaded.
+The plugin has a few features to minimize the impact it has on page load time. For example, iframes for playing YouTube videos are not loaded until the feed is interacted with by a visitor. Thumbnails of your YouTube videos are the smallest resolution necessary relative to the size of the feed. Also, these video thumbnails are not loaded until the rest of the content on the page is loaded.
 
-= How often do new videos from my channel appear in the feed? =
+= How often do new videos from my YouTube channel appear in the feed? =
 
-By default, the plugin retrieves new videos for your YouTube gallery once every hour. You can reduce this to as little as 15 minutes if needed. You can even set your feed to update using WordPress cron in the background so the caching process is not relying on the page with your feed being visited.
+By default, the plugin retrieves new videos for your YouTube gallery once every hour. You can reduce this to as little as 15 minutes if needed. You can even set your feed to update using WordPress cron in the background so the caching process is not relying on the page with your YouTube feed being visited.
 
 == Screenshots ==
 
 1. By default the plugin inherits styles from your theme
-2. Display multiple feeds and customize each one
+2. Display multiple YouTube feeds and customize each one
 3. When using the "grid" layout, videos open and play in a lightbox
 4. Feeds for YouTube Settings pages
-5. Built in customization settings make customizing your feed easy
-6. Use handy shortcode options to customize individual feeds
+5. Built in customization settings make customizing your YouTube feed easy
+6. Use handy shortcode options to customize individual YouTube feeds
 7. To display a YouTube feed just copy and paste the [youtube-feed] shortcode into a widget or page
 
 == Changelog ==
+= 1.4.2 =
+* Tested with WordPress 5.8 update.
+* Tweak: Added "play" icon to main player for the gallery layout.
+* Fix: Fixed an issue with GDPR Cookie Consent by Web Toffee integration.
+* Fix: Setting the height and width of a feed using a shortcode would not work without including the unit of measure.
+
+= 1.4.1 =
+* Fix: Fixed several issues with GDPR Cookie Consent by Web Toffee integration.
+
 = 1.4 =
 * New: The locations of the YouTube feeds on your site will now be logged and listed on a single page for easier management. After this feature has been active for awhile, a "Feed Finder" link will appear next to the Feed Type setting on the plugin Settings page which allows you to see a list of all feeds on your site along with their locations.
 * Fix: Pro version of the Web Toffee GDPR Cookie Consent plugin was not being detected.
@@ -174,7 +181,7 @@ By default, the plugin retrieves new videos for your YouTube gallery once every 
 
 = 1.3 =
 * New: Integrations with popular GDPR cookie consent solutions added. Visit the YouTube Feed settings page, Customize tab, GDPR section for more information.
-* Fix: Date that video was published would not always match what was shown on YouTube.com.
+* Fix: Date that YouTube video was published would not always match what was shown on YouTube.com.
 
 = 1.2.4 =
 * Tweak: Minor update to item.php template to accommodate dynamic title attribute in lightbox.

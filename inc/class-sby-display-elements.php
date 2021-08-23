@@ -161,10 +161,26 @@ class SBY_Display_Elements
 		$styles = '';
 		$bg_color = str_replace( '#', '', $settings['background'] );
 
+		if ( ! isset( $settings['widthunit'] ) ) {
+			$settings['widthunit'] = 'px';
+		}
+
+		if ( ! isset( $settings['heightunit'] ) ) {
+			$settings['heightunit'] = 'px';
+		}
+
 		if ( ! empty( $settings['imagepadding'] )
 		     || ! empty( $bg_color )
 		     || ! empty( $settings['width'] )
 		     || ! empty( $settings['height'] ) ) {
+
+			// The plugin settings did not mention widthunit but instead accepts px or % in the width option directly. This is a check for this to make sure widthunit is assigned properly.
+			$settings['widthunit'] = ( strpos( $settings['width'], 'px' ) === false && strpos( $settings['width'], '%' ) === false ) ? $settings['widthunit'] : (strpos( $settings['width'], 'px' ) !== false ? 'px' : '%' );
+
+			// The plugin settings did not mention heightunit but instead accepts px or % in the height option directly. This is a check for this to make sure heightunit is assigned properly.
+			$settings['heightunit'] = ( strpos( $settings['height'], 'px' ) === false && strpos( $settings['height'], '%' ) === false ) ? $settings['heightunit'] : (strpos( $settings['height'], 'px' ) !== false ? 'px' : '%' );
+
+
 			$styles = ' style="';
 			if ( ! empty( $settings['imagepadding'] ) ) {
 				$styles .= 'padding-bottom: ' . ((int)$settings['imagepadding'] * 2) . esc_attr( $settings['imagepaddingunit'] ) . ';';

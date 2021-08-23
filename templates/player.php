@@ -1,4 +1,5 @@
 <?php
+$context = 'player';
 $post_id = SBY_Parse::get_post_id( $placeholder_post );
 $timestamp = SBY_Parse::get_timestamp( $placeholder_post );
 $video_id = SBY_Parse::get_video_id( $placeholder_post );
@@ -18,6 +19,12 @@ $player_outer_wrap_style_attr = SBY_Display_Elements::get_style_att( 'player_out
             <img src="<?php echo esc_url( $media_url ); ?>" alt="<?php echo esc_attr( $img_alt ); ?>">
             <span class="sby_loader sby_hidden" style="background-color: rgb(255, 255, 255);"></span>
         </a>
+        <?php if ( SBY_Display_Elements::should_show_element( 'icon', $context, $settings ) ) : ?>
+            <div class="sby_play_btn">
+            <?php echo SBY_Display_Elements::get_icon( 'play', 'svg' ); ?>
+                <span class="sby_play_btn_bg"></span>
+            </div>
+        <?php endif; ?>
         <div class="sby_player_wrap">
             <div class="sby_player"></div>
         </div>

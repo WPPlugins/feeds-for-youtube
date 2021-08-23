@@ -50,7 +50,7 @@ $database_settings = sby_get_database_settings();
 							//$comma_separated = implode(', ', array() );
 							$display = $comma_separated;
 							if ( strlen( $comma_separated ) > 31 ) {
-								$display = '<span class="sby-condensed-wrap">' . substr( $comma_separated, 0, 30 ) . '<a class="sby-locator-more" href="JavaScript:void(0);">...</a></span>';
+								$display = '<span class="sby-condensed-wrap">' . esc_html( substr( $comma_separated, 0, 30 ) ) . '<a class="sby-locator-more" href="JavaScript:void(0);">...</a></span>';
 								$comma_separated = '<span class="sby-full-wrap">' . esc_html( $comma_separated ) . '</span>';
 							} else {
 								$comma_separated = '';

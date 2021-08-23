@@ -384,6 +384,10 @@ a.sby_video_thumbnail:after {
     width: 36px;
 }
 
+[id^=sb_youtube_].sby_layout_gallery .sby_player_outer_wrap .sby_play_btn {
+    z-index: 10;    
+}
+
 /* Loader */
 [id^=sb_youtube_].sb_youtube .sby_loader{
     width: 20px;
