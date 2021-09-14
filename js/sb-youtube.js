@@ -1607,7 +1607,7 @@ if(!sby_js_exists) {
                         this.settings.consentGiven = (val === 'true');
                     }
                 } else if (typeof window.cookieconsent !== 'undefined') { // Complianz by Really Simple Plugins
-                    this.settings.consentGiven = sbyCmplzGetCookie('complianz_consent_status') === 'allow';
+                    this.settings.consentGiven = ( sbyCmplzGetCookie('cmplz_consent_status') === 'allow' || jQuery('body').hasClass('cmplz-status-marketing') );
                 } else if (typeof window.Cookiebot !== "undefined") { // Cookiebot by Cybot A/S
                     this.settings.consentGiven = Cookiebot.consented;
                 } else if (typeof window.BorlabsCookie !== 'undefined') { // Borlabs Cookie by Borlabs

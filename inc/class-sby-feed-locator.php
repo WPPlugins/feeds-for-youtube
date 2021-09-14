@@ -131,44 +131,56 @@ class SBY_Feed_Locator
 			$non_unknown_match = false;
 			$unknown_match = false;
 
+            $atts_for_page = array();
 			foreach ( $this->matching_entries as $index => $matching_entry ) {
-				$details_atts = is_array( $this->feed_details['atts'] ) ? $this->feed_details['atts'] : array();
-				$matching_atts = json_decode( $matching_entry['shortcode_atts'], true );
-				if ( ! is_array( $matching_atts ) ) {
-					$matching_atts = array();
-				}
-				$atts_diff = array_diff( $matching_atts, $details_atts ); // determines if the shortcode settings match the shortcode settings of an existing feed
-				if ( empty( $atts_diff ) ) {
-					$matching_indices[] = $matching_entry['id'];
-					if ( $matching_entry['html_location'] === $this->feed_details['location']['html'] ) {
-						$matched_location = $index;
-						$this->update_entry( $matching_entry['id'], $matching_entry['html_location'] );
-					}
-					if ( $matching_entry['html_location'] !== 'unknown' ) {
-						$non_unknown_match = $index;
-					} else {
-						$unknown_match = $index;
-					}
-				}
-			}
+                $should_add = true;
 
-			if ( false === $matched_location ) {
-				// if there is no matched location, there is only one feed on the page, and the feed being checked has an unknown location, update the known location
-				if ( count( $matching_indices ) === 1
-				     && $this->feed_details['location']['html'] === 'unknown'
-				     && false !== $non_unknown_match ) {
-					$this->update_entry( $this->matching_entries[ $non_unknown_match ]['id'], $this->matching_entries[ $non_unknown_match ]['html_location'] );
-				} else {
-					if ( $this->feed_details['location']['html'] !== 'unknown'
-					     && false !== $unknown_match ) {
-						$this->update_entry( $this->matching_entries[ $unknown_match ]['id'], $this->feed_details['location']['html'] );
-					} else {
-						$this->insert_entry();
-					}
+                if ( ! empty( $atts_for_page[ $matching_entry['post_id'] ] ) ) {
+                    foreach ( $atts_for_page[ $matching_entry['post_id'] ] as $existing_atts ) {
+                        if ( $existing_atts === $matching_entry['shortcode_atts'] ) {
+                            $should_add = false;
+                        }
+                    }
+                }
+                if ( $should_add ) {
+                    $atts_for_page[ $matching_entry['post_id'] ][] = $matching_entry['shortcode_atts'];
 
-				}
-			}
+                    $details_atts = is_array( $this->feed_details['atts'] ) ? $this->feed_details['atts'] : array();
+                    $matching_atts = json_decode( $matching_entry['shortcode_atts'], true );
+                    if ( ! is_array( $matching_atts ) ) {
+                        $matching_atts = array();
+                    }
+                    $atts_diff = array_diff( $matching_atts, $details_atts ); // determines if the shortcode settings match the shortcode settings of an existing feed
+                    if ( empty( $atts_diff ) ) {
+                        $matching_indices[] = $matching_entry['id'];
+                        if ( $matching_entry['html_location'] === $this->feed_details['location']['html'] ) {
+                            $matched_location = $index;
+                            $this->update_entry( $matching_entry['id'], $matching_entry['html_location'] );
+                        }
+                        if ( $matching_entry['html_location'] !== 'unknown' ) {
+                            $non_unknown_match = $index;
+                        } else {
+                            $unknown_match = $index;
+                        }
+                    }
+			    }
 
+                if ( false === $matched_location ) {
+                    // if there is no matched location, there is only one feed on the page, and the feed being checked has an unknown location, update the known location
+                    if ( count( $matching_indices ) === 1
+                        && $this->feed_details['location']['html'] === 'unknown'
+                        && false !== $non_unknown_match ) {
+                        $this->update_entry( $this->matching_entries[ $non_unknown_match ]['id'], $this->matching_entries[ $non_unknown_match ]['html_location'] );
+                    } else {
+                        if ( $this->feed_details['location']['html'] !== 'unknown'
+                            && false !== $unknown_match ) {
+                            $this->update_entry( $this->matching_entries[ $unknown_match ]['id'], $this->feed_details['location']['html'] );
+                        } else {
+                            $this->insert_entry();
+                        }
+                    }
+                }
+            }
 		}
 	}
 

@@ -161,6 +161,10 @@ class SBY_WP_Post
 			$flag = '<!-- sby:description-incomplete -->';
 		}
 
-		return '['.SBY_SLUG.'-single]<!-- sby:description-start -->' . wp_kses_post( $description ) . '<!-- sby:description-end -->' . $flag;
+		$content = '['.SBY_SLUG.'-single]<!-- sby:description-start -->' . wp_kses_post( $description ) . '<!-- sby:description-end -->' . $flag;
+
+		$content = apply_filters( 'sby_wp_post_content', $content, $this->youtube_api_data, $this->wp_post_id );
+
+		return $content;
 	}
 }
