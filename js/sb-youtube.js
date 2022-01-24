@@ -356,8 +356,7 @@ if(!sby_js_exists) {
                                             autoplay = sbyOptions.autoplay;
                                         if (typeof window.sbyLightboxPlayer === 'undefined') {
                                             var args = {
-                                                host: window.location.protocol + '//www.youtube-nocookie.com',
-                                                videoId: videoID,
+                                                host: window.location.protocol + feed.embedURL,                                                videoId: videoID,
                                                 playerVars: {
                                                     modestbranding: 1,
                                                     rel: 0,
@@ -511,6 +510,7 @@ if(!sby_js_exists) {
                             gdpr : (flags.indexOf('gdpr') > -1),
                             consentGiven : (flags.indexOf('gdpr') === -1),
                             noCDN : (flags.indexOf('disablecdn') > -1),
+                            allowCookies: (flags.indexOf('allowcookies') > -1),
                             lightboxEnabled : typeof $self.attr('data-sby-supports-lightbox') !== 'undefined',
                             locator : (flags.indexOf('locator') > -1),
                             autoMinRes : 1,
@@ -585,6 +585,7 @@ if(!sby_js_exists) {
             this.outOfPages = false;
             this.isInitialized = false;
             this.mostRecentlyLoadedPosts = [];
+            this.embedURL = settings.allowCookies ? '//www.youtube.com' : '//www.youtube-nocookie.com';
         }
 
         SbyFeed.prototype = {
@@ -683,7 +684,7 @@ if(!sby_js_exists) {
 
                 if (typeof args === 'undefined') {
                     args = {
-                        host: window.location.protocol + '//www.youtube-nocookie.com',
+                        host: window.location.protocol + feed.embedURL,
                         videoId: videoID,
                         playerVars: {
                             modestbranding: 1,
@@ -1526,7 +1527,7 @@ if(!sby_js_exists) {
                         autoplay = sbyOptions.autoplay;
                     if (typeof window.sbyLightboxPlayer === 'undefined') {
                         var args = {
-                            host: window.location.protocol + '//www.youtube-nocookie.com',
+                            host: window.location.protocol + feed.embedURL,
                             videoId: videoID,
                             playerVars: {
                                 modestbranding: 1,
@@ -1591,7 +1592,7 @@ if(!sby_js_exists) {
                         if (CLI_Cookie.read('cookielawinfo-checkbox-non-necessary') !== null) {
                             this.settings.consentGiven = CLI_Cookie.read('cookielawinfo-checkbox-non-necessary') === 'yes';
                         }
-    
+
                         if (CLI_Cookie.read('cookielawinfo-checkbox-necessary') !== null) {
                             this.settings.consentGiven = CLI_Cookie.read('cookielawinfo-checkbox-necessary') === 'yes';
                         }

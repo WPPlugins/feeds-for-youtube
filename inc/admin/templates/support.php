@@ -141,7 +141,7 @@ global $sby_posts_manager;
 $errors = $sby_posts_manager->get_errors();
 if ( ! empty( $errors ) ) :
 	foreach ( $errors as $type => $error ) :
-		echo $type . ': ' . str_replace( array( '<p>', '<b>', '</p>', '</b>' ), ' ', $error[1] ) . "\n";
+		echo $type . ': ' . str_replace( array( '<p>', '<b>', '</p>', '</b>' ), ' ', wp_kses_post( $error[1] ) ) . "\n";
 	endforeach;
 endif;
 ?>

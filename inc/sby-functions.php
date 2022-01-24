@@ -272,7 +272,7 @@ function sby_get_next_post_set() {
 	if ( $youtube_feed->successful_video_api_request_made() && ! empty( $post_data ) ) {
 		if ( $settings['storage_process'] === 'page' ) {
 			foreach ( $youtube_feed->get_post_data() as $post ) {
-				$wp_post = new SBY_WP_Post( $post, $this->regular_feed_transient_name );
+				$wp_post = new SBY_WP_Post( $post, $transient_name );
 				$wp_post->update_post();
 			}
 		} elseif ( $settings['storage_process'] === 'background' ) {
@@ -409,8 +409,8 @@ function sby_process_post_set_caching( $posts, $feed_id ) {
 		foreach ( $posts as $post ) {
 			$vid_ids[] = SBY_Parse::get_video_id( $post );
 			$wp_post = new SBY_WP_Post( $post, $feed_id );
-			$sby_video_settings = SBY_CPT::get_sby_cpt_settings();
-			$wp_post->update_post( $sby_video_settings['post_status'] );
+
+			$wp_post->update_post( 'draft' );
 		}
 	}
 

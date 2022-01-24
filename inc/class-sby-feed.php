@@ -1254,6 +1254,11 @@ class SBY_Feed
 			$flags[] = 'debug';
 		}
 
+		if ( ! empty( $settings['allowcookies'] )
+		     && ( $settings['allowcookies'] == 'on' || $settings['allowcookies'] == 'true' || $settings['allowcookies'] == true) ) {
+			$flags[] = 'allowcookies';
+		}
+
 		if ( ! empty( $flags ) ) {
 			$other_atts .= ' data-sby-flags="' . implode(',', $flags ) . '"';
 		}

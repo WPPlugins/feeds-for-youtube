@@ -422,6 +422,10 @@ function sby_admin_icon( $icon, $class = '' ) {
 }
 
 function sby_delete_connected_account() {
+	if ( ! current_user_can( 'manage_youtube_feed_options' ) ) {
+		return false;
+	}
+
 	if ( ! isset( $_POST['sbspf_nonce'] ) || ! isset( $_POST['account_id']) ) return;
 	$nonce = $_POST['sbspf_nonce'];
 	if ( ! wp_verify_nonce( $nonce, 'sbspf_nonce' ) ) {
@@ -449,6 +453,10 @@ function sby_delete_connected_account() {
 add_action( 'wp_ajax_sby_ca_after_remove_clicked', 'sby_delete_connected_account' );
 
 function sby_process_access_token() {
+	if ( ! current_user_can( 'manage_youtube_feed_options' ) ) {
+		return false;
+	}
+
 	if ( ! isset( $_POST['sbspf_nonce'] ) || ! isset( $_POST['sby_access_token'] ) ) return;
 	$nonce = $_POST['sbspf_nonce'];
 	if ( ! wp_verify_nonce( $nonce, 'sbspf_nonce' ) ) {
@@ -500,6 +508,10 @@ function sby_process_access_token() {
 add_action( 'wp_ajax_sby_process_access_token', 'sby_process_access_token' );
 
 function sby_delete_wp_posts() {
+	if ( ! current_user_can( 'manage_youtube_feed_options' ) ) {
+		return false;
+	}
+
 	if ( ! isset( $_POST['sbspf_nonce'] ) ) return;
 	$nonce = $_POST['sbspf_nonce'];
 	if ( ! wp_verify_nonce( $nonce, 'sbspf_nonce' ) ) {
@@ -567,6 +579,10 @@ function sby_attempt_connection() {
 }
 
 function sbspf_account_search() {
+	if ( ! current_user_can( 'manage_youtube_feed_options' ) ) {
+		return false;
+	}
+
 	if ( ! isset( $_POST['sbspf_nonce'] ) || ! isset( $_POST['term']) ) return;
 	$nonce = $_POST['sbspf_nonce'];
 	if ( ! wp_verify_nonce( $nonce, 'sbspf_nonce' ) ) {
@@ -650,7 +666,9 @@ function sby_clear_wp_posts() {
 /** Notices */
 
 function sby_dismiss_at_warning_notice() {
-
+	if ( ! current_user_can( 'manage_youtube_feed_options' ) ) {
+		return false;
+	}
 	update_user_meta( get_current_user_id(), 'sby_at_warning_notice', time() );
 
 	die();
@@ -658,7 +676,9 @@ function sby_dismiss_at_warning_notice() {
 add_action( 'wp_ajax_sby_dismiss_at_warning_notice', 'sby_dismiss_at_warning_notice' );
 
 function sby_dismiss_connect_warning_notice() {
-
+	if ( ! current_user_can( 'manage_youtube_feed_options' ) ) {
+		return false;
+	}
 	update_user_meta( get_current_user_id(), 'sby_connect_warning_notice', time() );
 
 	die();
@@ -691,18 +711,15 @@ function sby_get_current_time() {
 
 // generates the html for the admin notices
 function sby_notices_html() {
-
-		//delete_transient( 'instagram_feed_rating_notice_waiting' );
-
-		//set_transient( 'instagram_feed_rating_notice_waiting', 'waiting', 2 * WEEK_IN_SECONDS );
-		//update_option( 'sby_rating_notice', 'pending', false );
-
-
 }
-//add_action( 'admin_notices', 'sby_notices_html', 12 ); // priority 8 for Instagram, priority 10 for Facebook
+
 
 
 function sby_lite_dismiss() {
+	if ( ! current_user_can( 'manage_youtube_feed_options' ) ) {
+		return false;
+	}
+
 	if ( ! isset( $_POST['sbspf_nonce'] ) ) return;
 	$nonce = $_POST['sbspf_nonce'];
 	if ( ! wp_verify_nonce( $nonce, 'sbspf_nonce' ) ) {

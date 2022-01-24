@@ -97,7 +97,7 @@ class SBY_Notifications {
 	public function has_access() {
 		$access = false;
 
-		if ( current_user_can( 'manage_options' ) ) {
+		if ( current_user_can( 'manage_youtube_feed_options' ) ) {
 			$access = true;
 		}
 

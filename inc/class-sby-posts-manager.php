@@ -256,6 +256,7 @@ class SBY_Posts_Manager
 	 * @since 1.0
 	 */
 	public function add_error( $type, $message_array ) {
+		$message_array[1]      = date( 'Y-m-d H:i:s' ) . ' - ' . $message_array[1];
 		$this->errors[ $type ] = $message_array;
 
 		update_option( 'sby_errors', $this->errors, false );

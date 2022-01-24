@@ -4,8 +4,8 @@ Contributors: smashballoon, craig-at-smash-balloon
 Support Website: http://smashballoon/youtube-feed/
 Tags: YouTube, YouTube feed, YouTube widget, YouTube channel, YouTube gallery
 Requires at least: 3.4
-Tested up to: 5.8
-Stable tag: 1.4.3
+Tested up to: 5.9
+Stable tag: 1.4.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -165,9 +165,17 @@ By default, the plugin retrieves new videos for your YouTube gallery once every 
 7. To display a YouTube feed just copy and paste the [youtube-feed] shortcode into a widget or page
 
 == Changelog ==
+= 1.4.4 =
+* New: Added a shortcode setting "allowcookies" that, when set to "true", will allow YouTube cookies needed for custom end screens configured on youtube.com.
+* Tweak: Changed menu name from "Feeds for YouTube" to "YouTube Feed".
+* Tweak: An alert bubble is added to the Feeds for YouTube menu item when there are new notifications available.
+* Fix: Custom JavaScript setting would not allow HTML to be saved.
+* Fix: Fixed two PHP errors that would occur when posts were being stored using the "page" storing method.
+* Fix: A timestamp was added to errors in the error log to help determine when they occurred.
+
 = 1.4.3 =
 * Fix: Fixed a compatibility issue with the Complianz GDPR plugin.
-* Fix: Incorrect description of the "check for new posts" setting in the admin area.
+* Fix: Incorrect description of the 'check for new posts' setting in the admin area.
 * Fix: The feed finder tool was displaying duplicated results of some feeds.
 
 = 1.4.2 =

@@ -891,7 +891,9 @@ class SB_YOUTUBE_Admin {
 		}
 
 		foreach ( $input as $key => $val ) {
-			if ( in_array( $key, $false_if_empty_keys ) ) {
+			if ( 'custom_js' === $key ) {
+				$updated_options[ $key ] = $val;
+			} elseif ( in_array( $key, $false_if_empty_keys ) ) {
 				$updated_options[ $key ] = ($val === 'on');
 			} elseif ( in_array( $key, $textarea_keys ) ) {
 				$updated_options[ $key ] = sanitize_textarea_field( $val );
@@ -929,9 +931,17 @@ class SB_YOUTUBE_Admin {
 	}
 
 	public function create_menus() {
+		$sby_notifications = new SBY_Notifications();
+		$notifications = $sby_notifications->get();
+
+		$notice_bubble = '';
+		if ( empty( $notice ) && ! empty( $notifications ) && is_array( $notifications ) ) {
+			$notice_bubble = ' <span class="sby-notice-alert"><span>'.count( $notifications ).'</span></span>';
+		}
+
 		add_menu_page(
-			$this->plugin_name,
-			$this->plugin_name,
+			'YouTube Feed',
+			'YouTube Feed' . $notice_bubble,
 			$this->capability,
 			$this->slug,
 			array( $this, 'create_options_page' ),
