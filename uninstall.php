@@ -93,7 +93,7 @@ if ( ! $sby_preserve_settings ) {
 	$wpdb->query( "DROP TABLE IF EXISTS $posts_table_name" );
 	$wpdb->query( "DROP TABLE IF EXISTS $feeds_posts_table_name" );
 
-	$locator_table_name = $wpdb->prefix . SBY_FEED_LOCATOR;
+	$locator_table_name = $wpdb->prefix . 'sby_feed_locator';
 	$wpdb->query( "DROP TABLE IF EXISTS $locator_table_name" );
 
 	$image_files = glob( trailingslashit( $upload['basedir'] ) . trailingslashit( 'sby-local-media' ) . '*' ); // get all file names

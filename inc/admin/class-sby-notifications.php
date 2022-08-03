@@ -17,7 +17,7 @@ class SBY_Notifications {
 	 *
 	 * @var string
 	 */
-	const SOURCE_URL = 'http://plugin.smashballoon.com/notifications.json';
+	const SOURCE_URL = 'https://plugin.smashballoon.com/notifications.json';
 
 	/**
 	 * @var string
@@ -174,6 +174,35 @@ class SBY_Notifications {
 		$option = $this->get_option();
 
 		foreach ( $notifications as $notification ) {
+			// Ignore if not a targeted plugin
+			if ( ! empty( $notification['plugin'] ) && is_array( $notification['plugin'] ) && ! in_array( self::PLUGIN, $notification['plugin'], true ) ) {
+				continue;
+			}
+
+			// Ignore if max wp version detected
+			if ( ! empty( $notification['maxwpver'] ) && version_compare( get_bloginfo( 'version' ), $notification['maxwpver'], '>' ) ) {
+				continue;
+			}
+
+			// Ignore if max version has been reached
+			if ( ! empty( $notification['maxver'] ) && version_compare( $notification['maxver'],  SBYVER ) < 0 ) {
+				continue;
+			}
+
+			// Ignore if min version has not been reached
+			if ( ! empty( $notification['minver'] ) && version_compare( $notification['minver'],  SBYVER ) > 0 ) {
+				continue;
+			}
+
+			// Ignore if a specific sby_status is empty or false
+			if ( ! empty( $notification['statuscheck'] ) ) {
+				$status_key          = sanitize_key( $notification['statuscheck'] );
+				$sby_statuses_option = get_option( 'sby_statuses', array() );
+
+				if ( empty( $sby_statuses_option[ $status_key ] ) ) {
+					continue;
+				}
+			}
 
 			// The message and license should never be empty, if they are, ignore.
 			if ( empty( $notification['content'] ) || empty( $notification['type'] ) ) {
@@ -232,9 +261,58 @@ class SBY_Notifications {
 			     || ( ! empty( $notification['end'] ) && sby_get_current_time() > strtotime( $notification['end'] ) ) ) {
 				unset( $notifications[ $key ] );
 			}
+
+			if ( empty( $notification['recent_install_override'] ) && $this->recently_installed() ) {
+				unset( $notifications[ $key ] );
+			}
+
+			// Ignore if max wp version detected
+			if ( ! empty( $notification['maxwpver'] ) && version_compare( get_bloginfo( 'version' ), $notification['maxwpver'], '>' ) ) {
+				unset( $notifications[ $key ] );
+			}
+
+			// Ignore if max version has been reached
+			if ( ! empty( $notification['maxver'] ) && version_compare( $notification['maxver'],  SBYVER ) < 0 ) {
+				unset( $notifications[ $key ] );
+			}
+
+			// Ignore if min version has not been reached
+			if ( ! empty( $notification['minver'] ) && version_compare( $notification['minver'],  SBYVER ) > 0 ) {
+				unset( $notifications[ $key ] );
+			}
+
+			// Ignore if a specific sby_status is empty or false
+			if ( ! empty( $notification['statuscheck'] ) ) {
+				$status_key          = sanitize_key( $notification['statuscheck'] );
+				$sby_statuses_option = get_option( 'sby_statuses', array() );
+
+				if ( empty( $sby_statuses_option[ $status_key ] ) ) {
+					unset( $notifications[ $key ] );
+				}
+			}
 		}
 
 		return $notifications;
+	}
+
+	/**
+	 * @return bool
+	 *
+	 * @since 1.4.5
+	 */
+	public function recently_installed() {
+		$sby_statuses_option = get_option( 'sby_statuses', array() );
+
+		if ( ! isset( $sby_statuses_option['first_install'] ) ) {
+			return false;
+		}
+
+		// Plugin was installed less than a week ago
+		if ( (int) $sby_statuses_option['first_install'] > time() - WEEK_IN_SECONDS ) {
+			return true;
+		}
+
+		return false;
 	}
 
 	/**

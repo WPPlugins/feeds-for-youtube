@@ -399,7 +399,10 @@ if(!sby_js_exists) {
                                         this.$lightbox.find(".sby_lb-dataContainer").fadeIn(this.options.resizeDuration, function() {
                                             return b.sizeOverlay()
                                         });
-                                        jQuery(".sby_lb-container").prepend('<a href="https://www.youtube.com/watch?v='+this.album[this.currentImageIndex].video+'" target="_blank" rel="noopener noreferrer" class="sby_gdpr_notice"><svg style="color: rgba(255,255,255,1)" class="svg-inline--fa fa-play fa-w-14 sby_playbtn" aria-label="Play" aria-hidden="true" data-fa-processed="" data-prefix="fa" data-icon="play" role="presentation" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="currentColor" d="M424.4 214.7L72.4 6.6C43.8-10.3 0 6.1 0 47.9V464c0 37.5 40.7 60.1 72.4 41.3l352-208c31.4-18.5 31.5-64.1 0-82.6z"></path></svg></a>');
+                                        // remove all other play icon link
+                                        jQuery('.sby_gdpr_notice_play_icon').remove();
+                                        // add new play icon link
+                                        jQuery(".sby_lb-container").prepend('<a href="https://www.youtube.com/watch?v='+this.album[this.currentImageIndex].video+'" target="_blank" rel="noopener noreferrer" class="sby_gdpr_notice sby_gdpr_notice_play_icon"><svg style="color: rgba(255,255,255,1)" class="svg-inline--fa fa-play fa-w-14 sby_playbtn" aria-label="Play" aria-hidden="true" data-fa-processed="" data-prefix="fa" data-icon="play" role="presentation" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="currentColor" d="M424.4 214.7L72.4 6.6C43.8-10.3 0 6.1 0 47.9V464c0 37.5 40.7 60.1 72.4 41.3l352-208c31.4-18.5 31.5-64.1 0-82.6z"></path></svg></a>');
                                     }
                                     lbBuilder.afterPlayerSetup(this.$lightbox,this.album[this.currentImageIndex],this.currentImageIndex,this.album);
 
@@ -634,7 +637,7 @@ if(!sby_js_exists) {
                 var $self = $(this.el),
                     feed = this;
                 if ($self.hasClass('sby_layout_gallery') && $self.find('.sby_player_outer_wrap').length) {
-                    this.maybeRaiseSingleImageResolution($self.find('.sby_player_outer_wrap'), 0, true);
+                    this.maybeRaiseSingleImageResolution($self.find('.sby_player_outer_wrap'), true);
                     $self.find('.sby_player_outer_wrap .sby_video_thumbnail').off().on('click',function (event) {
                         if ((!feed.settings.lightboxEnabled || (feed.settings.lightboxEnabled && feed.settings.noCDN))
                             && (feed.settings.noCDN || !feed.settings.consentGiven)) {
@@ -749,7 +752,7 @@ if(!sby_js_exists) {
 
                 return newPlayer;
             },
-            afterStateChange: function(playerID,videoID,data,$player) {
+            afterStateChange: function() {
             },
             afterInitialImagesLoaded: function() {
                 this.initLayout();
@@ -856,7 +859,7 @@ if(!sby_js_exists) {
 
                 $self.find('.sby-screenreader').find('img').remove();
 
-                $self.find('.sby_item.sby_new').each(function (index) {
+                $self.find('.sby_item.sby_new').each(function () {
                     var $self = jQuery(this);
 
                     //Photo links
@@ -928,7 +931,7 @@ if(!sby_js_exists) {
                     }
                 }); //End .sby_item each
 
-                $self.find('.sby_player_item').each(function (index) {
+                $self.find('.sby_player_item').each(function () {
                     var $self = jQuery(this);
 
                     feed.afterItemRevealed($self);
@@ -940,7 +943,7 @@ if(!sby_js_exists) {
                     //Loop through items and remove class to reveal them
                     var time = 10,
                         num = $self.find('.sby_transition').length;
-                    $self.find('.sby_transition').each(function(index) {
+                    $self.find('.sby_transition').each(function() {
                         var $sby_item_transition_el = jQuery(this);
 
                         setTimeout( function(){
@@ -949,11 +952,8 @@ if(!sby_js_exists) {
                         time += 10;
                     });
                 }, 500);
-
-
             },
             afterItemRevealed: function() {
-
             },
             afterNewImagesRevealed: function() {
                 this.listenForVisibilityChange();
@@ -1029,7 +1029,7 @@ if(!sby_js_exists) {
                     sbyAjax(submitData,onSuccess);
                 }
             },
-            afterSendCheckWPPostsToServer: function (response) {
+            afterSendCheckWPPostsToServer: function () {
 
             },
             loadMoreButtonInit: function () {
@@ -1103,7 +1103,7 @@ if(!sby_js_exists) {
             },
             setImageHeight: function() {
             },
-            maybeRaiseSingleImageResolution: function ($item, index, forceChange) {
+            maybeRaiseSingleImageResolution: function ($item, forceChange) {
                 var feed = this,
                     imgSrcSet = feed.getImageUrls($item),
                     currentUrl = $item.find('.sby_video_thumbnail > img').attr('src'),
@@ -1200,11 +1200,11 @@ if(!sby_js_exists) {
                 var feed = this,
                     itemsSelector = typeof justNew !== 'undefined' && justNew === true ? '.sby_item.sby_new' : '.sby_item',
                     forceChange = !feed.isInitialized ? true : false;
-                $(feed.el).find(itemsSelector).each(function (index) {
+                $(feed.el).find(itemsSelector).each(function () {
                     if (!$(this).hasClass('sby_num_diff_hide')
                         && $(this).find('.sby_video_thumbnail').length
                         && typeof $(this).find('.sby_video_thumbnail').attr('data-img-src-set') !== 'undefined') {
-                        feed.maybeRaiseSingleImageResolution($(this),index,forceChange);
+                        feed.maybeRaiseSingleImageResolution($(this),forceChange);
                     }
                 }); //End .sby_item each
                 feed.isInitialized = true;
@@ -1223,7 +1223,7 @@ if(!sby_js_exists) {
 
                 if (customSizes.indexOf(parseInt(bestWidthRounded)) === -1) {
                     var done = false;
-                    $.each(customSizes, function (index, item) {
+                    $.each(customSizes, function (_index, item) {
                         if (item > parseInt(bestWidthRounded) && !done) {
                             bestWidthRounded = item;
                             done = true;
@@ -1416,7 +1416,7 @@ if(!sby_js_exists) {
                 if (typeof $(this.el).filter(':hidden').sbyVisibilityChanged == 'function') {
                     //If the feed is initially hidden (in a tab for example) then check for when it becomes visible and set then set the height
                     $(this.el).filter(':hidden').sbyVisibilityChanged({
-                        callback: function (element, visible) {
+                        callback: function () {
                             feed.afterResize();
                         },
                         runOnLoad: false
@@ -1507,9 +1507,9 @@ if(!sby_js_exists) {
                     }
                 }
             },
-            onThumbnailLeave: function($hovered) {
+            onThumbnailLeave: function() {
             },
-            changePlayerInfo: function($newItem) {
+            changePlayerInfo: function() {
 
             },
             playerEagerLoaded: function() {
@@ -1547,7 +1547,7 @@ if(!sby_js_exists) {
                     }
                 }
             },
-            maybeAddCTA: function(playerID,$el) {},
+            maybeAddCTA: function() {},
             canCreatePlayer: function() {
                 if ($(this.el).find('#sby_blank').length) {
                     return false;
@@ -1657,7 +1657,7 @@ if(!sby_js_exists) {
                 var $self = $(feed.el);
                 $self.find('.sby_no_consent').removeClass('sby_no_consent');
                 if ($self.hasClass('sby_layout_gallery') && $self.find('.sby_player_outer_wrap').length) {
-                    this.maybeRaiseSingleImageResolution($self.find('.sby_player_outer_wrap'), 0, true);
+                    this.maybeRaiseSingleImageResolution($self.find('.sby_player_outer_wrap'), true);
                     $self.find('.sby_item').first().addClass('sby_current');
 
                     if (!feed.canCreatePlayer()) {
@@ -1723,10 +1723,10 @@ if(!sby_js_exists) {
                     "</div>"+
                     "</div>";
             },
-            beforePlayerSetup: function($lightbox,data,index,album,feed){
+            beforePlayerSetup: function(){
 
             },
-            afterPlayerSetup: function ($lightbox,data,index,album) {
+            afterPlayerSetup: function () {
             },
             afterResize: function(){
                 var playerHeight = $('#sby_lightbox .sby_lb-player').height();
@@ -1771,10 +1771,7 @@ if(!sby_js_exists) {
         }
 
         function sbyIsTouch() {
-            if ("ontouchstart" in document.documentElement) {
-                return true;
-            }
-            return false;
+            return "ontouchstart" in document.documentElement;
         }
 
         function sbyCmplzGetCookie(cname) {
@@ -1840,34 +1837,10 @@ if(!sby_js_exists) {
             },1000);
         });
 
-        // Cookiebot
-        $(window).on('CookiebotOnAccept', function (event) {
+        // Cookiebot, Complianz by Really Simple Plugins, Complianz by Really Simple Plugins Borlabs Cookie by Borlabs
+        $(window).on('CookiebotOnAccept cmplzAcceptAll cmplzRevoke borlabs-cookie-consent-saved', function () {
             $.each(window.sby.feeds,function(index){
                 window.sby.feeds[ index ].settings.consentGiven = true;
-                window.sby.feeds[ index ].afterConsentToggled();
-            });
-        });
-
-        // Complianz by Really Simple Plugins
-        $(document).on('cmplzAcceptAll', function (event) {
-            $.each(window.sby.feeds,function(index){
-                window.sby.feeds[ index ].settings.consentGiven = true;
-                window.sby.feeds[ index ].afterConsentToggled();
-            });
-        });
-
-        // Complianz by Really Simple Plugins
-        $(document).on('cmplzRevoke', function (event) {
-            $.each(window.sby.feeds,function(index){
-                window.sby.feeds[ index ].settings.consentGiven = false;
-                window.sby.feeds[ index ].afterConsentToggled();
-            });
-        });
-
-        // Borlabs Cookie by Borlabs
-        $(document).on('borlabs-cookie-consent-saved', function (event) {
-            $.each(window.sby.feeds,function(index){
-                window.sby.feeds[ index ].settings.consentGiven = false;
                 window.sby.feeds[ index ].afterConsentToggled();
             });
         });

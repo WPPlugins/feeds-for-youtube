@@ -4,8 +4,8 @@ Contributors: smashballoon, craig-at-smash-balloon
 Support Website: http://smashballoon/youtube-feed/
 Tags: YouTube, YouTube feed, YouTube widget, YouTube channel, YouTube gallery
 Requires at least: 3.4
-Tested up to: 5.9
-Stable tag: 1.4.4
+Tested up to: 6.0
+Stable tag: 1.4.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -165,6 +165,11 @@ By default, the plugin retrieves new videos for your YouTube gallery once every 
 7. To display a YouTube feed just copy and paste the [youtube-feed] shortcode into a widget or page
 
 == Changelog ==
+= 1.4.5 =
+* Fix: The play button was still visible in the lightbox during video playback after a user had granted GDPR cookie consent.
+* Fix: SSL is now always verified when making API requests to YouTube's API.
+* Fix: After enabling background caching, the plugin was not showing when the feed would be updated next.
+
 = 1.4.4 =
 * New: Added a shortcode setting "allowcookies" that, when set to "true", will allow YouTube cookies needed for custom end screens configured on youtube.com.
 * Tweak: Changed menu name from "Feeds for YouTube" to "YouTube Feed".

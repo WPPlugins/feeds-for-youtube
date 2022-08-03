@@ -71,7 +71,6 @@ class SBY_API_Connect
 	public function connect() {
 		$args = array(
 			'timeout' => 60,
-			'sslverify' => false
 		);
 		$response = wp_remote_get( esc_url_raw( $this->url ), $args );
 

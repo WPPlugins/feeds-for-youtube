@@ -948,17 +948,18 @@ class SBY_Admin extends SB_YOUTUBE_Admin {
                 </div>
 
 				<?php
-				if ( wp_next_scheduled( 'sbspf_feed_update' ) ) {
+				$next_scheduled_feed_upate = wp_next_scheduled( 'sby_feed_update' );
+				if ( $next_scheduled_feed_upate ) {
 					$time_format = get_option( 'time_format' );
 					if ( ! $time_format ) {
 						$time_format = 'g:i a';
 					}
 					//
-					$schedule = wp_get_schedule( 'sbspf_feed_update' );
+					$schedule = wp_get_schedule( 'sby_feed_update' );
 					if ( $schedule == '30mins' ) $schedule = __( 'every 30 minutes', $this->vars->text_domain() );
 					if ( $schedule == 'twicedaily' ) $schedule = __( 'every 12 hours', $this->vars->text_domain() );
-					$sbspf_next_cron_event = wp_next_scheduled( 'sbspf_feed_update' );
-					echo '<p class="sbspf-caching-sched-notice"><span><b>' . __( 'Next check', $this->vars->text_domain() ) . ': ' . date( $time_format, $sbspf_next_cron_event + sbspf_get_utc_offset() ) . ' (' . $schedule . ')</b> - ' . __( 'Note: Saving the settings on this page will clear the cache and reset this schedule', $this->vars->text_domain() ) . '</span></p>';
+					$sbspf_next_cron_event = $next_scheduled_feed_upate;
+					echo '<p class="sbspf-caching-sched-notice"><span><b>' . __( 'Next check', $this->vars->text_domain() ) . ': ' . date( $time_format, $sbspf_next_cron_event + sby_get_utc_offset() ) . ' (' . $schedule . ')</b> - ' . __( 'Note: Saving the settings on this page will clear the cache and reset this schedule', $this->vars->text_domain() ) . '</span></p>';
 				} else {
 					echo '<p style="font-size: 11px; color: #666;">' . __( 'Nothing currently scheduled', $this->vars->text_domain() ) . '</p>';
 				}
