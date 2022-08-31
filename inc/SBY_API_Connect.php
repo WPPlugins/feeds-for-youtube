@@ -169,6 +169,12 @@ class SBY_API_Connect
 	public function set_url( $connected_account, $endpoint_slug, $params = [], $api_key = null ) {
 		$num = ! empty( $params['num'] ) ? (int)$params['num'] : 50;
 
+		if ( empty( $connected_account ) && ! empty( $api_key ) ) {
+			$connected_account = array(
+				'api_key' => $api_key
+			);
+		}
+
 		$access_credentials = isset( $connected_account['api_key'] ) ? 'key=' . $connected_account['api_key'] : 'access_token=' . $connected_account['access_token'];
 		$next_page = '';
 		if ( isset( $params['nextPageToken'] ) && ! is_array( $params['nextPageToken'] ) ) {
