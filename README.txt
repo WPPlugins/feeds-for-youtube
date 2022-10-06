@@ -1,11 +1,11 @@
 === Feeds for YouTube (YouTube video, channel, and gallery plugin) ===
 Author: Smash Balloon
-Contributors: smashballoon, craig-at-smash-balloon
+Contributors: smashballoon, craig-at-smash-balloon, am, smub
 Support Website: http://smashballoon/youtube-feed/
 Tags: YouTube, YouTube feed, YouTube widget, YouTube channel, YouTube gallery
-Requires at least: 3.4
+Requires at least: 4.1
 Tested up to: 6.0
-Stable tag: 2.0.1
+Stable tag: 2.0.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -162,6 +162,9 @@ By default, the plugin retrieves new videos for your YouTube gallery once every 
 6. Embed your feed using a shortcode you can copy and paste after you are done creating
 
 == Changelog ==
+= 2.0.2 =
+* Fix: Fixed a conflict with the All in One SEO plugin causing menu tabs to not work properly.
+
 = 2.0.1 =
 * Tweak: Improved the user experience to avoid confusion over connecting an account when creating a new feed.
 * Fix: Fixed deprecation warnings when using PHP 8.0+.
