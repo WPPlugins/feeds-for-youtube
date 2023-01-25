@@ -1,11 +1,11 @@
 === Feeds for YouTube (YouTube video, channel, and gallery plugin) ===
 Author: Smash Balloon
-Contributors: smashballoon, craig-at-smash-balloon
+Contributors: smashballoon, craig-at-smash-balloon, am, smub
 Support Website: http://smashballoon/youtube-feed/
 Tags: YouTube, YouTube feed, YouTube widget, YouTube channel, YouTube gallery
 Requires at least: 4.1
 Tested up to: 6.1
-Stable tag: 2.0.3
+Stable tag: 2.0.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -162,6 +162,10 @@ By default, the plugin retrieves new videos for your YouTube gallery once every 
 6. Embed your feed using a shortcode you can copy and paste after you are done creating
 
 == Changelog ==
+= 2.0.4 =
+* Fix: Fixed a compatibility issue with the Complianz Cookie Consent plugin integration.
+* Fix: Clicking the link to the page that explains creating custom templates would not work.
+
 = 2.0.3 =
 * Fix: Removed DotEnv code that was causing a conflict in some rare circumstances.
 * Fix: When using two or more feeds on one page and the "AJAX theme loading fix" setting, an empty lightbox related element would display at the bottom of the page.

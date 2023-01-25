@@ -2609,8 +2609,8 @@ if(!sby_js_exists) {
 
             this.settings.consentGiven = (val === 'true');
           }
-        } else if (typeof window.cookieconsent !== 'undefined') { // Complianz by Really Simple Plugins
-          this.settings.consentGiven = ( sbyCmplzGetCookie('cmplz_consent_status') === 'allow' || jQuery('body').hasClass('cmplz-status-marketing') );
+        } else if (typeof window.complianz !== 'undefined') { // Complianz by Really Simple Plugins
+          this.settings.consentGiven = ( sbyCmplzGetCookie('cmplz_preferences') === 'allow' || jQuery('body').hasClass('cmplz-marketing') );
         } else if (typeof window.Cookiebot !== "undefined") { // Cookiebot by Cybot A/S
           this.settings.consentGiven = Cookiebot.consented;
         } else if (typeof window.BorlabsCookie !== 'undefined') { // Borlabs Cookie by Borlabs
@@ -3300,8 +3300,9 @@ if(!sby_js_exists) {
     });
 
     // Complianz by Really Simple Plugins
-    $(document).on('cmplzEnableScripts', function (event) {
-      if ( event.detail === 'marketing' ) {
+    $(document).on('cmplz_enable_category', function (consentData) {
+      let category = consentData.detail.category;
+      if ( category === 'marketing' ) {
         $.each(window.sby.feeds,function(index){
           window.sby.feeds[ index ].settings.consentGiven = true;
           window.sby.feeds[ index ].afterConsentToggled();

@@ -137,12 +137,27 @@ class LicenseService extends ServiceProvider {
 		// decode the license data
 		$sby_license_data = json_decode( wp_remote_retrieve_body( $response ) );
 
+		if ( 
+			isset( $sby_license_data->success ) && ( $sby_license_data->success == false ) ||
+			isset( $sby_license_data->error ) && ( $sby_license_data->error == 'missing' ) ||
+			isset( $sby_license_data->license ) && (
+				$sby_license_data->license == 'invalid_item_id' ||
+				$sby_license_data->license == 'invalid' ||
+				$sby_license_data->license == 'expired'
+			)
+		) {
+			return false;
+		}
+
+		// only store the license key
+		update_option( 'sby_license_key', $license_key );
 		//store the license data in an option
 		update_option( 'sby_license_data', $sby_license_data );
-		update_option( 'sby_license_key', $license_key );
 		// $license_data->license will be either "valid" or "invalid"
-
 		update_option( 'sby_license_status', $sby_license_data->license );
+		// make license check_api true so next time it expires it checks again
+		update_option( 'sby_check_license_api_when_expires', 'true' );
+		update_option( 'sby_check_license_api_post_grace_period', 'true' );
 
 		return true;
 	}

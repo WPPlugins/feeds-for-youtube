@@ -365,7 +365,7 @@ function  sby_is_admin_page() {
 	if ( isset( $_GET['action'] ) && $_GET['action'] === 'edit' ) {
 		global $post;
 
-		if ( $post->post_type === SBY_CPT ) {
+		if ( isset( $post->post_type ) && $post->post_type === SBY_CPT ) {
 			return true;
 		}
 	} elseif ( isset( $_GET['page'] ) && $_GET['page'] === 'sby-feed-builder' ) {
