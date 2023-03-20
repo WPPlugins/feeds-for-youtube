@@ -4,8 +4,8 @@ Contributors: smashballoon, craig-at-smash-balloon, am, smub
 Support Website: http://smashballoon/youtube-feed/
 Tags: YouTube, YouTube feed, YouTube widget, YouTube channel, YouTube gallery
 Requires at least: 4.1
-Tested up to: 6.1
-Stable tag: 2.0.4
+Tested up to: 6.2
+Stable tag: 2.0.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,6 +13,8 @@ The Feeds for YouTube plugin allows you to display customizable YouTube feeds fr
 
 == Description ==
 **Display customizable YouTube channel feeds on your website. Feed YouTube channel content automatically to your website in a powerful and customizable gallery.**
+
+https://www.youtube.com/watch?v=zYHeHelzwVw
 
 ### YouTube Feed Features
 * **Completely Customizable** YouTube feeds - by default inherits your theme's styles
@@ -162,6 +164,10 @@ By default, the plugin retrieves new videos for your YouTube gallery once every 
 6. Embed your feed using a shortcode you can copy and paste after you are done creating
 
 == Changelog ==
+= 2.0.5 =
+* Fix: Fixed a conflict with the All in One SEO plugin causing menu tabs to not work properly.
+* Fix: Fixed rare PHP error "Uncaught Error: Class ‘Smashballoon\Customizer\Container’ not found".
+
 = 2.0.4 =
 * Fix: Fixed a compatibility issue with the Complianz Cookie Consent plugin integration.
 * Fix: Clicking the link to the page that explains creating custom templates would not work.

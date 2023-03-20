@@ -1,9 +1,7 @@
 <?php
 
-if(!defined('SBY_DBVERSION')) {
-    // composer autoload
-    include 'vendor/autoload.php';
-}
+// composer autoload
+include 'vendor/autoload.php';
 
 if (!defined('SBY_DBVERSION')) {
     define('SBY_DBVERSION', '1.4');
