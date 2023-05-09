@@ -12,7 +12,7 @@
 			</div>
 		</div>
 		<?php
-			$file_path = sby_is_pro() ? CUSTOMIZER_ABSPATH . 'templates/sections/' : CUSTOMIZER_ABSPATH . 'templates/sections/free/';
+			$file_path = sby_is_pro() && !sby_license_notices_active() ? CUSTOMIZER_ABSPATH . 'templates/sections/' : CUSTOMIZER_ABSPATH . 'templates/sections/free/';
 			include_once $file_path . 'feeds-type.php';
 			include_once $file_path . 'select-source.php';
 			include_once $file_path . 'select-template.php';

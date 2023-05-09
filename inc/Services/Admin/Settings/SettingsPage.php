@@ -43,7 +43,7 @@ class SettingsPage extends BaseSettingPage {
 	}
 
 	public function handle_settings_update() {
-		check_ajax_referer( 'sby_admin_nonce', 'nonce' );
+		check_ajax_referer( 'sby-admin', 'nonce' );
 
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error();

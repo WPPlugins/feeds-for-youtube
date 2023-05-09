@@ -122,11 +122,11 @@ class HelpPage extends BaseSettingPage {
 	 * @return string
 	 */
 	public function get_global_settings_info() {
-		global $sby_settings;
 		$output             = '## GLOBAL SETTINGS: ## <br />';
 		$sby_license_key    = get_option( 'sby_license_key' );
 		$sby_license_data   = get_option( 'sby_license_data' );
 		$sby_license_status = get_option( 'sby_license_status' );
+		$sby_settings       = get_option( 'settings', array() );
 
 		$usage_tracking = get_option(
 			'sby_usage_tracking',
@@ -209,9 +209,6 @@ class HelpPage extends BaseSettingPage {
 		$output .= 'Admin Error Notice: ';
 		$output .= isset( $sby_settings['disable_admin_notice'] ) && $sby_settings['disable_admin_notice'] === false ? 'Enabled' : 'Disabled';
 		$output .= '<br />';
-		$output .= 'API KEY: ';
-		$output .= isset( $sby_settings['api_key'] ) ? $sby_settings['api_key'] : ' ';
-		$output .= '<br /><br />';
 		return $output;
 	}
 

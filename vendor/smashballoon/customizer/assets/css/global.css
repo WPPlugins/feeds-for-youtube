@@ -378,17 +378,17 @@
 	flex-direction: row;
 	justify-content: center;
 	align-items: center;
-	padding: 9px 38px;
-	font-style: normal;
-	font-weight: 500;
-	font-size: 14px;
-	line-height: 17px;
+	padding: 6px 12px;
+	gap: 8px;
+	background: #F3F4F5;
+	border: 1px solid #DCDDE1;
 	border-radius: 2px;
+	box-sizing: border-box;
+	transition: all .2s ease-in;
+}
+.sb-btn:hover {
+	background-color: #fdfdfd;
 	cursor: pointer;
-	color: #fff;
-	outline: none;
-	box-shadow: none;
-	border: none;;
 }
 .sb-btn:focus{
 	box-shadow: none;
@@ -884,7 +884,7 @@
     max-height: 100px;
     overflow: hidden;
     background: #0068A0;
-	z-index: 999;
+	z-index: 99;
 }
 [data-app-customizer=true] #sbc-notice-bar.sbc-header-notice {
     position: fixed;
@@ -3058,6 +3058,300 @@
     z-index: 100000;
 }
 
+/* License Notice Alert */
+.sb-license-notice {
+	background: #FFFFFF;
+	box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.05), 0px 4px 5px rgba(0, 0, 0, 0.05);
+	padding: 16px 20px 20px 60px;
+	position: relative;
+}
+.sb-license-notice .sb-notice-icon {
+    position: absolute;
+    left: 20px;
+    top: 18px;
+}
+.sb-license-notice h4 {
+	color: #D72C2C;
+	font-weight: 600;
+	font-size: 18px;
+	line-height: 140%;
+	margin: 0px !important;
+}
+.sb-license-notice p {
+	font-weight: 400;
+	font-size: 14px;
+	line-height: 160%;
+	color: #434960;
+	max-width: 630px;
+	margin: 0px;
+}
+.sb-license-notice b, 
+.sb-license-notice strong {
+	font-weight: 600;
+}
+.sb-license-notice .sb-notice-buttons {
+	margin-top: 15px;
+	display: flex;
+	gap: 8px;
+}
+.sb-license-notice .sb-notice-buttons .sb-btn {
+	font-weight: 600;
+	font-size: 12px;
+	line-height: 160%;
+	color: #141B38;
+}
+.sb-license-notice .sb-notice-buttons .sb-btn.loading path {
+	fill: #141B38;
+}
+.sb-license-notice .sb-notice-buttons .sb-btn.success svg {
+	width: 14px;
+}
+.sb-license-notice .sb-notice-buttons .sb-btn.success path {
+	fill: #59AB46;
+}
+.sb-license-notice .sb-notice-buttons .sb-btn.error path {
+	fill: #BC120E;
+}
+/* License Expired After Grace Period */
+.sby-license-expired-agp {
+    padding: 2px 52px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+	position: relative;
+	overflow: hidden;
+}
+[data-app-customizer=true] .sby-license-expired-agp {
+    padding: 2px 52px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    overflow: hidden;
+    width: 100%;
+    left: 0;
+    z-index: 99;
+}
+.sby-license-expired-agp.sby-le-flow-1 {
+	background: #BA3737;
+}
+.sby-license-expired-agp.sby-le-flow-1.sby-license-inactive-state {
+	background: #0068A0;
+}
+.sby-license-expired-agp.sby-le-flow-2 {
+	background: #0068A0;
+}
+.sby-license-expired-agp .sby-license-expired-agp-message {
+	font-weight: 400;
+	font-size: 14px;
+	line-height: 160%;
+	color: #FFFFFF;
+}
+.sby-license-expired-agp .sby-license-expired-agp-message span {
+	font-weight: 700;
+	font-size: 14px;
+	line-height: 160%;
+	text-decoration-line: underline;
+	color: #FFFFFF;
+	margin-left: 12px;
+	cursor: pointer;
+}
+.sby-license-expired-agp button {
+    position: absolute;
+    right: 50px;
+    background-color: transparent;
+    border: none;
+	cursor: pointer;
+}
+.sby-license-expired-agp button svg{
+	width: 16px;
+	height: 16px;
+}
+.sby-license-expired-agp button svg path{
+	fill: #fff;
+}
+
+.sbc-popup-blur-background {
+	backdrop-filter: blur(2px);
+}
+/* Learn More Modal for License DRM */
+.sbc-license-learn-more .sbc-popup-inside {
+	border-top: 5px solid #D72C2C;
+	width: 1166px;
+	padding: 55px 50px;
+	box-sizing: border-box;
+}
+.sbc-license-learn-more .sbc-popup-inside .sb-llm-header h2 {
+	font-weight: 600;
+	font-size: 36px;
+	line-height: 125%;
+}
+.sbc-license-learn-more .sbc-popup-inside .sb-llm-header p {
+	font-weight: 400;
+    font-size: 16px;
+    line-height: 160%;
+    margin-top: 8px;
+}
+.sbc-license-learn-more .sbc-popup-inside .sb-llm-upgrade-benefits {
+	display: flex;
+	gap: 10px;
+	margin-top: 22px;
+}
+.sbc-license-learn-more .sbc-popup-inside .sb-llm-upgrade-benefits .sb-benefits-block {
+	padding: 16px 24px 20px 70px;
+	border: 1px solid #E8E8EB;
+	border-radius: 8px;
+	position: relative;
+}
+#sbc-builder-app .sbc-license-learn-more .sbc-popup-inside .sb-llm-upgrade-benefits .sb-benefits-block h4 {
+	font-size: 14px;
+	line-height: 160%;
+}
+.sbc-license-learn-more .sbc-popup-inside .sb-llm-upgrade-benefits .sb-benefits-block .sb-icon {
+	position: absolute;
+	left: 19px;
+}
+.sbc-license-learn-more .sbc-popup-inside .sb-llm-upgrade-benefits .sb-benefits-block p {
+	font-weight: 400;
+	font-size: 12px;
+	line-height: 160%;
+    color: #434960;
+    margin-top: 0px;
+}
+.sbc-license-learn-more .sb-llm-license-key-block .sb-license-checker-form {
+	background: #F9F9FA;
+	border-bottom: 1px solid #DCDDE1;
+	border-radius: 6px;
+	padding: 33px 32px;
+	box-sizing: border-box;
+	display: flex;
+	justify-content: space-between;
+}
+#sbc-builder-app .sbc-license-learn-more .sb-llm-license-key-block .sb-license-checker-form h3 {
+	font-weight: 600;
+	font-size: 24px;
+	line-height: 120%;
+	margin-bottom: 0px;
+}
+#sbc-builder-app .sbc-license-learn-more .sb-llm-license-key-block .sb-license-checker-form p {
+	font-weight: 400;
+	font-size: 14px;
+	line-height: 160%;
+	color: #434960;
+	margin-top: 0;
+}
+.sbc-license-learn-more .sb-license-checker-form .sb-input {
+	padding: 9px 16px;
+	width: 483px;
+	height: 50px;
+	background: #FFFFFF;
+	border: 1px solid #D0D1D7;
+	border-radius: 1px;
+	font-weight: 400;
+	font-size: 16px;
+	line-height: 160%;
+	color: #8C8F9A;
+}
+.sbc-license-learn-more .sb-license-checker-form .sb-modal-license-key-form{
+	display: flex;
+}
+.sbc-license-learn-more .sb-license-checker-form .sb-input::placeholder {
+	color: #8C8F9A;
+}
+.sbc-license-learn-more .sb-license-checker-form .sb-btn-license-activate {
+    background: #0068A0;
+    border-radius: 2px;
+    padding: 11px 24px;
+    border: none;
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 160%;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+}
+.sbc-license-learn-more .sb-license-checker-form .sb-btn-license-activate span {
+	margin-right: 4px;
+	height: 20px;
+	display: inline;
+}
+.sbc-license-learn-more .sb-llm-license-key-block {
+	background: #FFFFFF;
+	border: 1px solid #DCDDE1;
+	box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.05), 0px 4px 5px rgba(0, 0, 0, 0.05);
+	border-radius: 6px;
+	margin-top: 15px;
+}
+.sbc-license-learn-more .sb-llm-lk-footer {
+	text-align: center;
+}
+.sbc-license-learn-more .sb-llm-lk-footer p {
+	margin: 0px;
+	font-size: 14px;
+	line-height: 160%;
+	color: #141B38;
+	padding: 6px 0;
+}
+
+.sbc-license-learn-more .sb-llm-lk-footer a {
+	font-weight: 600;
+	color: #0068A0;
+	margin-left: 12px;
+}
+.sbc-license-learn-more .sb-llm-lk-footer a:focus {
+	outline: none;
+}
+/* Why Renew License Popup */
+.sbc-license-why-renew .sbc-popup-inside {
+	width: 1166px;
+	padding: 40px;
+	box-sizing: border-box;
+}
+
+.sbc-license-why-renew .sbc-popup-inside .sb-llm-header p {
+	font-weight: 400;
+	font-size: 16px;
+	line-height: 160%;
+	color: #434960;
+	margin-top: 0;
+}
+.sbc-license-why-renew .sbc-popup-inside .sb-why-renew-list-parent {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 30px;
+}
+.sbc-license-why-renew .sbc-popup-inside .sb-why-renew-list {
+    width: calc((100% / 2) - 0px);
+    box-sizing: border-box;
+    padding-left: 50px;
+    position: relative;
+    margin-bottom: 49px;
+    padding-right: 40px;
+}
+.sbc-license-why-renew .sb-why-renew-list .sb-icon {
+    position: absolute;
+    left: 0px;
+}
+.sbc-license-why-renew .sb-why-renew-list .sb-list-item h4, 
+#sbc-builder-app .sbc-license-why-renew .sb-why-renew-list .sb-list-item h4 {
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 26px;
+    color: #141B38;
+    margin: 0px;
+    text-align: left;
+}
+.sbc-license-why-renew .sb-why-renew-list .sb-list-item p, 
+#sbc-builder-app .sbc-license-why-renew .sb-why-renew-list .sb-list-item p {
+    font-size: 14px;
+    line-height: 22px;
+    margin: 3px 0 0;
+    text-align: left;
+    color: #676c80;
+}
+/* End Why Renew License Popup */
 
 /*** 7.0 Settings CTA ***/
 .sbc-builder-footer-free-wrapper {
@@ -3398,22 +3692,10 @@
 	.sbc-plugin-title {
 		width: 67%;
 	}
-
-	.sbc-builder-footer-free-wrapper {
-		padding: 0 20px 50px;
-	}
 }
 
 @media (max-width: 580px) {
 	.sbc-settings-cta .sbc-cta-title .sbc-plugin-logo {
-		margin: 0 20px 10px 0;
-	}
-
-	.sbc-builder-footer-free-wrapper {
-		padding: 0 10px 50px;
-	}
-
-	.sbc-settings-cta .sbc-cta-title{
-		flex-direction: column;
+		margin-right: 20px;
 	}
 }

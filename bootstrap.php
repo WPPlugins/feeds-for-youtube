@@ -1,7 +1,7 @@
 <?php
 
 // composer autoload
-include 'vendor/autoload.php';
+require_once 'vendor/autoload.php';
 
 if (!defined('SBY_DBVERSION')) {
     define('SBY_DBVERSION', '1.4');
@@ -54,6 +54,6 @@ if (!defined('CUSTOMIZER_PLUGIN_URL')) {
 
 //Load .env variables
 if (class_exists('Dotenv\Dotenv') && method_exists('Dotenv\Dotenv', 'createImmutable')) {
-	$dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
-	$dotenv->safeLoad();
+    $dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
+    $dotenv->safeLoad();
 }

@@ -93,7 +93,7 @@ class SBY_Upgrader {
 	 */
 	public static function maybe_upgrade_redirect() {
 		$home_url = home_url();
-		check_ajax_referer( 'sby_admin_nonce', 'nonce' );
+		check_ajax_referer( 'sby-admin', 'nonce' );
 		if ( ! sby_current_user_can( 'manage_youtube_feed_options' ) ) {
 			wp_send_json_error();
 		}

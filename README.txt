@@ -5,7 +5,7 @@ Support Website: http://smashballoon/youtube-feed/
 Tags: YouTube, YouTube feed, YouTube widget, YouTube channel, YouTube gallery
 Requires at least: 4.1
 Tested up to: 6.2
-Stable tag: 2.0.5
+Stable tag: 2.0.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,8 +13,6 @@ The Feeds for YouTube plugin allows you to display customizable YouTube feeds fr
 
 == Description ==
 **Display customizable YouTube channel feeds on your website. Feed YouTube channel content automatically to your website in a powerful and customizable gallery.**
-
-https://www.youtube.com/watch?v=zYHeHelzwVw
 
 ### YouTube Feed Features
 * **Completely Customizable** YouTube feeds - by default inherits your theme's styles
@@ -46,7 +44,7 @@ Customer support is a huge deal to us. We pride ourselves on always providing qu
 If you like the plugin then please consider leaving a review, as it really helps to support the plugin. If you have an issue then please allow us to help you fix it before leaving a review. Just [let us know](https://smashballoon.com/youtube-feed/support/?utm_source=wordpress&utm_campaign=sby 'Feeds for YouTube Support') what the problem is and we'll get back to you right away.
 
 ### Pro Version
-We plan on releasing a [Pro version](http://smashballoon.com/youtube-feed/?utm_source=wordpress&utm_campaign=sby 'Feeds for YouTube Pro') which includes some awesome additional features to help you display your content in even more powerful ways:
+For even more feed types and display options, consider upgrading to our [Pro version](http://smashballoon.com/youtube-feed/?utm_source=wordpress&utm_campaign=sby 'Feeds for YouTube Pro') which includes some awesome additional features to help you display your content in even more powerful ways:
 
 * Display YouTube videos from your **favorites list**
 * Integrate the **YouTube Live API** to show live streaming videos on your site.
@@ -164,6 +162,10 @@ By default, the plugin retrieves new videos for your YouTube gallery once every 
 6. Embed your feed using a shortcode you can copy and paste after you are done creating
 
 == Changelog ==
+= 2.0.6 =
+* Tweak: Connecting your YouTube account will now take you to connect.smashballoon.com first to improve the reliability of this process.
+* Fix: Fixed a separate rare PHP error "Uncaught Error: Class ‘Smashballoon\Customizer\Container’ not found".
+
 = 2.0.5 =
 * Fix: Fixed a conflict with the All in One SEO plugin causing menu tabs to not work properly.
 * Fix: Fixed rare PHP error "Uncaught Error: Class ‘Smashballoon\Customizer\Container’ not found".

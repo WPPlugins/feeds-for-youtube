@@ -115,6 +115,9 @@ class SBY_Settings {
 		if ( ! empty( $atts['cachetime'] ) ) {
 			$this->settings['caching_type'] = 'page';
 		}
+		if ( ! empty( $atts['showpast'] ) ) {
+			$this->settings['showpast'] = (bool)$atts['showpast'];
+		}
 
 		$this->after_settings_set();
 	}
@@ -364,6 +367,8 @@ class SBY_Settings {
 			'videocountdowncolor'      	=> '',
 			'videostatscolor'	      	=> '',
 			'videodescriptioncolor'    	=> '',
+
+			'enablesubscriberlink'     => true,
 		);
 
 		return array_keys( $public );

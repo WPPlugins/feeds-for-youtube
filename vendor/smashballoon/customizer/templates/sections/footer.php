@@ -1,4 +1,6 @@
 <?php
+	include_once CUSTOMIZER_ABSPATH . 'templates/sections/popup/license-learn-more.php';
+	include_once CUSTOMIZER_ABSPATH . 'templates/sections/popup/why-renew-license-popup.php';
 	$footer_template = sby_is_pro() ?  CUSTOMIZER_ABSPATH . 'templates/sections/footer-banner/footer-pro.php' :  CUSTOMIZER_ABSPATH . 'templates/sections/footer-banner/footer-free.php';
 	include_once $footer_template;
 	include_once CUSTOMIZER_ABSPATH . 'templates/sections/popup/feedtypes-popup.php';

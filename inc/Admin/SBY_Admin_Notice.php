@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class SBY_Admin_Notice {
     
     public function register() {
-        add_action( 'sbc_header_notices', array( $this, 'header_notices' ) );
+        add_action( 'sby_admin_header_notices', array( $this, 'header_notices' ) );
         add_action( 'wp_ajax_sby_dismiss_upgrade_notice', array( $this, 'dismiss_upgrade_notice' ) );
     }
 

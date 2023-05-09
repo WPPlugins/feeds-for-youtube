@@ -13,15 +13,24 @@ function sby_is_pro() {
 }
 
 /**
- * Get the UTM Campaign name according to the plugin version
- *
- * @since 2.0
+ * Check if license is in inactive state
+ * 
+ * @since 2.0.2
  */
-function sby_utm_campaign() {
-	if ( sby_is_pro() ) {
-		return 'youtube-pro';
+function sby_license_inactive_state() {
+	return empty( Util::get_license_key() );
+}
+
+/**
+ * Check if license is expired and need to limit the Pro function and should display notices
+ * 
+ * @since 2.0.2
+ */
+function sby_license_notices_active() {
+	if ( empty( Util::get_license_key() ) ) {
+		return true;
 	}
-	return 'youtube-free';
+	return Util::expiredLicenseWithGracePeriodEnded();
 }
 
 function sby_json_encode( $thing ) {
@@ -242,6 +251,12 @@ function sby_get_feed_template_part( $part, $settings = array() ) {
 		} else {
 			$file = $generic_path . 'info.php';
 		}
+	} elseif ( $part === 'player-info' ) {
+		if ( $custom_info_template ) {
+			$file = $custom_info_template;
+		} else {
+			$file = $generic_path . 'player-info.php';
+		}
 	} elseif ( $part === 'cta' ) {
 		if ( $custom_cta_template ) {
 			$file = $custom_cta_template;
@@ -426,6 +441,33 @@ function sby_custom_feed_styles( $feed_id, $posts, $settings ) {
 	}
 	if ( isset( $settings['videodescriptioncolor'] ) && !empty( $settings['videodescriptioncolor'] ) ) {
 		echo $feed_selector . ' .sby_item_caption_wrap { color: ' . $settings['videodescriptioncolor'] . ' !important}';
+	}
+	if ( isset( $settings['videotitlecolor'] ) && !empty( $settings['videotitlecolor'] ) ) {
+		echo $feed_selector . ' .sby_video_title { color: ' . $settings['videotitlecolor'] . ' !important}';
+	}
+	if ( isset( $settings['videouserecolor'] ) && !empty( $settings['videouserecolor'] ) ) {
+		echo $feed_selector . ' .sby_meta span.sby_username_wrap { color: ' . $settings['videouserecolor'] . ' !important}';
+	}
+	if ( isset( $settings['videocountdowncolor'] ) && !empty( $settings['videocountdowncolor'] ) ) {
+		echo $feed_selector . ' .sby_ls_message_wrap .sby_ls_message { background-color: ' . $settings['videocountdowncolor'] . ' !important}';
+	}
+	if ( isset( $settings['videoviewsecolor'] ) && !empty( $settings['videoviewsecolor'] ) ) {
+		echo $feed_selector . ' .sby_meta span.sby_view_count_wrap { color: ' . $settings['videoviewsecolor'] . ' !important}';
+	}
+	if ( isset( $settings['videostatscolor'] ) && !empty( $settings['videostatscolor'] ) ) {
+		echo $feed_selector . ' .sby_info .sby_stats { color: ' . $settings['videostatscolor'] . ' !important}';
+	}
+	if ( isset( $settings['subscribelinkcolorbg'] ) && !empty( $settings['subscribelinkcolorbg'] ) ) {
+		echo $feed_selector . '.sbc-channel-subscribe-btn button, '. $feed_selector .' .sby-player-info .sby-channel-info-bar .sby-channel-subscribe-btn a, .sby_lb-dataContainer .sby_lb-data .sby-lb-channel-header .sby-lb-subscribe-btn { background: ' . $settings['subscribelinkcolorbg'] . ' !important}';
+	}
+	if ( isset( $settings['subscribebtnprimarycolor'] ) && !empty( $settings['subscribebtnprimarycolor'] ) ) {
+		echo $feed_selector . ' .sby-video-header-info h5, '. $feed_selector .' .sby-channel-info-bar .sby-channel-name { color: ' . $settings['subscribebtnprimarycolor'] . ' !important}';
+	}
+	if ( isset( $settings['subscribebtnsecondarycolor'] ) && !empty( $settings['subscribebtnsecondarycolor'] ) ) {
+		echo $feed_selector . ' .sby-channel-info-bar .sby-channel-subscriber-count, '. $feed_selector .' .sby-video-header-info .sby-video-header-meta { color: ' . $settings['subscribebtnsecondarycolor'] . ' !important}';
+	}
+	if ( isset( $settings['subscribebtntextcolor'] ) && !empty( $settings['subscribebtntextcolor'] ) ) {
+		echo $feed_selector . '.sbc-channel-subscribe-btn button, '. $feed_selector .' .sby-player-info .sby-channel-info-bar .sby-channel-subscribe-btn a, .sby_lb-dataContainer .sby_lb-data .sby-lb-channel-header .sby-lb-subscribe-btn{ color: ' . $settings['subscribebtntextcolor'] . ' !important}';
 	}
 
 	echo '</style>';
@@ -620,11 +662,11 @@ function sby_current_user_can( $cap ) {
 
 /**
  * Check should add free plugin submenu for the free version
- *
+ * 
  * @since 2.0
  */
 function sby_should_add_free_plugin_submenu( $plugin ) {
-	if ( sby_is_pro() ) {
+	if ( sby_is_pro() && !empty( Util::get_license_key() ) ) {
 		return;
 	}
 
@@ -643,9 +685,10 @@ function sby_should_add_free_plugin_submenu( $plugin ) {
 	return;
 }
 
+
 /**
  * Get other active Smash Balloon plugins info
- *
+ * 
  * @since 2.0
  */
 function sby_get_active_plugins_info() {
@@ -880,6 +923,7 @@ function sby_get_account_and_feed_info() {
 	return $return;
 }
 
+
 function sby_maybe_clear_cache_using_cron() {
 	if ( sby_is_pro() ) {
 		return;
@@ -892,3 +936,84 @@ function sby_maybe_clear_cache_using_cron() {
 	}
 }
 add_action( 'sby_cron_job', 'sby_maybe_clear_cache_using_cron' );
+
+/**
+ * This will automatically upload featured image to YouTube CPT posts
+ * 
+ * @since 2.1
+ */
+if ( !function_exists( 'sby_upload_featured_image' ) ) {
+
+	function sby_native_upload_featured_image( $post_id, $api_data ) {
+		global $sby_settings;
+
+		if ( has_post_thumbnail( $post_id ) || ! $sby_settings[ 'save_featured_images' ] ) {
+			return;
+		}
+
+		$file = SBY_Parse::get_media_url( $api_data );
+		$filename = SBY_Parse::get_video_id( $api_data );
+		$title = SBY_Parse::get_video_title( $api_data );
+		$uploaddir = wp_upload_dir();
+		$uploadfile = $uploaddir['path'] . '/' . $filename . '.jpg';
+
+		$contents = file_get_contents( $file );
+		$savefile = fopen( $uploadfile, 'w' );
+		$success = fwrite( $savefile, $contents );
+		fclose( $savefile );
+
+		if ( $success ) {
+			// if succesfull insert the new file into the media library (create a new attachment post type).
+			$wp_filetype = wp_check_filetype( $uploadfile, null );
+
+			$attachment = array(
+				'post_mime_type' => $wp_filetype['type'],
+				'post_parent'    => $post_id,
+				'post_title'     => 'Image for ' . preg_replace( '/\.[^.]+$/', '', $title ),
+				'post_content'   => '',
+				'post_status'    => 'inherit'
+			);
+
+			$attachment_id = wp_insert_attachment( $attachment, $uploadfile, $post_id );
+
+			if ( ! is_wp_error( $attachment_id ) ) {
+				// if attachment post was successfully created, insert it as a thumbnail to the post $post_id.
+				require_once( ABSPATH . "wp-admin" . '/includes/image.php' );
+
+				$attachment_data = wp_generate_attachment_metadata( $attachment_id, $uploadfile );
+
+				wp_update_attachment_metadata( $attachment_id,  $attachment_data );
+				set_post_thumbnail( $post_id, $attachment_id );
+			}
+		}
+	}
+
+	add_action( 'sby_after_insert_video_post', 'sby_native_upload_featured_image', 10, 2 );
+	add_action( 'sby_after_update_video_post', 'sby_native_upload_featured_image', 10, 2 );
+}
+
+
+/**
+ * Get the UTM Campaign name according to the plugin version
+ *
+ * @since 2.0
+ */
+function sby_utm_campaign() {
+	if ( sby_is_pro() ) {
+		return 'youtube-pro';
+	}
+	return 'youtube-free';
+}
+
+/**
+ * Set header referer URL for remote requests
+ *
+ * @since 2.0
+ */
+function sby_filter_remote_request_args( $args, $url ) {
+	$args['headers']['referer'] = home_url();
+
+	return $args;
+}
+
+add_filter( 'http_request_args', 'sby_filter_remote_request_args', 10, 2 );

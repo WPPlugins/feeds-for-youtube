@@ -132,7 +132,7 @@ class SBY_Feed_Saver_Manager {
 	 *
 	 * @since 2.0
 	 */
-	public function get_feed_list_page() {
+	public static function get_feed_list_page() {
 		check_ajax_referer( 'sby-admin' , 'nonce');
 
 		if ( ! sby_current_user_can( 'manage_youtube_feed_options' ) ) {
@@ -323,6 +323,9 @@ class SBY_Feed_Saver_Manager {
 			$feed_saver->set_feed_name( $feed_name );
 			$feed_saver->set_data( $preview_settings );
 
+			if ( isset( $_POST['clearCache'] ) && $_POST['clearCache'] == true ) {
+				sby_clear_cache();
+			}
 
 			$atts                = Feed_Builder::add_customizer_att(
 				array(
@@ -332,7 +335,8 @@ class SBY_Feed_Saver_Manager {
 			);
 
 			$shortcode = new ShortcodeService();
-			$return['feed_html'] = $shortcode->sby_youtube_feed($atts, $preview_settings);
+			$feed_output = $shortcode->sby_youtube_feed($atts, $preview_settings);
+			$return['feed_html'] = $feed_output['feedInitOutput'];;
 			$return['customizerDataSettings'] = $preview_settings;
 
 			echo json_encode($return);

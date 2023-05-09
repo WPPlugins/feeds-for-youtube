@@ -9,6 +9,7 @@ use SmashBalloon\YouTubeFeed\Builder\Tooltip_Wizard;
 use SmashBalloon\YouTubeFeed\Customizer\Tabs\TabsService;
 use SmashBalloon\YouTubeFeed\Builder\SBY_Feed_Saver_Manager;
 use SmashBalloon\YouTubeFeed\Services\Upgrade\RoutineManagerService;
+use SmashBalloon\YouTubeFeed\Services\LicenseNotification;
 
 class ServiceContainer extends ServiceProvider {
 
@@ -24,7 +25,8 @@ class ServiceContainer extends ServiceProvider {
 		ErrorReportingService::class,
 		ShortcodeService::class,
 		SBY_Feed_Saver_Manager::class,
-		Tooltip_Wizard::class
+		Tooltip_Wizard::class,
+		LicenseNotification::class,
 	];
 
 	public function register() {

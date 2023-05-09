@@ -3,14 +3,23 @@
 namespace SmashBalloon\YouTubeFeed\Services\Admin;
 
 use Smashballoon\Stubs\Services\ServiceProvider;
+use SmashBalloon\YouTubeFeed\Helpers\Util;
 use SmashBalloon\YouTubeFeed\HTTP_Request;
 use SmashBalloon\YouTubeFeed\Response;
+use SmashBalloon\YouTubeFeed\Services\LicenseNotification;
 
 class LicenseService extends ServiceProvider {
+
+	private $license_service;
+	
+	public function __construct() {
+		$this->license_service = new LicenseNotification();
+	}
+
 	public function register() {
 		/* Display a license expired notice */
-		add_action('admin_notices', [$this, 'sby_renew_license_notice']);
 		add_action('sby_admin_notices', [$this, 'sby_renew_license_notice']);
+		add_action('sby_admin_header_notices', [$this, 'sby_admin_header_license_notice']);
 
 		// Add extra localize script items
 		add_filter('sby_localized_settings', [$this, 'localized_license_settings']);
@@ -19,8 +28,6 @@ class LicenseService extends ServiceProvider {
 		add_action('wp_ajax_sby_license_deactivation', [$this, 'ajax_deactivate_license']);
 		add_action( 'wp_ajax_sby_check_license', [ $this, 'check_license' ] );
 		add_action( 'wp_ajax_sby_dismiss_license_notice', [ $this, 'dismiss_license_notice' ] );
-
-
 	}
 
 	public function localized_license_settings($settings) {
@@ -29,12 +36,12 @@ class LicenseService extends ServiceProvider {
 		$settings['licenseStatus'] = $this->get_license_status();
 		$settings['licenseData']   = $this->get_license_data();
 		$settings['licenseKey']    = $license_key;
-		$settings['upgradeUrl']    = sprintf( 'https://smashballoon.com/youtube-feed/pricing/?edd_license_key=%s&upgrade=true&utm_campaign='. sby_utm_campaign() .'&utm_source=settings&utm_medium=upgrade-license', $this->get_license_key() );
+		$settings['upgradeUrl']    = sprintf( 'https://smashballoon.com/youtube-feed/pricing/?edd_license_key=%s&upgrade=true&utm_campaign=youtube-pro&utm_source=settings&utm_medium=upgrade-license', $this->get_license_key() );
 		return $settings;
 	}
 
 	public function test_connection() {
-		check_ajax_referer( 'sby_admin_nonce', 'nonce' );
+		check_ajax_referer( 'sby-admin', 'nonce' );
 
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error(); // This auto-dies.
@@ -73,7 +80,7 @@ class LicenseService extends ServiceProvider {
 	}
 
 	public function ajax_deactivate_license() {
-		check_ajax_referer( 'sby_admin_nonce', 'nonce' );
+		check_ajax_referer( 'sby-admin', 'nonce' );
 
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error(); // This auto-dies.
@@ -92,7 +99,7 @@ class LicenseService extends ServiceProvider {
 	}
 
 	public function ajax_activate_license() {
-		check_ajax_referer( 'sby_admin_nonce', 'nonce' );
+		check_ajax_referer( 'sby-admin', 'nonce' );
 
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error(); // This auto-dies.
@@ -188,174 +195,81 @@ class LicenseService extends ServiceProvider {
 		$sby_license_data = json_decode( wp_remote_retrieve_body( $response ) );
 
 		// $license_data->license will be either "deactivated" or "failed"
-		if( $sby_license_data->license === 'deactivated' ) {
+		if( $sby_license_data->license == 'deactivated' || $sby_license_data->license == 'failed' ) {
+			delete_option( 'sby_license_data' );
 			delete_option( 'sby_license_status' );
 		}
 
 		return true;
 	}
 
-	public function sby_renew_license_notice() {
-		global $current_user;
-		$current_screen = get_current_screen();
-
-		$allowed_screens = array(
-			'dashboard',
-			'feeds-for-youtube_page_sby-feed-builder',
-			'feeds-for-youtube_page_youtube-feed-settings',
-			'feeds-for-youtube_page_youtube-feed-about',
-			'feeds-for-youtube_page_sby-support',
-			'feeds-for-youtube_page_youtube-feed-single-videos'
+	/**
+	 * Check license key
+	 * 
+	 * @since 2.0.2
+	 */
+	public function sby_check_license( $sby_license, $check_license_status = false ) {
+		// data to send in our API request
+		$sby_api_params = array(
+			'edd_action'=> 'check_license',
+			'license'   => $sby_license,
+			'item_name' => urlencode( SBY_PLUGIN_NAME ) // the name of our product in EDD
 		);
-		$cap = current_user_can( 'manage_youtube_feed_options' ) ? 'manage_youtube_feed_options' : 'manage_options';
-		$cap = apply_filters( 'sby_settings_pages_capability', $cap );
-		//Only display notice to admins
-
-		if( !current_user_can( $cap ) ) return;
-
-		$user_id = $current_user->ID;
-		$ignored_on_dashboard_page = get_user_meta( $user_id, 'sby_ignore_dashboard_license_notice', true );
-		// We will display the license notice only on those allowed screens
-		if ( !in_array( $current_screen->base, $allowed_screens )  ) {
+		$api_url = add_query_arg( $sby_api_params, SBY_STORE_URL );
+		$args = array(
+			'timeout' => 60,
+			'sslverify' => false
+		);
+		// Call the custom API.
+		$request = wp_remote_get( $api_url, $args );
+		if ( is_wp_error( $request ) ) {
 			return;
 		}
+		// decode the license data
+		$sby_license_data = json_decode( wp_remote_retrieve_body( $request ) );
 
-		// Return if we are on dashboard page and user ignored notice
-		if ( $current_screen->base == 'dashboard' && $ignored_on_dashboard_page ) {
-			return;
-		}
-		$sby_license = trim( get_option( 'sby_license_key' ) );
-
-
-		/* Check that the license exists and the user hasn't already clicked to ignore the message */
-		if( empty( $sby_license ) || !isset( $sby_license ) ) {
-			return;
-		}
-
-		//Is there already license data in the db?
-		if( get_option( 'sby_license_data' ) ){
-			//Yes
-			//Get license data from the db and convert the object to an array
-			$sby_license_data = (array) get_option( 'sby_license_data' );
-		} else {
-			//No
-			// data to send in our API request
-			$sby_api_params = array(
-				'edd_action'=> 'check_license',
-				'license'   => $sby_license,
-				'item_name' => urlencode( SBY_PLUGIN_NAME ) // the name of our product in EDD
-			);
-			$api_url = add_query_arg( $sby_api_params, SBY_STORE_URL );
-			$args = array(
-				'timeout' => 60,
-				'sslverify' => false
-			);
-			// Call the custom API.
-			$request = wp_remote_get( $api_url, $args );
-			if ( is_wp_error( $request ) ) {
-				return;
-			}
-			// decode the license data
-			$sby_license_data = json_decode( wp_remote_retrieve_body( $request ) );
-			//Store license data in db
-			update_option( 'sby_license_data', $sby_license_data );
-		}
-
-		//Number of days until license expires
-		//If expires param isn't set yet then set it to be a date to avoid PHP notice
-		$sby_license_expires_date = isset( $sby_license_data['expires'] ) ? $sby_license_data['expires'] : '2036-12-31 23:59:59';
-		if ( $sby_license_expires_date == 'lifetime' ) {
-			$sby_license_expires_date = '2036-12-31 23:59:59';
-		}
-
-		$sby_todays_date = date('Y-m-d');
-		//-1 day to make sure auto-renewal has run before showing expired
-		$sby_interval = round( abs( strtotime( $sby_todays_date  . ' -1 day') - strtotime( $sby_license_expires_date ) ) / 86400 );
-		//Is license expired?
-		if( $sby_interval == 0 || strtotime( $sby_license_expires_date ) < strtotime( $sby_todays_date ) ) {
-			update_option( 'sby_check_license_api_when_expires', 'false' );
-			//If we haven't checked the API again one last time before displaying the expired notice then check it to make sure the license hasn't been renewed
-			if ( get_option( 'sby_check_license_api_when_expires' ) !== 'false' ) {
-				$sby_api_params = array(
-					'edd_action'=> 'check_license',
-					'license'   => $sby_license,
-					'item_name' => urlencode( SBY_PLUGIN_NAME ) // the name of our product in EDD
-				);
-				$api_url = add_query_arg( $sby_api_params, SBY_STORE_URL );
-				$args = array(
-					'timeout' => 60,
-					'sslverify' => false
-				);
-
-				// Call the custom API.
-				$request =wp_remote_get( $api_url, $args );
-				if ( is_wp_error( $request ) ) {
-					return;
-				}
-				// Decode the license data
-				$sby_license_data = json_decode( wp_remote_retrieve_body( $request ) );
-
-				//Check whether it's active
-				if( $sby_license_data['license'] !== 'expired' && ( strtotime( $sby_license_data['expires'] ) > strtotime( $sby_todays_date ) ) ){
-					$sby_license_expired = false;
-				} else {
-					$sby_license_expired = true;
-					//Set a flag so it doesn't check the API again until the next time it expires
-					update_option( 'sby_check_license_api_when_expires', 'false' );
-				}
-				// Update license data
-				update_option( 'sby_license_data', $sby_license_data );
+		if ( $check_license_status ) {
+			//Check whether it's active
+			if( $sby_license_data['license'] !== 'expired' && ( strtotime( $sby_license_data['expires'] ) > strtotime( $sby_todays_date ) ) ){
+				$sby_license_status = false;
 			} else {
-				$sby_license_expired = true;
+				$sby_license_status = true;
+				//Set a flag so it doesn't check the API again until the next time it expires
+				update_option( 'sby_check_license_api_when_expires', 'false' );
 			}
-		} else {
-			$sby_license_expired = false;
-			//License is not expired so change the check_api setting to be true so the next time it expires it checks again
-			update_option( 'sby_check_license_api_when_expires', 'true' );
+
+			return $sby_license_status;
 		}
 
-		$sby_license_expires_date_arr = str_split($sby_license_expires_date);
-		// If expired date is returned as 1970 (or any other 20th century year) then it means that the correct expired date was not returned and so don't show the renewal notice
-		if( $sby_license_expires_date_arr[0] == '1' ) $sby_license_expired = false;
+		//Store license data in db
+		update_option( 'sby_license_data', $sby_license_data );
 
-		// If there's no expired date then don't show the expired notification
-		if( empty($sby_license_expires_date) || !isset($sby_license_expires_date) ) {
-			$sby_license_expired = false;
-		}
+		return $sby_license_data;
+	}
 
-		// Is license missing - ie. on very first check
-		if ( isset( $sby_license_data['error'] ) ) {
-			if ( $sby_license_data['error'] == 'missing' ) {
-				$sby_license_expired = false;
-			}
-		}
-
-		//If license expires in less than 30 days and it isn't currently expired then show the expire countdown instead of the expiration notice
-		if( $sby_interval < 30 && !$sby_license_expired ) {
-			$sby_expire_countdown = true;
-		} else {
-			$sby_expire_countdown = false;
-		}
-
-		//Check whether it was purchased after subscriptions were introduced
-		if( isset($sby_license_data['payment_id']) && intval($sby_license_data['payment_id']) > 762729 ){
-			//Is likely to be renewed on a subscription so don't show countdown
-			$sby_expire_countdown = false;
-		}
-
-		// If license not expired then return;
-		if ( !$sby_license_expired ) {
+	public function sby_renew_license_notice() {
+		if ( !current_user_can( Util::sby_capability_check() ) ) {
 			return;
 		}
-
-		// So, license has expired.
+		// We will display the license notice only on specified allowed screens
+		if ( ! Util::isCurrentScreenAllowed()  ) {
+			return;
+		}
+		// Check that the license exists and the user hasn't already clicked to ignore the message
+		if ( empty( Util::get_license_key() ) ) {
+			return;
+		}
+		// If license not expired then return;
+		if ( !Util::is_license_expired() ) {
+			return;
+		}
+		// Grace period ended?
+		if ( Util::is_license_grace_period_ended() ) {
+			return;
+		}
+		// So, license has expired and grace period active
 		// Lets display the error notice
-		echo '<div class="sby-admin-notices sby-license-expired-notice" id="sby-license-notice">';
 		echo $this->get_expired_license_notice_content();
-		echo '</div>';
-
-		// Output the modal that will trigger by "Why Renew" button
-		echo $this->get_modal_content();
 	}
 
 	public function old_sby_renew_license_notice() {
@@ -480,7 +394,7 @@ class LicenseService extends ServiceProvider {
 			if( strpos($sby_url, 'sbychecklicense') === false ) $sby_url .= $separator . "sbychecklicense=true";
 
 			//Create the notice message
-			$sby_expired_box_msg .= " &nbsp;<a href='https://smashballoon.com/checkout/?edd_license_key=".$sby_license."&download_id=".$sby_download_id."&utm_source=plugin-pro&utm_campaign=". sby_utm_campaign() ."&utm_medium=expired-notice-dashboard' target='_blank' class='button button-primary'>Renew License</a><a href='javascript:void(0);' id='sby-why-renew-show' onclick='sbyShowReasons()' class='button button-secondary'>Why renew?</a><a href='javascript:void(0);' id='sby-why-renew-hide' onclick='sbyHideReasons()' class='button button-secondary' style='display: none;'>Hide text</a> <a href='".$sby_url."' class='button button-secondary'>Re-check License</a></p>
+			$sby_expired_box_msg .= " &nbsp;<a href='https://smashballoon.com/checkout/?edd_license_key=".$sby_license."&download_id=".$sby_download_id."&utm_source=plugin-pro&utm_campaign=youtube-pro&utm_medium=expired-notice-dashboard' target='_blank' class='button button-primary'>Renew License</a><a href='javascript:void(0);' id='sby-why-renew-show' onclick='sbyShowReasons()' class='button button-secondary'>Why renew?</a><a href='javascript:void(0);' id='sby-why-renew-hide' onclick='sbyHideReasons()' class='button button-secondary' style='display: none;'>Hide text</a> <a href='".$sby_url."' class='button button-secondary'>Re-check License</a></p>
             <div id='sby-why-renew' style='display: none;'>
                 <h4><svg style='width:16px;height:16px;' aria-hidden='true' focusable='false' data-prefix='fas' data-icon='shield-check' role='img' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' class='svg-inline--fa fa-shield-check fa-w-16 fa-2x' data-ce-key='470'><path fill='currentColor' d='M466.5 83.7l-192-80a48.15 48.15 0 0 0-36.9 0l-192 80C27.7 91.1 16 108.6 16 128c0 198.5 114.5 335.7 221.5 380.3 11.8 4.9 25.1 4.9 36.9 0C360.1 472.6 496 349.3 496 128c0-19.4-11.7-36.9-29.5-44.3zm-47.2 114.2l-184 184c-6.2 6.2-16.4 6.2-22.6 0l-104-104c-6.2-6.2-6.2-16.4 0-22.6l22.6-22.6c6.2-6.2 16.4-6.2 22.6 0l70.1 70.1 150.1-150.1c6.2-6.2 16.4-6.2 22.6 0l22.6 22.6c6.3 6.3 6.3 16.4 0 22.6z' class='' data-ce-key='471'></path></svg>Protected Against All Upcoming YouTube Platform Updates and API Changes</h4>
                 <p>You currently don't need to worry about your YouTube feeds breaking due to constant changes in the YouTube platform. You are currently protected by access to continual plugin updates, giving you peace of mind that the software will always be up to date.</p>
@@ -523,8 +437,66 @@ class LicenseService extends ServiceProvider {
 		}
 	}
 
+	/**
+	 * Admin header notices
+	 * 
+	 * @since 2.0.2
+	 */
+	public function sby_admin_header_license_notice () {
+		if ( !sby_is_pro() ) {
+			return;
+		}
+		if ( !current_user_can( Util::sby_capability_check() ) ) {
+			return;
+		}
+		// We will display the license notice only on specified allowed screens
+		if ( ! Util::isCurrentScreenAllowed()  ) {
+			return;
+		}
+		// Check that the license exists and the user hasn't already clicked to ignore the message
+		if ( empty( Util::get_license_key() ) ) {
+			echo $this->get_post_grace_period_header_notice( $inactive = 'sby-license-inactive-state' );
+			return;
+		}
+		// If license not expired then return;
+		$license_expired = Util::is_license_expired();
+		if ( !$license_expired ) {
+			return;
+		}
+		// Grace period ended?
+		if ( Util::is_license_grace_period_ended( true ) ) {
+			if ( get_option( 'sby_check_license_api_post_grace_period' ) !== 'false' ) {
+				$license_expired = Util::sby_check_license( Util::get_license_key(), true, true );
+			}
+			if ( $license_expired ) {
+				echo $this->get_post_grace_period_header_notice();
+			}
+		}
+		return;
+	}
+
+	/**
+	 * Get post grace period header notice content
+	 * 
+	 * @since 2.0
+	 */
+	public function get_post_grace_period_header_notice( $license_status = 'expired' ) {
+		$notice_text = 'Your YouTube Feed Pro License has expired. Renew to keep using PRO features.';
+		if ( $license_status == 'sby-license-inactive-state' ) {
+			$notice_text = 'Your license key is inactive. Please add license key to enable PRO features.';
+		}
+		return '<div id="sby-license-expired-agp" class="sby-license-expired-agp sby-le-flow-1 '. $license_status .'">
+			<span class="sby-license-expired-agp-message">'. $notice_text .' <span @click.prevent.default="activateView(\'licenseLearnMore\')">Learn More</span></span>
+			<button type="button" id="sby-dismiss-header-notice" title="Dismiss this message" data-page="overview" class="sby-dismiss">
+				<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+					<path d="M15.8327 5.34175L14.6577 4.16675L9.99935 8.82508L5.34102 4.16675L4.16602 5.34175L8.82435 10.0001L4.16602 14.6584L5.34102 15.8334L9.99935 11.1751L14.6577 15.8334L15.8327 14.6584L11.1744 10.0001L15.8327 5.34175Z" fill="white"></path>
+				</svg>
+			</button>
+		</div>';
+	}
+
 	private function get_license_key() {
-		return get_option( 'sby_license_key', null );
+		return Util::get_license_key();
 	}
 
 	private function recheck_license_status() {
@@ -561,9 +533,9 @@ class LicenseService extends ServiceProvider {
 
 		$license_key = $this->get_license_key();
 
-		$upgrade_url    = sprintf( 'https://smashballoon.com/youtube-feed/pricing/?edd_license_key=%s&upgrade=true&utm_campaign='. sby_utm_campaign() .'&utm_source=settings&utm_medium=upgrade-license', $license_key );
-		$renew_url      = sprintf( 'https://smashballoon.com/checkout/?edd_license_key=%s&download_id=%s&utm_campaign='. sby_utm_campaign() .'&utm_source=settings&utm_medium=upgrade-license&utm_content=renew-license', $license_key, $sby_download_id );
-		$learn_more_url = 'https://smashballoon.com/doc/my-license-key-wont-activate/?utm_campaign='. sby_utm_campaign() .'&utm_source=settings&utm_medium=license&utm_content=learn-more';
+		$upgrade_url    = sprintf( 'https://smashballoon.com/youtube-feed/pricing/?edd_license_key=%s&upgrade=true&utm_campaign=youtube-pro&utm_source=settings&utm_medium=upgrade-license', $license_key );
+		$renew_url      = sprintf( 'https://smashballoon.com/checkout/?edd_license_key=%s&download_id=%s&utm_campaign=youtube-pro&utm_source=settings&utm_medium=upgrade-license&utm_content=renew-license', $license_key, $sby_download_id );
+		$learn_more_url = 'https://smashballoon.com/doc/my-license-key-wont-activate/?utm_campaign=youtube-pro&utm_source=settings&utm_medium=license&utm_content=learn-more';
 
 		// Check if the license key reached max site installations
 		if (  !empty($license_data->error) && 'no_activations_left' === $license_data->error ) {
@@ -611,25 +583,16 @@ class LicenseService extends ServiceProvider {
 		global $current_user;
 		$current_screen = get_current_screen();
 
-		$output = '<span class="sb-notice-icon sb-error-icon">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M10 0C4.48 0 0 4.48 0 10C0 15.52 4.48 20 10 20C15.52 20 20 15.52 20 10C20 4.48 15.52 0 10 0ZM11 15H9V13H11V15ZM11 11H9V5H11V11Z" fill="#D72C2C"/>
-                </svg>
-            </span>
-            <div class="sb-notice-body">
-                <div class="sb-notice-body-content">
-                    <h3 class="sb-notice-title">Your YouTube Feeds Pro license key has expired!</h3>
-                    <p>You are no longer receiving updates that protect you against upcoming YouTube changes</p>
-                </div>
-                <div class="license-action-btns">
-                    <a href="'. $this->get_renew_url() .'" target="_blank" rel="nofollow noopener" class="sby-license-btn sby-btn-blue sby-notice-btn">Renew License</a>
-                    <button class="sby-license-btn sby-btn-grey sby-notice-btn" id="renew-modal-btn">Why Renew?</button>
-                    <button class="sby-license-btn sby-btn-grey sby-notice-btn" id="sby-recheck-license-key">
-                        <span class="spinner-icon"><svg version="1.1" id="loader-1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="13px" height="13px" viewBox="0 0 50 50" style="enable-background:new 0 0 50 50;" xml:space="preserve"><path fill="#141B38" d="M43.935,25.145c0-10.318-8.364-18.683-18.683-18.683c-10.318,0-18.683,8.365-18.683,18.683h4.068c0-8.071,6.543-14.615,14.615-14.615c8.072,0,14.615,6.543,14.615,14.615H43.935z"><animateTransform attributeType="xml" attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="0.6s" repeatCount="indefinite"/></path></svg></span>
-                        Re-check License Key
-                    </button>
-                </div>
-            </div>';
+		$output = '<div class="sb-license-notice">
+				<h4>Your license key has expired</h4>
+				<p>You are no longer receiving updates that protect you against upcoming YouTube changes. There’s a <strong>14 day</strong> grace period before access to some Pro features in the plugin will be limited.</p>
+				<div class="sb-notice-buttons">
+					<a href="'. $this->license_service->get_renew_url() .'" class="sb-btn sb-btn-blue" target="_blank">Renew License</a>
+					<a href="#" class="sb-btn" @click.prevent.default="activateView(\'whyRenewLicense\')">Why Renew?</a>
+					<a href="" class="sb-btn" @click.prevent.default="reCheckLicenseKey()" v-html="recheckBtnText()" :class="recheckLicenseStatus">Re-check License Key</a>
+				</div>
+				<svg class="sb-notice-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10 0C4.48 0 0 4.48 0 10C0 15.52 4.48 20 10 20C15.52 20 20 15.52 20 10C20 4.48 15.52 0 10 0ZM11 15H9V13H11V15ZM11 11H9V5H11V11Z" fill="#D72C2C"/></svg>
+			</div>';
 
 		if ( ! empty( $current_screen->base ) && $current_screen->base == 'dashboard' ) {
 			$output .= '<button id="sb-dismiss-notice">
@@ -744,26 +707,6 @@ class LicenseService extends ServiceProvider {
         </div>';
 
 		return $output;
-	}
-
-	/**
-	 * SBY Get Renew License URL
-	 *
-	 * @since 2.0
-	 *
-	 * @return string $url
-	 */
-	public function get_renew_url() {
-		global $sby_download_id;
-		$license_key = get_option( 'sby_license_key' ) ? get_option( 'sby_license_key' ) : null;
-
-		$url = sprintf(
-			'https://smashballoon.com/checkout/?edd_license_key=%s&download_id=%s&utm_campaign='. sby_utm_campaign() .'&utm_source=expired-notice&utm_medium=renew-license',
-			$license_key,
-			$sby_download_id
-		);
-
-		return $url;
 	}
 
 	/**

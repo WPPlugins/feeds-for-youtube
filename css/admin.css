@@ -1,4 +1,6 @@
-
+.toplevel_page_sby-feed-builder #wpcontent {
+    padding-left: 0px;
+}
 #sbspf_admin h2{
     padding: 15px 0 0 0;
     clear: both;
@@ -1239,12 +1241,13 @@
     position: relative;
     top: 1px;
 }
-#adminmenu .wp-submenu .sby_get_pro_highlight,
+#adminmenu .wp-submenu .sby_get_pro_highlight {
+    color: #FE544F;
+    font-weight: 600;
+}
 #adminmenu .wp-submenu .sby_get_pro_highlight:hover,
 #adminmenu .wp-submenu .sby_get_pro_highlight:active{
-    color: #fff;
-    font-weight: 600;
-    background-color: #1da867;
+  color: #FE544F;
 }
 
 /* Install Plugin Modal on Select Source Flow */
@@ -1378,4 +1381,22 @@
 }
 .sby-fb-mr-fd-list button {
 	cursor: pointer;
+}
+
+.sby-notice-alert {
+    display: inline-block;
+    position: absolute;
+    vertical-align: top;
+    box-sizing: border-box;
+    margin: 1px 0 0 4px;
+    padding: 0 5px;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    background-color: #d63638;
+    color: #fff;
+    font-size: 11px;
+    line-height: 1.6;
+    text-align: center;
+    z-index: 26;
 }

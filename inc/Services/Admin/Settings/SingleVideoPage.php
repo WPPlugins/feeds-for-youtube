@@ -13,6 +13,7 @@ class SingleVideoPage extends BaseSettingPage {
 	protected $menu_slug = 'single-videos';
 	protected $template_file = 'settings.index';
 	protected $menu_position = 2;
+	protected $menu_position_free_version = 2;
 
 	private $posts_table;
 	private $meta_table;

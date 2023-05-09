@@ -12,6 +12,30 @@ SB_Customizer.initPromise.then((customizer) => {
 			self.customizerFeedData.settings[id] = (self.customizerFeedData.settings[id].a == 1) ? self.customizerFeedData.settings[id].hex : self.customizerFeedData.settings[id].hex8;
 		},
 
+		
+		sw_feed_params: function() {
+			let sw_feed_param = '';
+			if ( this.sw_feed ) {
+				sw_feed_param += '&sw-feed=true';
+			}
+			if ( this.sw_feed_id ) {
+				sw_feed_param += '&sw-feed-id=' + this.sw_feed_id;
+			}
+			return sw_feed_param;
+		},
+
+		swfeedReturnUrl: function() {
+			var self = this;
+			let sw_return_url = '';
+			if ( self.sw_feed ) {
+				sw_return_url = 'admin.php?page=sbsw#/create-feed'
+			}
+			if ( self.sw_feed_id ) {
+				sw_return_url = 'admin.php?page=sbsw&feed_id=' + self.sw_feed_id
+			}
+			return sw_return_url;
+		},
+
 		customizerStyleMaker : function(){
 			var self = this;
 			if(self.customizerSidebarBuilder){
@@ -162,6 +186,40 @@ SB_Customizer.initPromise.then((customizer) => {
 				}
 			});
 			Builder.$forceUpdate();
+		},
+
+		/**
+		 * Activate license key from license error post grace period header notice 
+		 * 
+		 * @since 2.0.2
+		 */
+		activateLicense: function() {
+			var self = this;
+			
+			self.licenseBtnClicked = true;
+
+			if ( self.licenseKey == null ) {
+				self.licenseBtnClicked = false;
+				return;
+			}
+
+			let licenseData = {
+				action : 'sby_license_activation',
+				nonce : sbc_builder.nonce,
+				license_key: self.licenseKey
+			};
+			self.ajaxPost(licenseData, function(_ref){
+				self.licenseBtnClicked = false;
+				var data = _ref.data;
+
+				if(data && data.success == false) {
+					self.processNotification("licenseError");
+					return;
+				}
+				if( data !== false ){
+					self.processNotification("licenseActivated");
+				}
+			})
 		},
 
 		/**
@@ -428,6 +486,7 @@ SB_Customizer.initPromise.then((customizer) => {
 		chooseCustomizerFeedType: function( feedType ) {
 			var self = this;
 			self.selectedFeed = feedType.type;
+			let ifFeedAvailable = self.hasFeature(self.selectedFeed + '_feeds');
 
 			if ( self.selectedFeed != 'channel' && !self.apiKeyStatus && self.selectedFeed !== 'social_wall' ) {
 				self.viewsActive.feedtypesPopup = false;
@@ -444,7 +503,11 @@ SB_Customizer.initPromise.then((customizer) => {
 				self.activateView('feedtypesPopup');
 				self.viewsActive.extensionsPopupElement = 'social_wall';
 			} else {
-				self.customizerFeedData.settings.type = feedType.type
+				if( ! ifFeedAvailable) {
+					self.viewsActive.extensionsPopupElement = self.selectedFeed;
+				} else {
+					self.customizerFeedData.settings.type = feedType.type
+				}
 			}
 
 			Builder.$forceUpdate();
@@ -453,7 +516,7 @@ SB_Customizer.initPromise.then((customizer) => {
 			var self = this;
 			self.selectedFeedTemplate = feedTemplate.type;
 			if ( iscustomizerPopup ) {
-				if ( !self.sbyIsPro ) {
+				if ( !self.sbyIsPro || self.sbyLicenseNoticeActive || self.sbyLicenseInactiveState ) {
 					self.activateView('feedtemplatesPopup');
 					self.viewsActive.extensionsPopupElement = 'feedTemplate';
 				} else {
@@ -603,7 +666,7 @@ SB_Customizer.initPromise.then((customizer) => {
 			self.switchCustomizerSection('customize_lightbox', lightbox_experience, true, true);
 			Builder.$forceUpdate();
 		},
-		
+
 		/**
 		 * Creation process next
 		 *
@@ -638,9 +701,16 @@ SB_Customizer.initPromise.then((customizer) => {
 				case 'selectSource':
 					var selectedFeedTypeSource = self.selectedFeedModel[self.selectedFeed];
 					if ( selectedFeedTypeSource ) {
-						self.isCreateProcessGood = true;
+						if ( self.sbyLicenseNoticeActive || ! self.hasFeature('feeds_templates') ) {
+							self.isCreateProcessGood = true;
+						} else {
+							self.switchScreen('selectedFeedSection', 'selectTemplate');
+						}
 					}
 					break;
+				case 'selectTemplate':
+					self.isCreateProcessGood = true;
+				break;
 				case 'feedsTypeGetProcess':
 					break;
 			}
@@ -818,6 +888,55 @@ SB_Customizer.initPromise.then((customizer) => {
 			this.tooltip.hoverType = hoverType;
 		},
 
+		reCheckLicenseKey: function() {
+			var self = this;
+			var licenseNoticeWrapper = document.querySelector('.sb-license-notice');
+            this.recheckLicenseStatus = 'loading';
+            let data = new FormData();
+            data.append( 'action', 'sby_recheck_connection' );
+            data.append( 'license_key', self.licenseKey );
+            data.append( 'nonce', self.nonce );
+            fetch(this.ajaxHandler, {
+                method: "POST",
+                credentials: 'same-origin',
+                body: data
+            })
+            .then(response => response.json())
+            .then(data => {
+                if ( data.success == true ) {
+                    if ( data.data.license == 'valid' ) {
+                        this.recheckLicenseStatus = 'success';
+                    }
+                    if ( data.data.license != 'valid' ) {
+                        this.recheckLicenseStatus = 'error';
+                    }
+                    // if the api license status has changed from old stored license status
+                    // then reload the page to show proper error message and notices
+                    // or hide error messages and notices
+
+                    setTimeout(function() {
+                        this.recheckLicenseStatus = null;
+						if ( data.data.license == 'valid' ) {
+							licenseNoticeWrapper.remove();
+						}
+                    }.bind(this), 3000);
+                }
+                return;
+            });
+        },
+        recheckBtnText: function( btnName ) {
+			var self = this;
+            if ( self.recheckLicenseStatus == null ) {
+                return self.genericText.recheckLicenseKey;
+            } else if ( self.recheckLicenseStatus == 'loading' ) {
+                return self.svgIcons['loader'];
+            } else if ( self.recheckLicenseStatus == 'success' ) {
+                return self.svgIcons.checkmarkCircleSVG + ' ' + self.genericText.licenseValid;
+            } else if ( self.recheckLicenseStatus == 'error' ) {
+                return self.svgIcons.timesSVG + self.genericText.licenseExpired;
+            }
+        },
+
 		/**
 		 * Back Click in the Creation Process
 		 *
@@ -880,6 +999,7 @@ SB_Customizer.initPromise.then((customizer) => {
 		chooseFeedType : function(feedTypeEl, iscustomizerPopup = false){
 			var self = this;
 			self.selectedFeed = feedTypeEl.type;
+			let ifFeedAvailable = self.hasFeature(self.selectedFeed + '_feeds');
 
 			if ( self.selectedFeed === 'social_wall' ) {
 				if ( self.socialWallActivated ) {
@@ -887,7 +1007,12 @@ SB_Customizer.initPromise.then((customizer) => {
 					return;
 				}
 				self.selectedFeed = null;
-				self.viewsActive.extensionsPopupElement = 'socialwall';
+				self.viewsActive.extensionsPopupElement = 'social_wall';
+			} else {
+				if( ! ifFeedAvailable) {
+					self.viewsActive.extensionsPopupElement = self.selectedFeed;
+					self.selectedFeed = null;
+				}
 			}
 
 			Builder.$forceUpdate();
@@ -1150,6 +1275,29 @@ SB_Customizer.initPromise.then((customizer) => {
 						}
 					});
 					break;
+				case 'filtersAndModeration':
+					self.loadingBar = true;
+					self.templateRender = false;
+					var previewFeedData = {
+						action : 'sby_feed_saver_manager_fly_preview',
+						feedID : self.customizerFeedData.feed_info.id,
+						previewSettings : self.customizerFeedData.settings,
+						feedName : self.customizerFeedData.feed_info.feed_name,
+						clearCache : true,
+					};
+					self.ajaxPost(previewFeedData, function(_ref){
+						var data = _ref.data;
+						if( data !== false ){
+							self.updatedTimeStamp = new Date().getTime();
+							self.template = String("<div>"+data.feed_html+"</div>");
+							// document.querySelector('body').classList.toggle('overflow-hidden');
+							self.setShortcodeGlobalSettings(true);
+							self.processNotification("previewUpdated");
+						}else{
+							self.processNotification("unkownError");
+						}
+					});
+					break;
 				case 'feedPreviewRender':
 					setTimeout(function(){
 					}, 150);
@@ -1217,6 +1365,15 @@ SB_Customizer.initPromise.then((customizer) => {
 		getModerationShoppableModeOffset : function(){
 			return this.moderationShoppableModeOffset > 0;
 		},
+
+		formatSubscriberCount : function( strings ) {
+			console.log(strings);
+		},
+
+		hasFeature : function ( feature_name ) {
+			var self = this;
+			return self.license_tier_features.includes( feature_name );
+		}
 	};
 	const extraData = {
 		...customizer.extraData,
@@ -1225,7 +1382,6 @@ SB_Customizer.initPromise.then((customizer) => {
 		template :  sbc_builder.feedInitOutput,
 		freeCtaShowFeatures : false,
 		upgradeUrl : sbc_builder.upgradeUrl,
-		aabUupgradeUrl : sbc_builder.aabUupgradeUrl,
 		supportPageUrl: sbc_builder.supportPageUrl,
 		pluginURL : sbc_builder.pluginURL,
 		builderUrl 	: sbc_builder.builderUrl,
@@ -1238,8 +1394,10 @@ SB_Customizer.initPromise.then((customizer) => {
 		adminPostURL : sbc_builder.adminPostURL,
 		welcomeScreen	 : sbc_builder.welcomeScreen,
 		svgIcons 	: sbc_builder.svgIcons,
+		license_tier_features : sbc_builder.license_tier_features,
 		customizerFeedDataInitial : null,
 		customizerFeedData 	: sbc_builder.customizerFeedData,
+		customizerHeaderData : sbc_builder.headerData,
 		iscustomizerScreen  : (sbc_builder.customizerFeedData != undefined && sbc_builder.customizerFeedData != false),
 		selectFeedTypeScreen 	: sbc_builder.selectFeedTypeScreen,
 		customizerSidebarBuilder : sbc_builder.customizerSidebarBuilder,
@@ -1255,8 +1413,12 @@ SB_Customizer.initPromise.then((customizer) => {
 		feedStyle : '',
 		isCreateProcessGood : false,
 		socialWallActivated : sbc_builder.pluginsInfo.social_wall.activated,
+		licenseKey : sbc_builder.licenseKey,
 		sbyIsPro: (sbc_builder.sbyIsPro === '1'),
+		sbyLicenseNoticeActive: (sbc_builder.sbyLicenseNoticeActive === '1'),
+		sbyLicenseInactiveState: (sbc_builder.sbyLicenseInactiveState === '1'),
 		socialWallAdminPage : sbc_builder.pluginsInfo.social_wall.settingsPage,
+		recheckLicenseStatus : null,
 		customizerScreens : {
 			activeTab 		: 'customize',
 			printedType 	: {},
@@ -1338,7 +1500,8 @@ SB_Customizer.initPromise.then((customizer) => {
 			// onboarding
 			onboardingPopup : sbc_builder.allFeedsScreen.onboarding.active,
 			onboardingStep : 1,
-
+			licenseLearnMore : false,
+			whyRenewLicense : false,
 			// customizer onboarding
 			onboardingCustomizerPopup : sbc_builder.customizeScreens.onboarding.active,
 
@@ -1369,6 +1532,7 @@ SB_Customizer.initPromise.then((customizer) => {
 		appLoaded : false,
 		previewLoaded : false,
 		loadingBar : true,
+		licenseBtnClicked : false,
 		notificationElement : {
 			type : 'success', // success, error, warning, message
 			text : '',
@@ -1383,11 +1547,13 @@ SB_Customizer.initPromise.then((customizer) => {
 			itemsPerPage : sbc_builder.itemsPerPage != undefined ? sbc_builder.itemsPerPage : null,
 		},
 		
+		sw_feed: false,
+		sw_feed_id: false
 	};
 
 	Vue.component( dummyLightBoxComponent , {
 		template: '#' + dummyLightBoxComponent,
-		props: ['customizerFeedData','parent','dummyLightBoxScreen']
+		props: ['customizerFeedData','parent','dummyLightBoxScreen', 'customizerHeaderData']
 	});
 
 	/**
@@ -1419,6 +1585,10 @@ SB_Customizer.initPromise.then((customizer) => {
 		},
 		created : function() {
 			var self = this;
+			const urlParams = new URLSearchParams(window.location.search);
+			// get the socail wall link feed url params
+			self.sw_feed = urlParams.get('sw-feed');
+			self.sw_feed_id = urlParams.get('sw-feed-id');
 			setTimeout(() => {
 				const queryString = window.location.search,
 					urlParams = new URLSearchParams(queryString),

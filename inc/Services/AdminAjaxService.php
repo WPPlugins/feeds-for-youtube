@@ -3,10 +3,12 @@
 namespace SmashBalloon\YouTubeFeed\Services;
 
 use Smashballoon\Stubs\Services\ServiceProvider;
-use SmashBalloon\YouTubeFeed\SBY_Settings;
 use SmashBalloon\YouTubeFeed\SBY_CPT;
+use SmashBalloon\YouTubeFeed\SBY_Settings;
+use SmashBalloon\YouTubeFeed\Pro\SBY_Settings_Pro;
 use SmashBalloon\YouTubeFeed\Pro\SBY_Display_Elements_Pro;
 use SmashBalloon\YouTubeFeed\SBY_Feed;
+use SmashBalloon\YouTubeFeed\Pro\SBY_Feed_Pro;
 use SmashBalloon\YouTubeFeed\Pro\SBY_Parse_Pro;
 use SmashBalloon\YouTubeFeed\Pro\SBY_YT_Details_Query;
 use SmashBalloon\YouTubeFeed\Feed_Locator;
@@ -51,7 +53,7 @@ class AdminAjaxService extends ServiceProvider {
 		$offset = isset( $_POST['offset'] ) ? (int)$_POST['offset'] : 0;
 
 		$database_settings = sby_get_database_settings();
-		$youtube_feed_settings = new SBY_Settings( $atts, $database_settings );
+		$youtube_feed_settings = sby_is_pro() ? new SBY_Settings_Pro( $atts, $database_settings ) : new SBY_Settings( $atts, $database_settings );
 
 		if ( empty( $database_settings['connected_accounts'] ) && empty( $database_settings['api_key'] ) ) {
 			die( 'error no connected account' );
@@ -79,7 +81,7 @@ class AdminAjaxService extends ServiceProvider {
 
 		$transient_name = $feed_id;
 
-		$youtube_feed = new SBY_Feed( $transient_name );
+		$youtube_feed = sby_is_pro() ?  new SBY_Feed_Pro( $transient_name ) : new SBY_Feed( $transient_name );
 
 		if ( $settings['caching_type'] === 'permanent' && empty( $settings['doingModerationMode'] ) ) {
 			$youtube_feed->add_report( 'trying to use permanent cache' );
@@ -229,7 +231,7 @@ class AdminAjaxService extends ServiceProvider {
 		$offset = 0;
 
 		$database_settings = sby_get_database_settings();
-		$youtube_feed_settings = new SBY_Settings( $atts, $database_settings );
+		$youtube_feed_settings = sby_is_pro() ? new SBY_Settings_Pro( $atts, $database_settings ) : new SBY_Settings( $atts, $database_settings );
 
 		if ( empty( $database_settings['connected_accounts'] ) && empty( $database_settings['api_key'] ) ) {
 			die( 'error no connected account' );
@@ -247,7 +249,7 @@ class AdminAjaxService extends ServiceProvider {
 
 		$feed_type_and_terms = $youtube_feed_settings->get_feed_type_and_terms();
 
-		$youtube_feed = new SBY_Feed( $transient_name );
+		$youtube_feed = sby_is_pro() ?  new SBY_Feed_Pro( $transient_name ) : new SBY_Feed( $transient_name );
 		$youtube_feed->add_remote_posts( $settings, $feed_type_and_terms, $youtube_feed_settings->get_connected_accounts_in_feed() );
 		if ( $database_settings['caching_type'] === 'background' ) {
 			$to_cache = array(
@@ -354,7 +356,7 @@ class AdminAjaxService extends ServiceProvider {
 	private function sby_add_or_update_wp_posts( $vid_ids, $feed_id, $atts, $offset, $cache_all ) {
 		if ( $cache_all ) {
 			$database_settings = sby_get_database_settings();
-			$youtube_feed_settings = new SBY_Settings( $atts, $database_settings );
+			$youtube_feed_settings = sby_is_pro() ? new SBY_Settings_Pro( $atts, $database_settings ) : new SBY_Settings( $atts, $database_settings );;
 			$youtube_feed_settings->set_feed_type_and_terms();
 			$youtube_feed_settings->set_transient_name( $feed_id );
 			$transient_name = $youtube_feed_settings->get_transient_name();
@@ -363,11 +365,11 @@ class AdminAjaxService extends ServiceProvider {
 		}
 
 		$database_settings = sby_get_database_settings();
-		$sby_settings = new SBY_Settings( $atts, $database_settings );
+		$sby_settings = sby_is_pro() ? new SBY_Settings_Pro( $atts, $database_settings ) : new SBY_Settings( $atts, $database_settings );;
 
 		$settings = $sby_settings->get_settings();
 
-		$youtube_feed = new SBY_Feed( $feed_id );
+		$youtube_feed = sby_is_pro() ? new SBY_Feed_Pro( $feed_id ) : new SBY_Feed( $feed_id );
 		if ( $youtube_feed->regular_cache_exists() || $feed_id === 'sby_single' ) {
 			$youtube_feed->set_post_data_from_cache();
 

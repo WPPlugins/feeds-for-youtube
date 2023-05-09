@@ -1,6 +1,7 @@
 <?php
 namespace SmashBalloon\YouTubeFeed;
 use SmashBalloon\YouTubeFeed\Pro\SBY_Parse_Pro;
+use Smashballoon\Customizer\YouTube_License_Tier;
 
 class SBY_WP_Post
 {
@@ -16,6 +17,14 @@ class SBY_WP_Post
 	}
 
 	public function update_post( $status = 'draft' ) {
+		// YouTube license tier 
+		$license_tier = new YouTube_License_Tier;
+		$license_tier_features = $license_tier->tier_features();
+		// Do not create posts if feature is not available in the tier
+		if ( !in_array( 'convert_videos_to_cpt', $license_tier_features ) ) {
+			return;
+		}
+
 		if ( ! $this->get_wp_post_id() ) {
 			$postarr = array(
 				'post_title' => SBY_Parse::get_video_title( $this->youtube_api_data ),

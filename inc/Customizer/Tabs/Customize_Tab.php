@@ -10,15 +10,20 @@ namespace SmashBalloon\YouTubeFeed\Customizer\Tabs;
 
 use Smashballoon\Customizer\Tabs\Tab;
 use Smashballoon\Customizer\Feed_Builder;
+use Smashballoon\Customizer\YouTube_License_Tier;
 
 class Customize_Tab extends Tab {
 	protected $feed_id = "";
 	protected $id = 'customize';
 	protected $heading = "";
+	protected $license_tier_features;
 
 	public function __construct() {
 		$this->heading = __('Customize', 'feeds-for-youtube');
 		$this->feed_id            = isset( $_GET['feed_id'] ) ? sanitize_key( $_GET['feed_id'] ) : '';
+		// init license tier
+		$license_tier = new YouTube_License_Tier;
+		$this->license_tier_features = $license_tier->tier_features();
 	}
 
 	/**
@@ -31,46 +36,8 @@ class Customize_Tab extends Tab {
 	 * @return array
 	*/
 	public function get_sections() {
-		// Nested sections for Videos tab
-		$videos_nested_sections = array(
-			'individual_elements' => array(
-				'heading'     => __( 'Edit Individual Elements', 'feeds-for-youtube' ),
-				'icon'        => 'picture',
-				'isNested'    => 'true',
-				'separator'   => 'none',
-				'controls'    => $this->edit_individual_elements_nested_controls(),
-			),
-			'hover_state' => array(
-				'heading'     => __( 'Hover State', 'feeds-for-youtube' ),
-				'icon'        => 'cursor',
-				'isNested'    => 'true',
-				'separator'   => 'none',
-				'controls'    => $this->get_hover_state_nested_controls(),
-			),
-			'customize_lightbox'          => array(
-				'heading'     => __( 'Lightbox Experience', 'feeds-for-youtube' ),
-				'description'     => __( 'Tweak and tinker with the experience of when a user plays a video', 'feeds-for-youtube' ),
-				'icon'        => 'lightboxExperience',
-				'isNested'    => 'true',
-				'separator'   => 'none',
-				'controls'    => $this->get_nested_lightbox_experience_controls(),
-			),
-		);
+		return array(
 
-		if ( sby_is_pro() ) {
-			$videos_nested_sections = array(
-				'video_style'        => array(
-					'heading'   => __( 'Video Style', 'feeds-for-youtube' ),
-					'icon'      => 'videoStyle',
-					'isNested'  => 'true',
-					'separator' => 'none',
-					'controls'  => $this->get_video_style_nested_controls(),
-				)
-			) + $videos_nested_sections;
-		}
-
-		// Sections
-		$sections = array(
 			'customize_feedtemplate'   => array(
 				'heading'  => __( 'Template', 'feeds-for-youtube' ),
 				'icon'     => 'feed_template',
@@ -101,7 +68,7 @@ class Customize_Tab extends Tab {
 				'description'         => __( 'Tweak how a single video looks by default, on hover and when it is opened in a lightbox', 'feeds-for-youtube' ),
 				'icon'            => 'videos',
 				'controls'        => $this->get_customize_posts_controls(),
-				'nested_sections' => $videos_nested_sections
+				'nested_sections' => $this->get_customize_videos_nested_controls()
 			),
 			'customize_loadmorebutton' => array(
 				'heading'     => __( 'Load More Button', 'feeds-for-youtube' ),
@@ -116,8 +83,6 @@ class Customize_Tab extends Tab {
 				'controls'    => $this->get_customize_subscribe_button_controls(),
 			),
 		);
-
-		return $sections;
 	}
 
 	/**
@@ -165,7 +130,7 @@ class Customize_Tab extends Tab {
 					array(
 						'value' => 'carousel',
 						'icon'  => 'carousel',
-						'checkExtension' => sby_is_pro() ? false : 'feedLayout',
+						'checkExtension' => sby_is_pro() && !sby_license_notices_active() ? false : 'feedLayout',
 						'label' => __( 'Carousel', 'feeds-for-youtube' ),
 					),
 				),
@@ -312,6 +277,50 @@ class Customize_Tab extends Tab {
 			),
 
 		);
+	}
+
+	/**
+	 * Get nested controls for customize videos
+	 * 
+	 * @since 2.1
+	 */
+	private function get_customize_videos_nested_controls() {
+		$nested_controls = array();
+
+		if ( sby_is_pro() && !sby_license_notices_active() ) {
+			$nested_controls['video_style'] = array(
+				'heading'   => __( 'Video Style', 'feeds-for-youtube' ),
+				'icon'      => 'videoStyle',
+				'isNested'  => 'true',
+				'separator' => 'none',
+				'controls'  => $this->get_video_style_nested_controls(),
+			);
+		}
+		
+		$nested_controls['individual_elements'] = array(
+			'heading'     => __( 'Edit Individual Elements', 'feeds-for-youtube' ),
+			'icon'        => 'picture',
+			'isNested'    => 'true',
+			'separator'   => 'none',
+			'controls'    => $this->edit_individual_elements_nested_controls(),
+		);
+		$nested_controls['hover_state'] = array(
+			'heading'     => __( 'Hover State', 'feeds-for-youtube' ),
+			'icon'        => 'cursor',
+			'isNested'    => 'true',
+			'separator'   => 'none',
+			'controls'    => $this->get_hover_state_nested_controls(),
+		);
+		$nested_controls['customize_lightbox'] = array(
+			'heading'     => __( 'Video Player Experience', 'feeds-for-youtube' ),
+			'description'     => __( 'Tweak and tinker with the experience of when a user plays a video', 'feeds-for-youtube' ),
+			'icon'        => 'lightboxExperience',
+			'isNested'    => 'true',
+			'separator'   => 'none',
+			'controls'    => $this->get_nested_lightbox_experience_controls(),
+		);
+
+		return $nested_controls;
 	}
 
 	/**
@@ -514,6 +523,7 @@ class Customize_Tab extends Tab {
 			array(
 				'type' 				=> 'separator',
 				'condition'			=> ['showheader' => [true]],
+				'condition' 		=> 	['showheader' => [true], 'headerstyle' => ['standard'], 'type' => ['channel', 'favorites']],
 				'conditionHide'	=> true,
 				'top' 				=> 15,
 				'bottom' 			=> 15,
@@ -533,7 +543,7 @@ class Customize_Tab extends Tab {
 			),
 			array(
 				'type'   => 'separator',
-				'condition' => ['showheader' => [true], 'headerstyle' => ['standard']],
+				'condition' => ['showheader' => [true], 'headerstyle' => ['standard'], 'type' => ['channel', 'favorites']],
 				'conditionHide'	=> true,
 				'top'    => 15,
 				'bottom' => 15,
@@ -546,7 +556,7 @@ class Customize_Tab extends Tab {
 				'stacked' => 'true',
 				'condition' => ['showheader' => [true], 'headerstyle' => ['standard'], 'type' => ['channel', 'favorites']],
 				'conditionHide'	=> true,
-				'checkExtensionPopup' => sby_is_pro() ? false : 'subscribersCount',
+				'checkExtensionPopup' => sby_is_pro() && !sby_license_notices_active() ? false : 'subscribersCount',
 				'options' => array(
 					'enabled'  => true,
 					'disabled' => false,
@@ -678,12 +688,9 @@ class Customize_Tab extends Tab {
 				'strongHeading' => 'false',
 				'heading'       => __( 'Border Radius', 'feeds-for-youtube' ),
 				'fieldSuffix'   => 'px',
-				'style'         => sby_is_pro() ? array(
+				'style'         => array( 
 					'.sb_youtube[data-videostyle=boxed] .sby_items_wrap .sby_item .sby_inner_item' => 'border-radius:{{value}}px!important;',
 					'.sb_youtube[data-videostyle=boxed] .sby_items_wrap .sby_video_thumbnail' => sprintf('border-radius:%spx %spx 0 0!important;', '{{value}}', '{{value}}' )
-				) : array(
-					'.sb_youtube[data-videostyle=boxed] .sby_items_wrap .sby_item .sby_inner_item' => 'border-radius:{{value}}px!important;',
-					'.sb_youtube[data-videostyle=boxed] .sby_items_wrap .sby_video_thumbnail' => sprintf('border-radius:%spx!important;', '{{value}}' )
 				),
 				'stacked'       => 'true',
 			),
@@ -733,12 +740,11 @@ class Customize_Tab extends Tab {
 			],
 		];
 
-		if ( !sby_is_pro() ) {
-			$learn_more = 'https://smashballoon.com/pricing/youtube-feed?utm_campaign=youtube-free&utm_source=individual-elements&utm_medium=learn-more';
+		if ( !sby_is_pro() || sby_license_inactive_state() ) {
 			$controls[] = [
 				'type'          => 'heading',
 				'heading'       => __( 'Advanced', 'feeds-for-youtube' ) . '<span class="sb-breadcrumb-pro-label">PRO</span>',
-				'description'   => sprintf(__( 'These properties are available in the PRO version. <a href="%s" target="_blank">Learn More</a>', 'feeds-for-youtube' ), $learn_more),
+				'description'   => __( 'These properties are available in the PRO version. <a href="#">Learn More</a>', 'feeds-for-youtube' ),
 				'class'			=> 'api-key-required'
 			];
 		}
@@ -749,7 +755,7 @@ class Customize_Tab extends Tab {
 			'value'				=> 'title',
 			'checkBoxAction' 	=> true,
 			'label' 			=> __( 'Video Title', 'feeds-for-youtube' ),
-			'checkExtensionPopup' => sby_is_pro() ? false : 'videoElements',
+			'checkExtensionPopup' => sby_is_pro() && !sby_license_notices_active() ? false : 'videoElements',
 			'separator'			=> 'bottom',
 			'options'			=> [
 				'enabled'			=> true,
@@ -758,9 +764,23 @@ class Customize_Tab extends Tab {
 			'section' 			=> [
 				'id' 				=> 'video_styling_title',
 				'separator'			=> 'none',
-				'label' 			=> __( 'Video Title', 'feeds-for-youtube' ),
+				'heading' 			=> __( 'Video Title', 'feeds-for-youtube' ),
 				'description' 		=> __( 'The video title that\'s shown at the bottom of each video thumbnails', 'feeds-for-youtube' ),
 				'controls'			=> Styling_Tab::video_styling_title(),
+			]
+		];
+
+		$controls[] = [
+			'type' 				=> 'checkboxsection',
+			'id'				=> 'include',
+			'value'				=> 'duration',
+			'checkBoxAction' 	=> true,
+			'label' 			=> __( 'Video Duration', 'feeds-for-youtube' ),
+			'checkExtensionPopup' => sby_is_pro() && !sby_license_notices_active() ? false : 'videoElements',
+			'separator'			=> 'bottom',
+			'options'			=> [
+				'enabled'			=> true,
+				'disabled'			=> false
 			]
 		];
 
@@ -770,7 +790,7 @@ class Customize_Tab extends Tab {
 			'value'				=> 'user',
 			'checkBoxAction' 	=> true,
 			'label' 			=> __( 'Username', 'feeds-for-youtube' ),
-			'checkExtensionPopup' => sby_is_pro() ? false : 'videoElements',
+			'checkExtensionPopup' => sby_is_pro() && !sby_license_notices_active() ? false : 'videoElements',
 			'separator'			=> 'bottom',
 			'options'			=> [
 				'enabled'			=> true,
@@ -779,7 +799,7 @@ class Customize_Tab extends Tab {
 			'section' 			=> [
 				'id' 				=> 'user_styling_title',
 				'separator'			=> 'none',
-				'label' 			=> __( 'Username', 'feeds-for-youtube' ),
+				'heading' 			=> __( 'Username', 'feeds-for-youtube' ),
 				'description' 		=> __( 'The username that\'s shown at the bottom of each video thumbnails', 'feeds-for-youtube' ),
 				'controls'			=> Styling_Tab::user_styling_title(),
 			]
@@ -791,7 +811,7 @@ class Customize_Tab extends Tab {
 			'value'				=> 'countdown',
 			'checkBoxAction' 	=> true,
 			'label' 			=> __( 'Live Stream Countdown (when applicable)', 'feeds-for-youtube' ),
-			'checkExtensionPopup' => sby_is_pro() ? false : 'videoElements',
+			'checkExtensionPopup' => sby_is_pro() && !sby_license_notices_active() ? false : 'videoElements',
 			'separator'			=> 'bottom',
 			'options'			=> [
 				'enabled'			=> true,
@@ -800,7 +820,7 @@ class Customize_Tab extends Tab {
 			'section' 			=> [
 				'id' 				=> 'countdown_styling_title',
 				'separator'			=> 'none',
-				'label' 			=> __( 'Live Stream Countdown (when applicable)', 'feeds-for-youtube' ),
+				'heading' 			=> __( 'Live Stream Countdown', 'feeds-for-youtube' ),
 				'description' 		=> __( 'The live stream countdown that\'s shown when applicable', 'feeds-for-youtube' ),
 				'controls'			=> Styling_Tab::countdown_styling_title(),
 			]
@@ -812,7 +832,7 @@ class Customize_Tab extends Tab {
 			'value'				=> 'date',
 			'checkBoxAction' 	=> true,
 			'label' 			=> __( 'Date', 'feeds-for-youtube' ),
-			'checkExtensionPopup' => sby_is_pro() ? false : 'videoElements',
+			'checkExtensionPopup' => sby_is_pro() && !sby_license_notices_active() ? false : 'videoElements',
 			'separator'			=> 'bottom',
 			'options'			=> [
 				'enabled'			=> true,
@@ -821,7 +841,7 @@ class Customize_Tab extends Tab {
 			'section' 			=> [
 				'id' 				=> 'date_styling_title',
 				'separator'			=> 'none',
-				'label' 			=> __( 'Date', 'feeds-for-youtube' ),
+				'heading' 			=> __( 'Date', 'feeds-for-youtube' ),
 				'description' 		=> __( 'The video date that\'s shown below the video username', 'feeds-for-youtube' ),
 				'controls'			=> Styling_Tab::date_styling_title(),
 			]
@@ -834,7 +854,7 @@ class Customize_Tab extends Tab {
 			'checkBoxAction' 	=> true,
 			'label' 			=> __( 'Description', 'feeds-for-youtube' ),
 			'separator'			=> 'bottom',
-			'checkExtensionPopup' => sby_is_pro() ? false : 'videoElements',
+			'checkExtensionPopup' => sby_is_pro() && !sby_license_notices_active() ? false : 'videoElements',
 			'options'			=> [
 				'enabled'			=> true,
 				'disabled'			=> false
@@ -842,7 +862,7 @@ class Customize_Tab extends Tab {
 			'section' 			=> [
 				'id' 				=> 'description_styling_title',
 				'separator'			=> 'none',
-				'label' 			=> __( 'Description', 'feeds-for-youtube' ),
+				'heading' 			=> __( 'Description', 'feeds-for-youtube' ),
 				'description' 		=> __( 'Edit length and size of the video description', 'feeds-for-youtube' ),
 				'controls'			=> Styling_Tab::description_styling_title(),
 			]
@@ -865,7 +885,7 @@ class Customize_Tab extends Tab {
 			'label' 			=> __( 'Views Actions', 'feeds-for-youtube' ),
 			'separator'			=> 'bottom',
 			'disabled' 			=> $api_key_activated ? false : true,
-			'checkExtensionPopup' => sby_is_pro() ? false : 'videoElements',
+			'checkExtensionPopup' => sby_is_pro() && !sby_license_notices_active() ? false : 'videoElements',
 			'section' 			=> [
 				'id' 				=> 'views_styling_title',
 				'separator'			=> 'none',
@@ -883,7 +903,7 @@ class Customize_Tab extends Tab {
 			'label' 			=> __( 'Likes and Comments Summary', 'feeds-for-youtube' ),
 			'separator'			=> 'bottom',
 			'disabled' 			=> $api_key_activated ? false : true,
-			'checkExtensionPopup' => sby_is_pro() ? false : 'videoElements',
+			'checkExtensionPopup' => sby_is_pro() && !sby_license_notices_active() ? false : 'videoElements',
 			'options'			=> [
 				'enabled'			=> $api_key_activated ? true : false,
 				'disabled'			=> false
@@ -924,7 +944,7 @@ class Customize_Tab extends Tab {
 			]
 		];
 
-		if ( !sby_is_pro() ) {
+		if ( !sby_is_pro() || sby_license_inactive_state() ) {
 			$controls[] = [
 				'type'          => 'heading',
 				'heading'       => __( 'Advanced', 'feeds-for-youtube' ) . '<span class="sb-breadcrumb-pro-label">PRO</span>',
@@ -939,7 +959,7 @@ class Customize_Tab extends Tab {
 			'value'		=> 'user',
 			'checkBoxAction' => true,
 			'label' 	=> __( 'Username', 'feeds-for-youtube' ),
-			'checkExtensionPopup' => sby_is_pro() ? false : 'videoElements',
+			'checkExtensionPopup' => sby_is_pro() && !sby_license_notices_active() ? false : 'videoElements',
 			'separator'			=> 'bottom',
 			'options'			=> [
 				'enabled'	=> true,
@@ -952,7 +972,7 @@ class Customize_Tab extends Tab {
 			'value'		=> 'countdown',
 			'checkBoxAction' => true,
 			'label' 	=> __( 'Live Stream Countdown (when applicable)', 'feeds-for-youtube' ),
-			'checkExtensionPopup' => sby_is_pro() ? false : 'videoElements',
+			'checkExtensionPopup' => sby_is_pro() && !sby_license_notices_active() ? false : 'videoElements',
 			'separator'			=> 'bottom',
 			'options'			=> [
 				'enabled'	=> true,
@@ -978,7 +998,7 @@ class Customize_Tab extends Tab {
 			'value'		=> 'date',
 			'checkBoxAction' => true,
 			'label' 	=> __( 'Date', 'feeds-for-youtube' ),
-			'checkExtensionPopup' => sby_is_pro() ? false : 'videoElements',
+			'checkExtensionPopup' => sby_is_pro() && !sby_license_notices_active() ? false : 'videoElements',
 			'separator'			=> 'bottom',
 			'options'			=> [
 				'enabled'	=> true,
@@ -1002,7 +1022,7 @@ class Customize_Tab extends Tab {
 			'checkBoxAction' => true,
 			'disabled' 			=> $api_key_activated ? false : true,
 			'label' 	=> __( 'Views', 'feeds-for-youtube' ),
-			'checkExtensionPopup' => sby_is_pro() ? false : 'videoElements',
+			'checkExtensionPopup' => sby_is_pro() && !sby_license_notices_active() ? false : 'videoElements',
 			'separator'			=> 'bottom',
 			'options'			=> [
 				'enabled'	=> true,
@@ -1016,7 +1036,7 @@ class Customize_Tab extends Tab {
 			'checkBoxAction' => true,
 			'disabled' 			=> $api_key_activated ? false : true,
 			'label' 	=> __( 'Likes and Comments Summary', 'feeds-for-youtube' ),
-			'checkExtensionPopup' => sby_is_pro() ? false : 'videoElements',
+			'checkExtensionPopup' => sby_is_pro() && !sby_license_notices_active() ? false : 'videoElements',
 			'separator'			=> 'bottom',
 			'options'			=> [
 				'enabled'	=> true,
@@ -1196,8 +1216,6 @@ class Customize_Tab extends Tab {
 			array(
 				'type'          => 'text',
 				'id'            => 'subscribetext',
-				'condition'     => array( 'showsubscribe' => array( true ) ),
-				'strongHeading' => 'true',
 				'heading'       => __( 'Text', 'feeds-for-youtube' ),
 			),
 			array(
@@ -1254,12 +1272,12 @@ class Customize_Tab extends Tab {
 	 * @return array
 	*/
 	private function get_nested_lightbox_experience_controls() {
-		return array(
+		$controls = array(
 			array(
 				'type'    => 'select',
 				'id'      => 'playerratio',
 				'heading'   => __( 'Player Size Ratio', 'feeds-for-youtube' ),
-				'strongHeading' => 'false',
+				'strongHeading' => 'true',
 				'stacked'       => 'true',
 				'options'       => array(
 					'9:16' => '9:16',
@@ -1276,7 +1294,7 @@ class Customize_Tab extends Tab {
 				'type'    => 'select',
 				'id'      => 'playvideo',
 				'heading'   => __( 'When does video play?', 'feeds-for-youtube' ),
-				'strongHeading' => 'false',
+				'strongHeading' => 'true',
 				'stacked'       => 'true',
 				'options'       => array(
 					'onclick' => 'Play when clicked',
@@ -1284,28 +1302,93 @@ class Customize_Tab extends Tab {
 				),
 				'default' => 'automatically'
 			),
-			array(
+		);
+
+		if ( sby_is_pro() ) {
+			$controls[] = array(
 				'type'      => 'separator',
 				'top'       => 15,
 				'bottom'    => 0,
-			),
-			array(
-				'type' 		=> 'checkboxsection',
-				'id'		=> 'include',
-				'value'		=> 'cta',
-				'label' 	=> __( 'Call to Action', 'feeds-for-youtube' ),
-				'class'		=> 'sbc_hide_toggle',
-				'icon'        => 'calltoaction',
-				'checkExtensionPopup' => sby_is_pro() ? false : 'call_to_action',
-				'section' 	=> [
-					'id' 				=> 'lightbox_call_to_action',
-					'separator'			=> 'none',
-					'heading' 			=> __( 'Call to Action', 'feeds-for-youtube' ),
-					'description' 		=> __( 'Add a call to action when a user pauses a video or if the video finishes', 'feeds-for-youtube' ),
-					'controls'			=> Styling_Tab::call_to_action( $this->feed_id ),
-				]
-			),
+			);
+
+			$controls[] = array(
+				'type'    => 'switcher',
+				'id'      => 'enablesubscriberlink',
+				'label'   => __( 'Subscribe Link', 'feeds-for-youtube' ),
+				'description' => __( 'Shows a subscribe link below the video', 'feeds-for-youtube' ),
+				'strongHeading' => 'true',
+				'descriptionPosition' => 'bottom',
+				'stacked' => 'true',
+				'options' => array(
+					'enabled'  => true,
+					'disabled' => false,
+				),
+				'class' => 'enable-subscriber-link'
+			);
+
+			$controls[] = array(
+				'type'          => 'colorpicker',
+				'id'            => 'subscribelinkcolorbg',
+				'layout'        => 'half',
+				'strongHeading' => 'false',
+				'heading'       => __( 'Background', 'feeds-for-youtube' ),
+				'style'         => array( '.sbc-channel-subscribe-btn button' => 'background:{{value}};', '.sby-player-info .sby-channel-info-bar .sby-channel-subscribe-btn a' => 'background:{{value}};' ),
+				'stacked'       => 'true',
+			);
+
+			$controls[] = array(
+				'type'          => 'colorpicker',
+				'id'            => 'subscribebtnprimarycolor',
+				'layout'        => 'half',
+				'strongHeading' => 'false',
+				'heading'       => __( 'Text Primary', 'feeds-for-youtube' ),
+				'style'         => array( '[id^=sb_youtube_].sb_youtube .sby-video-header-info h5, [id^=sb_youtube_].sb_youtube .sby-channel-info-bar .sby-channel-name' => 'color:{{value}};' ),
+				'stacked'       => 'true',
+			);
+			$controls[] = array(
+				'type'          => 'colorpicker',
+				'id'            => 'subscribebtnsecondarycolor',
+				'layout'        => 'half',
+				'strongHeading' => 'false',
+				'heading'       => __( 'Text Secondary', 'feeds-for-youtube' ),
+				'style'         => array( '[id^=sb_youtube_].sb_youtube .sby-channel-info-bar .sby-channel-subscriber-count, [id^=sb_youtube_].sb_youtube .sby-video-header-info .sby-video-header-meta' => 'color:{{value}};', '[id^=sb_youtube_].sb_youtube .sby-video-header-meta span:last-child::after' => 'background:{{value}}' ),
+				'stacked'       => 'true',
+			);
+			$controls[] = array(
+				'type'          => 'colorpicker',
+				'id'            => 'subscribebtntextcolor',
+				'layout'        => 'half',
+				'strongHeading' => 'false',
+				'heading'       => __( 'Button', 'feeds-for-youtube' ),
+				'style'         => array( '.sbc-channel-subscribe-btn button' => 'color:{{value}};', '.sby-player-info .sby-channel-info-bar .sby-channel-subscribe-btn a' => 'color:{{value}};' ),
+				'stacked'       => 'true',
+			);
+		}
+
+		$controls[] = array(
+			'type'      => 'separator',
+			'top'       => 15,
+			'bottom'    => 0,
 		);
+
+		$controls[] = array(
+			'type' 		=> 'checkboxsection',
+			'id'		=> 'include',
+			'value'		=> 'cta',
+			'label' 	=> __( 'Call to Action', 'feeds-for-youtube' ),
+			'class'		=> 'sbc_hide_toggle',
+			'icon'        => 'calltoaction',
+			'checkExtensionPopup' => sby_is_pro() && !sby_license_notices_active() && in_array('call_to_actions', $this->license_tier_features) ? false : 'call_to_action',
+			'section' 	=> [
+				'id' 				=> 'lightbox_call_to_action',
+				'separator'			=> 'none',
+				'heading' 			=> __( 'Call to Action', 'feeds-for-youtube' ),
+				'description' 		=> __( 'Add a call to action when a user pauses a video or if the video finishes', 'feeds-for-youtube' ),
+				'controls'			=> Styling_Tab::call_to_action( $this->feed_id ),
+			]
+		);
+
+		return $controls;
 	}
 
 	/**

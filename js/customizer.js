@@ -24,6 +24,9 @@ SB_Customizer.initPromise = new Promise((resolve) => {
 		dismissLite: sbc_builder.youtube_feed_dismiss_lite,
 		shouldShowFeedAPIForm : false,
 		shouldShowManualConnect : false,
+
+		sw_feed: false,
+		sw_feed_id: false
 	}
 
 	SB_Customizer.extraMethods = {
@@ -56,8 +59,12 @@ SB_Customizer.initPromise = new Promise((resolve) => {
 		 */
 		shouldShowOverlay(control) {
 			var self = this;
-			
-			if ( !self.sbyIsPro ) {
+			if ( !self.sbyIsPro || 
+					self.sbyLicenseNoticeActive || 
+					( ( control.checkExtensionPopup == 'call_to_action' || control.checkExtensionPopup == 'advancedFilters' ) && 
+					( !self.hasFeature('call_to_actions') || !self.hasFeature('advancedFilters') )
+					) 
+				) {
 				return control.checkExtensionPopup != undefined || (
 					control.condition != undefined || 
 					control.checkExtension != undefined || 
@@ -81,7 +88,7 @@ SB_Customizer.initPromise = new Promise((resolve) => {
 		 */
 		shouldShowTogglesetCover : function(toggle) {
 			var self = this;
-			if ( !self.sbyIsPro ) {
+			if ( !self.sbyIsPro || self.sbyLicenseNoticeActive ) {
 				return toggle.checkExtension != undefined && !self.checkExtensionActive(toggle.checkExtension)
 			} else {
 				return false
@@ -661,7 +668,7 @@ SB_Customizer.initPromise = new Promise((resolve) => {
 			self.ajaxPost(newFeedData, function(_ref){
 				var data = _ref.data;
 				if(data.feed_id && data.success){
-					window.location = self.builderUrl + '&feed_id=' + data.feed_id;
+					window.location = self.builderUrl + '&feed_id=' + data.feed_id + self.sw_feed_params();
 				}
 			});
 		},

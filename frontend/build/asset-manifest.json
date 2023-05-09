@@ -1,7 +1,7 @@
 {
   "files": {
     "main.js": "/static/js/main.js",
-    "main.css": "/static/css/main.b4c5688e.css",
+    "main.css": "/static/css/main.5d2c5e38.css",
     "static/images/team-avatar.png": "/static/images/team-avatar.png?b8a57dc248733c0ffb9a48aea0b0b556",
     "static/images/plugin-om.png": "/static/images/plugin-om.png?47c0b4663d97ae6d41bad01d2d6f0812",
     "static/images/social-wall-graphic.png": "/static/images/social-wall-graphic.png?96a1f22ab85d53469c1ae626e79cade8",
@@ -13,9 +13,11 @@
     "static/images/plugin-wpforms.png": "/static/images/plugin-wpforms.png?9d8e6c074e7d6430812042d63135a822",
     "static/media/live.svg": "/static/media/live.4316cfa5c174e99b16f76908f5babffa.svg",
     "static/media/insta-icon.svg": "/static/media/insta-icon.610561d89bc47e28cba3e8be742e7d24.svg",
+    "static/media/rocket.svg": "/static/media/rocket.72c414616a153c15484048dea32ae55f.svg",
     "static/images/plugin-rp.png": "/static/images/plugin-rp.png?1234c3d78e970e4adf6c88e31006ddfc",
     "static/media/instagram.svg": "/static/media/instagram.9cb3e49a576a8067a38802f391f3b52b.svg",
     "static/media/custom_actions.svg": "/static/media/custom_actions.d24bbd8c6f6edd6a8efa3b9e2c5c3a86.svg",
+    "static/media/support.svg": "/static/media/support.883ae17b826244bee2e2925250e23648.svg",
     "static/media/twitter-icon.svg": "/static/media/twitter-icon.9aac69098400e3f61defbf485b5440c7.svg",
     "static/media/cog.svg": "/static/media/cog.d7efe9b3b7c3a7dcbeb907863b7eebfa.svg",
     "static/media/book-icon.svg": "/static/media/book-icon.86a0a5dd42a65335271ba228b5e736e8.svg",
@@ -38,14 +40,17 @@
     "index.html": "/index.html",
     "static/media/copy.svg": "/static/media/copy.073543cecd7997238f27079da5704033.svg",
     "static/media/loader.svg": "/static/media/loader.fd0904ffe747c7d1cb840149d5875cb5.svg",
+    "static/media/updates.svg": "/static/media/updates.b344306ec80d979efc7bbd94372a6e9c.svg",
     "static/media/facebook.svg": "/static/media/facebook.b99f27b68bd822fe8a29c73842505531.svg",
     "static/media/trash.svg": "/static/media/trash.c9ea1ec2bbc4b5a6d8982f0f1d12f359.svg",
     "static/media/export.svg": "/static/media/export.d1bd42cae25da0dcdb13c30f6e7685e5.svg",
+    "static/media/times.svg": "/static/media/times.cead2824a6b011be3165bfcc4362e95d.svg",
     "static/media/delete.svg": "/static/media/delete.e06625ada2622560f1bf2651b2a648d9.svg",
     "static/media/upload.svg": "/static/media/upload.c93bd4447fd06219d36ce61d622240eb.svg",
     "static/media/checkmark-dark.svg": "/static/media/checkmark-dark.d2dfd0eaa6cd3afae58ab768f263b38e.svg",
     "static/media/add_new.svg": "/static/media/add_new.39b2fe06d58377165107ef987e6ab034.svg",
     "static/media/publish.svg": "/static/media/publish.296921f3f9ce47f71342fbd8f2f60032.svg",
+    "static/media/alert.svg": "/static/media/alert.5655194eb514d0511fd3f50b6aca0708.svg",
     "static/media/errorNotification.svg": "/static/media/errorNotification.6417c420d323bd86075a4d4e47f02e34.svg",
     "static/media/angle_right.svg": "/static/media/angle_right.4b54ab6cabca88ad545c60abe4ca15d0.svg",
     "static/media/downAngle.svg": "/static/media/downAngle.b46223d336096f028af18606c26e10fd.svg",
@@ -54,10 +59,10 @@
     "static/media/successNotification.svg": "/static/media/successNotification.32f9a33a82656f14896dd70d6b6356c9.svg",
     "static/media/checkmark.svg": "/static/media/checkmark.82b67373bc96ad542aed04168c2913c4.svg",
     "main.js.map": "/static/js/main.js.map",
-    "main.b4c5688e.css.map": "/static/css/main.b4c5688e.css.map"
+    "main.5d2c5e38.css.map": "/static/css/main.5d2c5e38.css.map"
   },
   "entrypoints": [
     "static/js/main.js",
-    "static/css/main.b4c5688e.css"
+    "static/css/main.5d2c5e38.css"
   ]
 }

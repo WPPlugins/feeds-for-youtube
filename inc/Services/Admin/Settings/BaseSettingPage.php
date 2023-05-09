@@ -80,7 +80,7 @@ abstract class BaseSettingPage extends ServiceProvider {
 			'manage_options',
 			SBY_SLUG . '-' . $this->menu_slug,
 			[$this, 'render'],
-			sby_is_pro() ? $this->menu_position : $this->menu_position_free_version
+			sby_is_pro() && !empty( Util::get_license_key() ) ? $this->menu_position : $this->menu_position_free_version
 		);
 	}
 
@@ -92,11 +92,11 @@ abstract class BaseSettingPage extends ServiceProvider {
 		return apply_filters( 'sby_localized_settings', [
 			'admin_url'           => admin_url(),
 			'ajax_handler'        => admin_url( 'admin-ajax.php' ),
-			'nonce'               => wp_create_nonce( 'sby_admin_nonce' ),
+			'nonce'               => wp_create_nonce( 'sby-admin' ),
 			'supportPageUrl'      => admin_url( 'admin.php?page=youtube-feed-support' ),
-			'settingsPageUrl'      => admin_url( 'admin.php?page=youtube-feed-settings' ),
+			'settingsPageUrl'     => admin_url( 'admin.php?page=youtube-feed-settings' ),
 			'builderUrl'          => admin_url( 'admin.php?page=sby-feed-builder' ),
-			'connectionURL'       => SBY_OAUTH_PROCESSOR_URL . admin_url( 'admin.php?page=youtube-feed-settings' ),
+			'connectionURL'       => Feed_Builder::oauth_connet_url(),
 			'manageLicense'       => 'https://smashballoon.com/account/downloads/?utm_campaign='. sby_utm_campaign() .'&utm_source=settings&utm_medium=manage-license',
 			'single_video_settings'  => SBY_CPT::get_sby_cpt_settings(),
 			'single_video_admin_url' => admin_url("admin.php?page=youtube-feed-settings#/single-videos"),
@@ -109,7 +109,9 @@ abstract class BaseSettingPage extends ServiceProvider {
 			'svgIcons'            => Feed_Builder::builder_svg_icons(),
 			'smashBalloonInfo'    => Feed_Builder::get_smashballoon_info(),
 			'assetsURL'          => SBY_PLUGIN_URL . 'frontend/build',
-			'notifications' => $this->get_notifications()
+			'notifications' => $this->get_notifications(),
+			'shouldShowPostGracePeriodNotice'	=> Util::expiredLicenseWithGracePeriodEnded(),
+			'isLicenseInactive'	=> empty( Util::get_license_key() ),
 		] );
 	}
 }

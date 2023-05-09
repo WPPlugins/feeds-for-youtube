@@ -1,4 +1,6 @@
-<div id="sbc-builder-app" class="sbc-fb-fs sbc-builder-app" :class="dismissLite == false || dismissLite == undefined ? 'sbc-builder-app-lite-dismiss' : '' " :data-app-loaded="appLoaded ? 'true' : 'false'" :data-app-customizer="iscustomizerScreen" :data-app-type="sbyIsPro ? 'pro' : 'free'">
+<div id="sbc-builder-app" class="sbc-fb-fs sbc-builder-app" :data-app-loaded="appLoaded ? 'true' : 'false'" :data-sby-pro="sbyIsPro ? 'true' : 'false'" :data-app-customizer="iscustomizerScreen"
+:class="{'sbc-builder-app-lite-dismiss' : dismissLite == false && (!sbyIsPro || sbyLicenseNoticeActive ), 'sw-feed-link-bar-present' : sw_feed, 'sby-customizer-screen': iscustomizerScreen}"
+>
 	<?php
 		$icons = \Smashballoon\Customizer\Feed_Builder::builder_svg_icons();
 		include_once CUSTOMIZER_ABSPATH . 'templates/sections/header.php';

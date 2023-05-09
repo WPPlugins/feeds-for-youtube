@@ -119,7 +119,9 @@ class AssetsService extends ServiceProvider {
 			'lightboxPlaceholderNarrow' => trailingslashit( SBY_PLUGIN_URL ) . 'img/lightbox-placeholder-narrow.png',
 			'autoplay' => $sby_settings['playvideo'] === 'automatically',
 			'semiEagerload' => $sby_settings['eagerload'],
-			'eagerload' => false
+			'eagerload' => false,
+			'nonce'	=> wp_create_nonce( 'sby_nonce' ),
+			'isPro'	=> sby_is_pro(),
 		);
 		//Pass option to JS file
 		wp_localize_script('sby_scripts', 'sbyOptions', $data );

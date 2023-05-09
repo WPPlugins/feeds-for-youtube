@@ -4,6 +4,7 @@
 
 body{
     --cl-orange: #FE544F;
+    --cl-orange-2: #D72C2C;
     --cl-dark:#2C324C;
     --error-red: #D72C2C;
     --customizer-blue: #0096CC;
@@ -57,8 +58,7 @@ body.overflow-hidden {
     overflow-y: hidden;
 }
 #wpcontent, 
-.feeds-for-youtube_page_sbc-feed-builder #wpcontent,
-.toplevel_page_sby-feed-builder #wpcontent {
+.feeds-for-youtube_page_sbc-feed-builder #wpcontent {
     padding-left: 0px;
 }
 
@@ -316,28 +316,15 @@ body.overflow-hidden {
     margin: 0;
     letter-spacing: 0;
 }
-#sbc-builder-app h3:not(#sb_youtube h3):not(.sb_youtube_header h3) {
-    font-style: normal;
-    font-weight: 600;
-    font-size: 24px;
-    line-height: 120%;
-    margin: 0 0 4px 0;
-    letter-spacing: 0;
-}
-
-#sbc-builder-app h4:not(#sb_youtube h5) {
-    font-style: normal;
-    font-weight: 600;
-    font-size: 18px;
-    line-height: 140%;
-    margin: 0 0 4px 0;
-    letter-spacing: 0;
-}
 .sbc-fb-feedtypes-pp-ctn h4 {
     font-size: 24px !important;
     margin-bottom: 28px !important;
 }
-
+.sb-small-p {
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 160%;
+}
 #sbc-builder-app .sb-small-p,
 #sbc-builder-app .sb-standard-p{
     font-style: normal;
@@ -713,7 +700,7 @@ Social Links
 }
 .sbc-extensions-popup[data-getext-view="social_wall"] .sbc-extpp-head,
 .sbc-extensions-popup[data-getext-view="socialwall"] .sbc-extpp-head  {
-    margin: 0 0 12px;
+    margin: 0;
     padding-top: 14px;
 }
 .sbc-extensions-popup[data-getext-view="social_wall"] .sbc-extpp-head h2,
@@ -729,6 +716,20 @@ Social Links
     flex-direction: column;
     padding-left: 40px;
 }
+.sbc-extpp-info .sbc-extpp-license-notice {
+    margin-bottom: 7px;
+}
+.sbc-extpp-info .sbc-extpp-license-notice span {
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 160%;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #FFFFFF;
+    background: #D72C2C;
+    border-radius: 2px;
+    padding: 2px 5px;
+}
 .sbc-extensions-popup[data-getext-view="social_wall"] .sbc-extpp-info,
 .sbc-extensions-popup[data-getext-view="socialwall"] .sbc-extpp-info {
     width: 40%;
@@ -741,8 +742,8 @@ Social Links
     box-sizing: border-box;
     padding: 7px 11px;
 }
-.sbc-extensions-popup[data-getext-view="social_wall"] .sbc-extension-bullet-list, 
-.sbc-extensions-popup[data-getext-view="socialwall"] .sbc-extension-bullet-list {
+.sbc-extensions-popup[data-getext-view="social_wall"] .ctf-extension-bullet-list, 
+.sbc-extensions-popup[data-getext-view="socialwall"] .ctf-extension-bullet-list {
     grid-template-columns: 33% 33% 33%;
 }
 #ctf-builder-app .sbc-extensions-popup[data-getext-view="social_wall"] .sbc-extpp-head,
@@ -812,7 +813,7 @@ Social Links
     padding: 20px 40px;
     background: #fff;
 }
-.sbc-extension-bullet-list {
+.ctf-extension-bullet-list {
     display: grid;
     grid-template-columns: 33% 33% 33%;
     grid-column-gap: 2%;
@@ -1014,12 +1015,17 @@ Social Links
     color: #fff !important;
     display: inline-block;
     background: var(--cl-orange);
-    padding: 5px 8px;
+    padding: 4px 6px;
     font-size: 11px;
     line-height: 1em !important;
     border-radius: 4px;
     -webkit-transform: translateX(5px) translateY(-4px);
     transform: translateX(8px) translateY(-2px);
+    text-transform: uppercase;
+    font-weight: 700;
+}
+.sb-breadcrumb-pro-label.sby-license-inactive {
+    background: var(--cl-orange-2);
 }
 .sbc-feedtypes-desc {
     font-size: 14px;
@@ -1125,6 +1131,9 @@ Social Links
     flex: 1 1 auto;
     padding: 0 20px 0 0 ;
     padding-right: 50px;
+}
+.sbc-feedtype-el-info span svg {
+    margin-left: 6px;
 }
 .sbc-advanced-feedtypes .sbc-feedtype-el-info .sb-caption {
     display: none;
@@ -1995,14 +2004,6 @@ body.folded .sb-customizer-sidebar{
     line-height: 1.5em;
     color: #434960;
 }
-.sbc_hide_toggle .sb-control-checkbox {
-    display: none;
-}
-.sb-customizer-sidebar-header span a {
-    font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 1px;
-}
 .sb-customizer-ctrl-link{
     text-decoration: underline!important;
 }
@@ -2028,6 +2029,10 @@ Controls Style
     color: #141B38;
     padding: 15px 20px;
 }
+.sb-control-elem-ctn.enable-subscriber-link .sb-control-elem-description {
+    padding-left: 46px;
+    font-size: 12px;
+}
 .sb-control-elem-ctn[data-stacked="true"]{
     padding: 5px 20px;
 }
@@ -2047,11 +2052,6 @@ Controls Style
     width: 14px;
     height: 14px;
     z-index: 3;
-}
-.sb-control-elem-ctn.sbc_hide_toggle .sb-control-checkboxsection-btn {
-    margin-top: 4px;
-    width: 12px;
-    height: 12px;
 }
 .sb-control-elem-ctn.sbc_hide_toggle .sb-control-checkboxsection-btn {
     margin-top: 4px;
@@ -2210,8 +2210,9 @@ Controls Style
     float: left;
     margin-top: 4px;
 }
-.sb-control-elem-ctn[data-heading="strong"] .sb-control-elem-heading{
-    font-weight: 500!important;
+.sb-control-elem-ctn[data-heading="strong"] .sb-control-elem-heading,
+.sb-control-elem-ctn[data-heading="strong"] .enable-subscriber-link + .sb-control-elem-output .sb-control-label {
+    font-weight: 500 !important;
 }
 .sb-control-elem-heading[data-underline="true"]{
     text-decoration: underline;
@@ -2598,7 +2599,7 @@ Controls Style
     -webkit-transform: rotate(-45deg);
     transform: rotate(-45deg);
 }
-.sbc-builder-app:not([data-app-type="free"]) .sb-control-elem-ctn[data-type="checkboxsection"] .sb-control-checkbox-ctn[data-disabled="true"] .sb-control-label {
+.sb-control-elem-ctn[data-type="checkboxsection"] .sb-control-checkbox-ctn[data-disabled="true"] .sb-control-label {
     color: #8C8F9A;
 }
 .sbc_hide_toggle .sb-control-checkbox{
@@ -3028,6 +3029,10 @@ Welcome Screen Empty State
     color: inherit;
 }
 
+#sbc-builder-app .sb_youtube_header h3 {
+    font-size: 16px;
+}
+
 .sbc-fb-tltp-elem {
     position: absolute;
     color: #fff;
@@ -3106,16 +3111,70 @@ Welcome Screen Empty State
     justify-content: space-between;
     color: white;
     align-items: center;
-    margin-top: 40px;
+    margin: 33px 0px 23px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.21);
+    padding-bottom: 24px;
+}
+.sbc-lb-video-header.no-subscribe-bar {
+    justify-content: flex-end;
+    margin: 0;
+    border-bottom: 0px solid rgba(255, 255, 255, 0.21);
+    padding-bottom: 0px;
+}
+.sbc-lb-video-header.no-subscribe-bar svg {
+    transform: translate(0px, 30px);
+}
+.sbc-lb-video-header-left {
+    width: 490px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.sbc-channel-subscribe-btn button {
+    background: #ED4944;
+    box-shadow: 0px 2px 5px rgba(60, 66, 87, 0.12), 0px 1px 1px rgba(0, 0, 0, 0.08), inset 0px -1px 1px rgba(0, 0, 0, 0.12);
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    color: #FFFFFF;
+    padding: 7px 8px;
+    border: none;
+    gap: 4px;
+    cursor: pointer;
+    transition: all .2s ease-in;
+}
+.sbc-channel-subscribe-btn button:hover {
+    filter: brightness(93%);
 }
 
 .sbc-lb-video-header .sbc-channel-info {
     display: flex;
     justify-content: space-between;
     color: white;
-    align-items: center;
+    align-items: flex-start;
     gap: 10px;
+    line-height: 1.2 !important;
 }
+.sbc-lb-video-header .sbc-channel-info .video-title {
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 150%;
+}
+.sbc-lb-video-header .sbc-channel-info .sbc-channel-name {
+    display: flex;
+    flex-direction: column;
+    align-items: baseline;
+}
+.sbc-lb-video-header .sbc-channel-info .sbc-subscriber-count {
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 14px;
+    letter-spacing: 0.02em;
+    color: #CED0D9;
+}
+
 
 .sbc-lb-video-description p {
     font-style: normal;
@@ -3180,6 +3239,9 @@ Welcome Screen Empty State
     border-radius: 2px;
     overflow-y: auto;
     max-height: 80vh;
+}
+.sbc-popup-inside.sbc-extpp-license-expired-border {
+    border-top: 5px solid #D72C2C;
 }
 .sbc-feedtemplates-popup {
     width: 1172px;
@@ -3317,7 +3379,7 @@ Welcome Screen Empty State
     padding: 23px 25px 0;
     margin-bottom: 0;
 }
-#sbc-builder-app h3:not(#sb_instagram h3):not(.sb_instagram_header h3) {
+#sbc-builder-app h3 {
     font-style: normal;
     font-weight: 600;
     font-size: 24px;
@@ -3325,15 +3387,7 @@ Welcome Screen Empty State
     margin: 0 0 4px 0;
     letter-spacing: 0;
 }
-#sbc-builder-app h4:not(#sb_instagram h5) {
-    font-style: normal;
-    font-weight: 600;
-    font-size: 18px;
-    line-height: 140%;
-    margin: 0 0 4px 0;
-    letter-spacing: 0;
-}
-#sbc-builder-app h4:not(#sb_instagram h5) {
+#sbc-builder-app h4 {
     font-style: normal;
     font-weight: 600;
     font-size: 18px;
@@ -4289,19 +4343,8 @@ Feed Instance Popup
         padding-left: 15px;
     }
 
-    .sbc-feedtemplates.sby-free-style .sbc-feedtemplates-list {
-        grid-template-columns: 100%;
-    }
-    .sbc-customizer-feedtypes-list .sbc-feedtype-el {
-        flex-direction: revert;
-    }
     /* Feed Creation Flow */
-    .sbc-extpp-lite-btn {
-        font-size: 12px;
-    }
-    .sbc-extension-bullet-list {
-        grid-template-columns: 100%;
-    }
+
     .sbc-slctfd-action {
         width: 100%;
     }
@@ -4337,10 +4380,10 @@ Feed Instance Popup
     .sbc-select-template-content > p {
         width: auto;
     }
-    .sbc-extensions-popup .sbc-extpp-head {
+    .sbc-extensions-popup[data-getext-view="socialwall"] .sbc-extpp-head {
         padding-top: 35px;
     }
-    .sbc-extensions-popup .sbc-extpp-info {
+    .sbc-extensions-popup[data-getext-view="socialwall"] .sbc-extpp-info {
         width: 100%;
         padding: 0 15px;
         box-sizing: border-box;
@@ -4355,14 +4398,90 @@ Feed Instance Popup
     .sbc-extpp-bottom {
         padding: 20px;
     }
-    .sbc-extensions-popup[data-getext-view="socialwall"] .sbc-extension-bullet-list {
+    .sbc-extensions-popup[data-getext-view="socialwall"] .ctf-extension-bullet-list {
         grid-template-columns: 100%;
     }
+}
 
-    .sbc-advanced-feedtypes {
-        padding: 22px 20px 0;
-    }
-    .sbc-advanced-feedtypes .sbc-feedtype-el {
-        flex-direction: revert;
-    }
+
+
+/* Social Wall feed link bar styles */
+.sby-sw-feed-link-bar {
+    background: #434960;
+    text-align: center;
+    padding: 3px;
+}
+.sby-sw-feed-link-bar .sby-sw-feed-link-bar-message {
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 160%;
+    color: #FFFFFF;
+}
+.sby-sw-feed-link-bar  a {
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 160%;
+    text-decoration-line: underline;
+    color: #FFFFFF;
+    margin-left: 20px;
+    transition: all .2s ease;
+}
+.sby-sw-feed-link-bar  a:hover {
+    color: #D0D1D7;
+}
+
+/* Social wall feed link bar styles for the customizer */
+.sw-feed-link-bar-present.sby-customizer-screen:not(.sbc-builder-app-lite-dismiss) .sby-sw-feed-link-bar{
+    background: #468737;
+    position: fixed;
+    top: 32px;
+    width: calc(100% - 160px);
+    right: 0;
+    z-index: 99;
+}
+.sw-feed-link-bar-present.sby-customizer-screen:not(.sbc-builder-app-lite-dismiss) .sbc-yt-header {
+    top: 60px;
+}
+.sw-feed-link-bar-present.sby-customizer-screen:not(.sbc-builder-app-lite-dismiss) .sb-customizer-sidebar {
+    top: 125px;
+}
+.sw-feed-link-bar-present.sby-customizer-screen:not(.sbc-builder-app-lite-dismiss) .sb-customizer-preview {
+    margin-top: 92px;
+}
+
+/* Social Wall feed link bar styles for the customizer also when lite app dismiss or upgrade to pro bar present at the same time*/
+.sbc-builder-app-lite-dismiss.sw-feed-link-bar-present.sby-customizer-screen .sby-sw-feed-link-bar{
+    background: #468737;
+    position: fixed;
+    top: 64px;
+    width: calc(100% - 160px);
+    right: 0;
+    z-index: 99;
+}
+.sbc-builder-app-lite-dismiss.sw-feed-link-bar-present.sby-customizer-screen .sbc-yt-header {
+    top: 92px;
+}
+.sbc-builder-app-lite-dismiss.sw-feed-link-bar-present.sby-customizer-screen .sb-customizer-sidebar {
+    top: 156px;
+}
+.sbc-builder-app-lite-dismiss.sw-feed-link-bar-present.sby-customizer-screen .sb-customizer-preview {
+    margin-top: 128px;
+}
+
+
+.sby_layout_list .sby_item:not(:first-child) .sby-player-info .sby-channel-info-bar {
+    display: none;
+}
+
+[data-sby-pro="false"] .sbc-lb-video-header .sbc-lb-video-header-left {
+    display: none;
+}
+[data-sby-pro="false"] .sbc-lb-video-header {
+    justify-content: flex-end;
+    margin: 33px 0px 0px;
+    border-bottom: 0px solid transparent;
+    padding-bottom: 0px;
+}
+[data-sby-pro="false"] .sbc-lb-video-description {
+    display: none;
 }

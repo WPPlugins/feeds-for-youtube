@@ -315,6 +315,8 @@ class SBY_Parse
 			return $channel_or_playlist_item_data['items'][0]['id'];
 		} elseif ( isset( $channel_or_playlist_item_data['snippet']['channelId'] ) ) {
 			return $channel_or_playlist_item_data['snippet']['channelId'];
+		} elseif ( isset( $channel_or_playlist_item_data['id'] ) ) {
+			return $channel_or_playlist_item_data['id'];
 		}
 		return '';
 	}

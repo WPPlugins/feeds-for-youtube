@@ -88,7 +88,6 @@ abstract class SB_Controls_Base
 		v-show="isControlShown(control)"
 		:class="control.class"
 		:data-child="control.child ? 'true' : false"
-		:class="control.class"
 		:data-separator="control.separator != undefined ? control.separator : 'none'"
 		:data-type="control.type" :data-layout="control.layout == undefined ? 'block' : 'half'"
 		:data-reverse="control.reverse != undefined ? 'true' : 'false'" :data-stacked="control.stacked ? 'true' : 'false'"

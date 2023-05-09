@@ -8,13 +8,18 @@
 namespace SmashBalloon\YouTubeFeed\Customizer\Tabs;
 
 use Smashballoon\Customizer\Tabs\Tab;
+use Smashballoon\Customizer\YouTube_License_Tier;
 
 class Settings_Tab extends Tab {
 	protected $id = 'settings';
 	protected $heading = "";
+	protected $license_tier_features;
 
 	public function __construct() {
 		$this->heading = __('Settings', 'feeds-for-youtube');
+		// init license tier
+		$license_tier = new YouTube_License_Tier;
+		$this->license_tier_features = $license_tier->tier_features();
 	}
 
 	/**
@@ -33,7 +38,7 @@ class Settings_Tab extends Tab {
 				'heading'  => __( 'Feed Type', 'feeds-for-youtube' ),
 				'icon'     => 'feedtype',
 				'controls' => $this->get_settings_feedtype_controls(),
-			),
+			),      
 			'settings_filters'           => array(
 				'heading'  => !sby_is_pro() ? __( 'Filters and Moderation', 'feeds-for-youtube' ) . '<span class="sb-breadcrumb-pro-label">PRO</span>' : __( 'Filters and Moderation', 'feeds-for-youtube' ),
 				'description' => sprintf( __('Hide one or more videos individually or with the help of Pro features. <a href="%s" target="_blank">Learn More</a>', 'feeds-for-youtube'), $learn_more ),
@@ -80,9 +85,9 @@ class Settings_Tab extends Tab {
 				'id'        => 'includewords',
 				'heading'   => __( 'Allowed Words or Hashtags', 'feeds-for-youtube' ),
 				'tooltip' 			=> __( 'Allowed Words or Hashtags', 'custom-facebook-feed' ),
-				'checkExtensionPopup' => sby_is_pro() ? null : 'advancedFilters',
+				'checkExtensionPopup' => sby_is_pro() && !sby_license_notices_active() && in_array('video_filtering', $this->license_tier_features) ? null : 'advancedFilters',
 				'placeholder' => __( 'Show videos containing these words or hashtags. Separate multiple words with comma, and include “#” for hashtags.', 'feeds-for-youtube' ),
-				'ajaxAction'    => 'feedFlyPreview'
+				'ajaxAction'    => 'filtersAndModeration'
 			),
 			array(
 				'type'      => 'textarea',
@@ -90,9 +95,9 @@ class Settings_Tab extends Tab {
 				'heading'   => __( 'Blocked Words or Hashtags', 'feeds-for-youtube' ),
 				'placeholder' => __( 'Hide videos containing these words or hashtags. Separate multiple words with comma, and include “#” for hashtags.', 'feeds-for-youtube' ),
 				'tooltip' 			=> __( 'Blocked Words or Hashtags', 'custom-facebook-feed' ),
-				'checkExtensionPopup' => sby_is_pro() ? null : 'advancedFilters',
+				'checkExtensionPopup' => sby_is_pro() && !sby_license_notices_active() && in_array('video_filtering', $this->license_tier_features) ? null : 'advancedFilters',
 				'separator' => 'bottom',
-				'ajaxAction'    => 'feedFlyPreview',
+				'ajaxAction'    => 'filtersAndModeration',
 			),
 			array(
 				'type'      => 'textarea',
@@ -100,7 +105,7 @@ class Settings_Tab extends Tab {
 				'heading'   => __( 'Hide specific Videos', 'feeds-for-youtube' ),
 				'tooltip' 			=> __( 'Hide specific Videos', 'custom-facebook-feed' ),
 				'placeholder' => __( 'Enter video IDs. Separate multiple IDs with comma', 'feeds-for-youtube' ),
-				'checkExtensionPopup' => sby_is_pro() ? null : 'advancedFilters',
+				'checkExtensionPopup' => sby_is_pro() && !sby_license_notices_active() && in_array('video_filtering', $this->license_tier_features) ? null : 'advancedFilters',
 				'ajaxAction'    => 'feedRefresh',
 			),
 		);

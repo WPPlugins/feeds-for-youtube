@@ -179,7 +179,7 @@
                 <div class="sbc-bld-ft-info sb-small-p">Includes all Smash Balloon plugins for one low price: Instagram, Facebook, Twitter, YouTube, and Social Wall</div>
             </div>
             <div class="sbc-bld-ft-action">
-                <a :href="aabUupgradeUrl" target="_blank" class="sb-button-standard sb-button-right-icon sb-button sbc-btn-grey">
+                <a href="https://smashballoon.com/all-access/?license_key=&amp;upgrade=true&amp;utm_campaign=instagram-pro&amp;utm_source=all-feeds&amp;utm_medium=footer-banner&amp;utm_content=learn-more" target="_blank" class="sb-button-standard sb-button-right-icon sb-button sbc-btn-grey">
                     Learn More
                     <svg width="7" height="10" viewBox="0 0 7 10" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M1.33336 0L0.15836 1.175L3.97503 5L0.15836 8.825L1.33336 10L6.33336 5L1.33336 0Z" fill="#141B38"></path>

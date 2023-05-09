@@ -9,12 +9,14 @@ use SmashBalloon\YouTubeFeed\SBY_Cron_Updater;
 use SmashBalloon\YouTubeFeed\Pro\SBY_Feed_Pro;
 use SmashBalloon\YouTubeFeed\SBY_Settings;
 use SmashBalloon\YouTubeFeed\SBY_Feed;
+use SmashBalloon\YouTubeFeed\SBY_Display_Elements; 
 
 class ShortcodeService extends ServiceProvider {
 
 	public function register() {
 		add_shortcode('youtube-feed', [$this, 'sby_youtube_feed']);
         add_filter('sby_render_shortcode', [$this, 'sby_youtube_feed'], 10, 2);
+		add_filter('do_shortcode_tag', [$this, 'check_cron_status'], 10, 4);
 	}
 
 	public function sby_youtube_feed( $atts = array(), $preview_settings = false ) {
@@ -50,7 +52,11 @@ class ShortcodeService extends ServiceProvider {
 			return $html;
 		}
 
-		$youtube_feed = new SBY_Feed( $transient_name );
+    	if ( sby_is_pro() ) {
+			$youtube_feed = new SBY_Feed_Pro( $transient_name );
+		} else {
+			$youtube_feed = new SBY_Feed( $transient_name );
+		}
 
 		if ( $settings['caching_type'] === 'background' ) {
 			$youtube_feed->add_report( 'background caching used' );
@@ -153,6 +159,79 @@ class ShortcodeService extends ServiceProvider {
 			$settings['customtemplates'] = $custom_template;
 		}
 
+		// Only return this for the feed customizer area when header data needed and set to true
+		if ( isset( $settings['customizer'] ) && $settings['customizer'] ) {
+			return array(
+				'header' => $this->parse_header_data( $youtube_feed->get_header_data() ),
+				'feedInitOutput' => $youtube_feed->get_the_feed_html( $settings, $atts, $youtube_feed_settings->get_feed_type_and_terms(), $youtube_feed_settings->get_connected_accounts_in_feed() ),
+			);
+		}
+
 		return $youtube_feed->get_the_feed_html( $settings, $atts, $youtube_feed_settings->get_feed_type_and_terms(), $youtube_feed_settings->get_connected_accounts_in_feed() );
+	}
+
+	public function parse_header_data( $data ) {
+		if ( !isset( $data['items'][0]['statistics'] ) ) {
+			return;	
+		}
+
+		$statistics = $data['items'][0]['statistics'];
+
+		$header_data = array(
+			'statistics' => array(
+				'viewCount' => SBY_Display_Elements::escaped_formatted_count_string( $statistics['viewCount'], __( 'Views', 'feeds-for-youtube' ) ),
+				'subscriberCount' => SBY_Display_Elements::escaped_formatted_count_string( $statistics['subscriberCount'], __( 'subscribers', 'feeds-for-youtube' ) ),
+				'videoCount' => SBY_Display_Elements::escaped_formatted_count_string( $statistics['videoCount'], __( 'Videos', 'feeds-for-youtube' ) ),
+			)
+		);
+
+		return $header_data;
+	}
+
+	/**
+	 * Hooks into do_shortcode_tag and runs only on youtube-feed shortcode
+	 * Forces cachetime attribute if the cron job next run is out of order.
+	 *
+	 * @param $output
+	 * @param $tag
+	 * @param $attributes
+	 * @param $m
+	 *
+	 * @return string
+	 */
+	public function check_cron_status( $output, $tag, $attributes, $m ) {
+		if ( $tag !== 'youtube-feed' ) {
+			return $output;
+		}
+
+		global $shortcode_tags;
+		$next_run = wp_next_scheduled('sby_feed_update');
+		$is_late  = false !== $next_run && $next_run < ( time() - 1800 );
+		if ( false === $next_run || $next_run < 0 || $is_late ) {
+			if(!is_array($attributes)) {
+				$attributes = [];
+			}
+
+			if ( empty( $attributes['caching_type'] ) ) {
+				$attributes['caching_type'] = 'page';
+				$attributes['cachetime'] = $this->get_cache_time();
+				$attributes['cache_time'] = $this->get_cache_time();
+			}
+			$content = isset( $m[5] ) ? $m[5] : null;
+			// clear the cron so it can refresh again
+			wp_clear_scheduled_hook( 'sby_feed_update' );
+			return $m[1] . call_user_func( $shortcode_tags[ $tag ], $attributes, $content, $tag ) . $m[6];
+		}
+
+		return $output;
+	}
+
+	private function get_cache_time() {
+		$schedule = wp_get_schedule( 'sby_feed_update' );
+		if($schedule === 'twicedaily') {
+			return 12 * 60;
+		}
+
+		return 30;
 	}
 }

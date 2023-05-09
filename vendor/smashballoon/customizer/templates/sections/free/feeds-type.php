@@ -14,7 +14,13 @@
 	</div>
 	
 	<div class="sbc-advanced-feedtypes sbc-fs">
-		<h4>{{selectFeedTypeScreen.feedTypeAdvancedHeading}}<span class="sb-breadcrumb-pro-label">PRO</span></h4>
+		<h4>
+			{{selectFeedTypeScreen.feedTypeAdvancedHeading}} 
+			<span class="sb-breadcrumb-pro-label" v-if="!sbyLicenseNoticeActive">PRO</span>
+			<span class="sb-breadcrumb-pro-label" v-if="sbyLicenseNoticeActive" :class="{'sby-license-inactive': sbyLicenseNoticeActive}">
+				{{ sbyLicenseInactiveState ? 'Inactive' : 'Expired' }}
+			</span>
+		</h4>
 		<div class="sbc-feedtypes-list">
 			<div class="sbc-feedtype-el" v-for="(feedTypeEl, feedTypeIn) in advancedFeedTypes" :data-active="selectedFeed == feedTypeEl.type && feedTypeEl.type != 'socialwall'" :data-type="feedTypeEl.type" @click.prevent.default="activateProExtPopup(feedTypeEl)">
 				<div class="sbc-feedtype-el-img sbc-fs" v-html="svgIcons[feedTypeEl.icon]" :data-feed-type="feedTypeEl.type"></div>

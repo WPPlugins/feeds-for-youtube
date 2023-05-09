@@ -46,7 +46,7 @@ class SB_Checkboxsection_Control extends \Smashballoon\Customizer\Controls\SB_Co
 			</div>
 			<strong>{{genericText.edit}}</strong>
 		</div>
-		<div class="sb-control-checkbox-ctn sbc-fb-fs" @click.prevent.default="control.disabled ? null : control.section ? switchNestedSection(control.section.id, control.section) : null" :data-disabled="control.disabled" :data-default-cursor="!control.section">
+		<div class="sb-control-checkbox-ctn sbc-fb-fs" @click.prevent.default="control.disabled ? null : control.section ? switchNestedSection(control.section.id, control.section) : null" :data-disabled="control.checkExtensionPopup != undefined ? false : control.disabled" :data-default-cursor="!control.section">
 			<div class="sb-control-checkbox-hover sb-tr-2"></div>
 			<div class="sb-control-checkbox" @click.stop.prevent.default="control.disabled ? activateAPIForm() : changeCheckboxSectionValue(control.id, control.value)" :data-active="checkboxSectionValueExists(control.id, control.value)"></div>
 			<div class="sbc-fb-fs" :data-active="checkboxSectionValueExists(control.id, control.value)">

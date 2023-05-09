@@ -7,7 +7,7 @@
          */
         do_action('sby_admin_notices');
     ?>
-
+    
 	<div class="sbc-yt-wlcm-header sbc-yt-fs">
 		<h2>{{welcomeScreen.mainHeading}}</h2>
         <div class="sb-positioning-wrap" >

@@ -4,6 +4,7 @@ namespace SmashBalloon\YouTubeFeed\Services\Admin;
 
 use Smashballoon\Customizer\Container;
 use Smashballoon\Customizer\Feed_Builder;
+use SmashBalloon\YouTubeFeed\Helpers\Util;
 use Smashballoon\Stubs\Services\ServiceProvider;
 use SmashBalloon\YouTubeFeed\Admin\SBY_Notifications;
 
@@ -51,13 +52,13 @@ class MenuService extends ServiceProvider {
 			0
 		);
 
-		if ( !sby_is_pro() ) {
+		if ( !sby_is_pro() || empty( Util::get_license_key() ) ) {
 			add_submenu_page(
 				SBY_MENU_SLUG,
 				__( 'Upgrade to Pro', 'feeds-for-youtube' ),
-				__( '<span class="sby_get_pro">Upgrade to Pro</span>', 'feeds-for-youtube' ),
+				__( '<span class="sby_get_pro">Try the Pro Demo</span>', 'feeds-for-youtube' ),
 				$cap,
-				'https://smashballoon.com/youtube-feed/?utm_campaign=youtube-free&utm_source=menu-link&utm_medium=upgrade-link&utm_content=UpgradeToPro',
+				'https://smashballoon.com/youtube-feed/demo/?utm_campaign=youtube-free&utm_source=menu-link&utm_medium=upgrade-link',
 				''
 			);
 		}

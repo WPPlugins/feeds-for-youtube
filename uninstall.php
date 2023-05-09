@@ -15,12 +15,18 @@ if ( ! $sby_preserve_settings ) {
 	wp_clear_scheduled_hook( 'sby_feed_update' );
 
 	// clean up options from the database
+	delete_option( 'sby_license_key' );
+	delete_option( 'sby_license_data' );
+	delete_option( 'sby_license_status' );
 	delete_option( 'sby_settings' );
 	delete_option( 'sby_cron_report' );
 	delete_option( 'sby_errors' );
 	delete_option( 'sby_ajax_status' );
 	delete_option( 'sby_db_version' );
 	delete_option( 'sby_statuses' );
+	delete_option( 'sby_channel_ids' );
+	delete_option( 'sby_check_license_api_when_expires' );
+	delete_option( 'sby_check_license_api_post_grace_period' );
 
 	delete_option( 'sby_rating_notice' );
 	delete_option( 'sby_notifications' );
@@ -80,6 +86,19 @@ if ( ! $sby_preserve_settings ) {
         DELETE
         FROM $table_name
         WHERE `option_name` LIKE ('%\_transient\_timeout\_\$sby\_%')
+        " );
+	$wpdb->query( "
+        DELETE
+        FROM $table_name
+        WHERE `option_name` LIKE '%~sby%'
+        " );
+
+	// Delete sby_onboarding data from usermeta table
+	$usermeta_table_name = $wpdb->prefix . "usermeta";
+	$wpdb->query( "
+        DELETE
+        FROM $usermeta_table_name
+        WHERE `meta_key` LIKE '%sby_onboarding%'
         " );
 
 	//delete image resizing related things

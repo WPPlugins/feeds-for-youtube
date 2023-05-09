@@ -39,7 +39,7 @@
                             <path d="M5.27203 0.94L4.33203 0L0.332031 4L4.33203 8L5.27203 7.06L2.2187 4L5.27203 0.94Z" fill="#434960"/>
                         </svg>{{customizerScreens.parentActiveSectionData.heading}}
                     </a>
-                    <a v-if="customizerScreens.parentActiveSection == 'lightbox_call_to_action' && nestedStylingSection.includes(customizerScreens.activeSection)" @click.prevent.default="backToPostElements()" class="sbi-child-breadcrumb">
+                    <a v-if="customizerScreens.parentActiveSection == 'customize_videos' && nestedStylingSection.includes(customizerScreens.activeSection)" @click.prevent.default="backToPostElements()" class="sbi-child-breadcrumb">
                         <svg width="6" height="8" viewBox="0 0 6 8" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M5.27203 0.94L4.33203 0L0.332031 4L4.33203 8L5.27203 7.06L2.2187 4L5.27203 0.94Z" fill="#434960"/>
                         </svg>Elements
@@ -78,7 +78,7 @@
                 </div>
                 <div class="sb-customizer-sidebar-sec-el sbc-yt-fs" v-if="customizerScreens.activeSectionData.nested_sections && ((nesetdSection.condition != undefined ? checkControlCondition(nesetdSection.condition) : false) || (nesetdSection.condition == undefined ))" v-for="(nesetdSection, nesetdSectionId) in customizerScreens.activeSectionData.nested_sections" @click.prevent.default="switchCustomizerSection(nesetdSectionId, nesetdSection, true)">
                     <div class="sb-customizer-sidebar-sec-el-icon" v-html="svgIcons[nesetdSection.icon]"></div>
-                    <strong v-html="nesetdSection.heading"></strong>
+                    <strong>{{nesetdSection.heading}}</strong>
                     <div class="sb-customizer-chevron">
                         <svg width="6" height="8" viewBox="0 0 6 8" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M1.66656 0L0.726562 0.94L3.7799 4L0.726562 7.06L1.66656 8L5.66656 4L1.66656 0Z" fill="#141B38"/>

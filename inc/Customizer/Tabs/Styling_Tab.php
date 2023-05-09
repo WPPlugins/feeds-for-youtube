@@ -156,6 +156,7 @@ class Styling_Tab{
 				'layout' 			=> 'half',
 				'strongHeading'		=> 'false',
 				'heading' 			=> __( 'Color', 'feeds-for-youtube' ),
+				'style'         => array( '[id^=sb_youtube_].sb_youtube .sby_ls_message_wrap .sby_ls_message' => 'background-color:{{value}} !important;' ),
 				'stacked'			=> 'true'
 			]
 		];
@@ -226,7 +227,8 @@ class Styling_Tab{
 					'12' => __( '25th July 2020, 17:30', 'feeds-for-youtube'),
 					'custom' => __( 'Custom', 'feeds-for-youtube'),
 				),
-				'default' => 'automatically'
+				'default' => 'automatically',
+				'ajaxAction'    => 'feedFlyPreview',
 			],
 			[
 				'type'          => 'text',
@@ -235,7 +237,8 @@ class Styling_Tab{
 				'conditionHide' => true,
 				'strongHeading' => 'false',
 				'stacked'       => 'true',
-				'placeholder'	=> 'Enter custom format (F j, Y g:i a)'
+				'placeholder'	=> 'Enter custom format (F j, Y g:i a)',
+				'ajaxAction'    => 'feedFlyPreview',
 			],
 			[
 				'type'          => 'checkbox',
@@ -300,8 +303,7 @@ class Styling_Tab{
 				'layout' 			=> 'half',
 				'strongHeading'		=> 'false',
 				'heading' 			=> __( 'Color', 'feeds-for-youtube' ),
-				'style'         => array( '[id^=sb_youtube_].sb_youtube 
-				' => 'color:{{value}}!important;' ),
+				'style'         => array( '[id^=sb_youtube_].sb_youtube .sby_caption_wrap.sby_item_caption_wrap .sby_caption' => 'color:{{value}}!important;' ),
 				'stacked'			=> 'true'
 			],
 		];

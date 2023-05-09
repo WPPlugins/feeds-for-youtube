@@ -14,7 +14,7 @@ class Feed_Saver
      *
      * @since 6.0
      */
-    public $insert_id;
+    private $insert_id;
     /**
      * @var array
      *

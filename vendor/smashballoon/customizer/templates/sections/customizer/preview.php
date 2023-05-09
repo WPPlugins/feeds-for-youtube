@@ -27,5 +27,5 @@
 			?>
         </div>
     </div>
-	<sby-dummy-lightbox-component :dummy-light-box-screen="dummyLightBoxScreen" :customizer-feed-data="customizerFeedData"></sby-dummy-lightbox-component>
+	<sby-dummy-lightbox-component :dummy-light-box-screen="dummyLightBoxScreen" :customizer-feed-data="customizerFeedData" :customizer-header-data="customizerHeaderData"></sby-dummy-lightbox-component>
 </div>

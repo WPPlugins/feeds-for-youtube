@@ -355,7 +355,6 @@ class SBY_Feed
 	 */
 	public function set_post_data_from_cache( $atts = array() ) {
 		$transient_data = get_transient( $this->regular_feed_transient_name );
-
 		$transient_data = json_decode( $transient_data, true );
 
 		if ( $transient_data ) {
@@ -913,6 +912,10 @@ class SBY_Feed
 
 			}
 
+			if ( sby_is_pro() ) {
+				// Make another API request to add video duration to existing videos
+				$new_post_sets = $this->add_video_duration( $type, $new_post_sets, $connected_account_for_term, $params );
+			}
 		}
 
 		if ( ! $one_successful_connection || ($one_api_request_delayed && empty( $new_post_sets )) ) {
@@ -933,6 +936,66 @@ class SBY_Feed
 		} else {
 			$this->next_pages = false;
 		}
+	}
+
+	/**
+	 * Add video durations to each videos
+	 * 
+	 * @since 2.1
+	 */
+	public function add_video_duration( $type, $posts, $connected_account_for_term, $params ) {
+		if ( count( $posts ) < 1 ) {
+			return $posts;
+		}
+		$videos_id = array();
+		if ( $type == 'single' ) {
+			return $posts;
+		}
+		if ( $type == 'channels' ||  $type == 'playlist' ) {
+			foreach( $posts[0] as $post ) {
+				$videos_id[] = $post['snippet']['resourceId']['videoId'];
+			}
+		}
+		if ( $type == 'search' ) {
+			foreach( $posts[0] as $post ) {
+				$videos_id[] = $post['id']['videoId'];
+			}
+		}
+		$params['ids'] = implode( '&id=', $videos_id );
+		$connection = $this->make_api_connection( $connected_account_for_term, 'videosDuration', $params );
+		$connection->connect();
+		$posts_with_duration = $connection->get_data();
+
+		$posts[0] = $this->marge_duration_data_to_original_posts( $posts[0], $posts_with_duration['items'], $type );
+		
+		return $posts;
+	}
+
+	/**
+	 * Merge duration data to orignal posts 
+	 * 
+	 * @since 2.1
+	 */
+	public function marge_duration_data_to_original_posts( $original_posts, $new_posts, $type ) {
+		// map over the origional posts and add video duration to contentDetails element
+		$updated_posts = array_map(function( $original_post ) use ($new_posts, $type) {
+			if ( $type == 'search' ) {
+				$original_post_video_id = isset( $original_post['id']['videoId'] ) ? $original_post['id']['videoId'] : null;
+			} else {
+				$original_post_video_id = isset( $original_post['contentDetails']['videoId'] ) ? $original_post['contentDetails']['videoId'] : null;
+			}
+			if ( $original_post_video_id ) {
+				foreach( $new_posts as $video ) {
+					if ( $video['id'] == $original_post_video_id ) {
+						$video_duration = isset( $video['contentDetails']['duration'] ) ? $video['contentDetails']['duration'] : null;
+						$original_post['snippet']['videoDuration'] = $video_duration;
+					}
+				}
+			}
+			return $original_post;
+		}, $original_posts );
+		
+		return $updated_posts;
 	}
 
 	public function add_remote_pageable_posts() {
@@ -1002,6 +1065,10 @@ class SBY_Feed
 	 * @since 1.0
 	 */
 	public function set_remote_header_data( $settings, $feed_types_and_terms, $connected_accounts_for_feed ) {
+		if ( count($feed_types_and_terms['channels']) > 1 ) {
+			$this->header_data = $this->process_multi_channel_header_data( $settings, $feed_types_and_terms, $connected_accounts_for_feed );
+			return;
+		}
 		$first_user = $this->get_first_user( $feed_types_and_terms, $settings );
 		$this->header_data = false;
 		$existing_channel_cache = $this->get_channel_cache( $first_user );
@@ -1057,6 +1124,75 @@ class SBY_Feed
 				}
 			}
 		}
+	}
+
+	/**
+	 * Process header data when a feed has multiple channel sources
+	 * 
+	 * @since 2.0.8
+	 */
+	public function process_multi_channel_header_data( $settings, $feed_types_and_terms, $connected_accounts_for_feed ) {
+		$multiple_header_data = array();
+		foreach( $feed_types_and_terms['channels'] as $channel ) {
+			if ( isset( $channel['term'] ) ) {
+				$channel_term = $channel['term'];
+				$existing_channel_cache = $this->get_channel_cache( $channel_term );
+
+				if ( $existing_channel_cache ) {
+					$this->channels_data[ $channel_term ] = $existing_channel_cache;
+					$this->add_report( 'header data for ' . $channel_term . ' exists in cache' );
+				}
+
+				if ( isset( $this->channels_data[ $channel_term ] ) && ! $this->is_pageable() ) {
+					$multiple_header_data[$channel_term] = $this->channels_data[ $channel_term ];
+				} elseif ( ! empty( $channel_term ) ) {
+					$connected_account_for_term = sby_get_first_connected_account();
+					if ( $connected_account_for_term['expires'] < time() + 5 ) {
+						$error_message = '<p><b>' . __( 'Reconnect to YouTube to show this feed.', 'feeds-for-youtube' ) . '</b></p>';
+						$error_message .= '<p>' . __( 'To create a new feed, first connect to YouTube using the "Connect to YouTube to Create a Feed" button on the settings page and connect any account.', SBY_TEXT_DOMAIN ) . '</p>';
+		
+						if ( current_user_can( 'manage_youtube_feed_options' ) ) {
+							$error_message .= '<a href="' . admin_url( 'admin.php?page=youtube-feed-settings' ) . '" target="blank" rel="noopener nofollow">' . __( 'Reconnect in the YouTube Feed Settings Area' ) . '</a>';
+						}
+						global $sby_posts_manager;
+		
+						$sby_posts_manager->add_frontend_error( 'accesstoken', $error_message );
+						$sby_posts_manager->add_error( 'accesstoken', array( 'Trying to connect a new account', $error_message ) );
+					} else {
+						$channel_params_type = strpos( $channel_term, 'UC' ) !== 0 ? 'channel_name' : 'channel_id';
+						$params[ $channel_params_type ] = $channel_term;
+						$connection = $this->make_api_connection( $connected_account_for_term, 'channels', $params );
+		
+						$connection->connect();
+						$this->add_report( 'api call made for header - ' . $channel_term );
+		
+						if ( ! $connection->is_wp_error() && ! $connection->is_youtube_error() ) {
+							$multiple_header_data[$channel_term] = $connection->get_data();
+							$channel_id = SBY_Parse::get_channel_id( $this->header_data );
+							$this->set_channel_cache( $channel_id, $this->header_data );
+							$this->channels_data[ $channel_id ] = $this->header_data;
+							$this->channels_data[ $channel_term ] = $this->header_data;
+		
+							if ( isset( $connected_accounts_for_feed[ $channel_term ]['local_avatar'] ) && $connected_accounts_for_feed[ $channel_term ]['local_avatar'] ) {
+								$upload = wp_upload_dir();
+								$resized_url = trailingslashit( $upload['baseurl'] ) . trailingslashit( SBY_UPLOADS_NAME );
+		
+								$full_file_name = $resized_url . $this->header_data['username']  . '.jpg';
+								$this->header_data['local_avatar'] = $full_file_name;
+							}
+						} else {
+							if ( $connection->is_wp_error() ) {
+								SBY_API_Connect::handle_wp_remote_get_error( $connection->get_wp_error() );
+							} else {
+								SBY_API_Connect::handle_youtube_error( $connection->get_data(), $connected_accounts_for_feed[ $channel_term ], 'header' );
+							}
+						}
+					}
+				}
+			} 
+		}
+
+		return $multiple_header_data;
 	}
 
 	/**
@@ -1232,12 +1368,12 @@ class SBY_Feed
 			$error_title = __( 'Error: No videos found.', 'feeds-for-youtube' );
 			$error_description = __( 'Make sure this is a valid channel ID and that the channel has videos available on youtube.com.', 'feeds-for-youtube' );
 
-		if ( ! $this->feed_exists( $settings['feed'] ) ) {
-			$error_title = sprintf( __( 'Error: No feed found with the ID %s.', 'feeds-for-youtube' ),
-				$settings['feed'] );
-			$error_description = __( 'Go to the All Feeds page and select an ID from an existing feed.',
-				'feeds-for-youtube' );
-		}
+			if ( ! $this->feed_exists( $settings['feed'] ) ) {
+				$error_title = sprintf( __( 'Error: No feed found with the ID %s.', 'feeds-for-youtube' ),
+					$settings['feed'] );
+				$error_description = __( 'Go to the All Feeds page and select an ID from an existing feed.',
+					'feeds-for-youtube' );
+			}
 
 			$sby_posts_manager->add_frontend_error( 'noposts', sprintf($error_template, $error_title, $error_description) );
 		}
@@ -1286,6 +1422,9 @@ class SBY_Feed
 			if ( $settings['disablemobile'] !== 'false' ) {
 				$classes[] = 'sby_disable_mobile';
 			}
+		}
+		if ( isset( $atts['classname'] ) ) {
+			$classes[] = $atts['classname'];
 		}
 
 		$additional_classes = '';
@@ -1337,7 +1476,7 @@ class SBY_Feed
 		     && Feed_Locator::should_do_ajax_locating( $this->regular_feed_transient_name, get_the_ID() ) ) {
 			$flags[] = 'locator';
 		}
-    if ( $settings['global_settings']['disablecdn'] ) {
+    	if ( $settings['global_settings']['disablecdn'] ) {
 			$flags[] = 'disablecdn';
 		}
 		if ( isset( $_GET['sb_debug'] ) ) {
@@ -1346,6 +1485,9 @@ class SBY_Feed
 
         if ( ! empty( $settings['allowcookies'] )
         && ( $settings['allowcookies'] == 'on' || $settings['allowcookies'] == 'true' || $settings['allowcookies'] == true) ) {
+			$flags[] = 'allowcookies';
+		}
+		if ( isset( $atts['allowcookies'] ) && $atts['allowcookies'] == true ) {
 			$flags[] = 'allowcookies';
 		}
 
@@ -1591,7 +1733,7 @@ class SBY_Feed
 	 * @since 1.0
 	 */
 	protected function posts_loop( $posts, $settings, $offset = 0 ) {
-
+		$header_data = $this->get_header_data();
 		$image_ids = array();
 		$post_index = $offset;
 		if ( ! isset( $settings['feed_id'] ) ) {

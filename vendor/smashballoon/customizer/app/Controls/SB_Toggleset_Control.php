@@ -38,10 +38,21 @@ class SB_Toggleset_Control extends \Smashballoon\Customizer\Controls\SB_Controls
     {
         ?>
 		<div class="sb-control-toggle-set-ctn sbc-fb-fs">
-			<div class="sb-control-toggle-elm sbc-fb-fs sb-tr-2" v-for="toggle in control.options" :data-active="<?php 
+			<div 
+				class="sb-control-toggle-elm sbc-fb-fs sb-tr-2" 
+				v-for="toggle in control.options" 
+				:data-active="<?php 
         echo $controlEditingTypeModel;
-        ?>[control.id] == toggle.value" @click.prevent.default="changeSettingValue(control.id,toggle.value, toggle.checkExtension != undefined ? checkExtensionActive(toggle.checkExtension) : true, control.ajaxAction != undefined ? control.ajaxAction : false)"  v-show="toggle.condition != undefined ? checkControlCondition(toggle.condition) : true" :data-disabled="toggle.checkExtension != undefined && !sbyIsPro ? !checkExtensionActive(toggle.checkExtension) : false">
-				<div class="sb-control-toggle-extension-cover" v-show="shouldShowTogglesetCover(toggle)" @click.prevent.default="togglesetExtPopup(toggle)"></div>
+        ?>[control.id] == toggle.value" 
+				@click.prevent.default="changeSettingValue(control.id,toggle.value, toggle.checkExtension != undefined ? checkExtensionActive(toggle.checkExtension) : true, control.ajaxAction != undefined ? control.ajaxAction : false)" 
+				v-show="toggle.condition != undefined ? checkControlCondition(toggle.condition) : true" 
+				:data-disabled="toggle.checkExtension != undefined && (sbyIsPro && sbyLicenseNoticeActive || !sbyIsPro) ? !checkExtensionActive(toggle.checkExtension) : false"
+			>
+				<div 
+					class="sb-control-toggle-extension-cover" 
+					v-show="shouldShowTogglesetCover(toggle)" 
+					@click.prevent.default="togglesetExtPopup(toggle)"
+				></div>
 				<div class="sb-control-toggle-deco sb-tr-1"></div>
 				<div class="sb-control-toggle-icon" v-if="toggle.icon" v-html="svgIcons[toggle.icon]"></div>
 				<div class="sb-control-label">{{toggle.label}}</div>

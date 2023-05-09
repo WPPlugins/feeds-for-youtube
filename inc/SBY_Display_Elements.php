@@ -79,6 +79,16 @@ class SBY_Display_Elements
 		$atts = self::print_element_attribute(
 			$customizer,
 			array(
+				'attr'        	=> 'data-card-boxshadow',
+				'vue_content' 	=> ' $parent.customizerFeedData.settings.enableboxshadow',
+				'php_condition' => $settings['enableboxshadow'] == true,
+				'php_content' 	=> $settings['enableboxshadow'],
+			)
+		);
+
+		$atts .= self::print_element_attribute(
+			$customizer,
+			array(
 				'attr'        	=> 'data-videostyle',
 				'vue_content' 	=> ' $parent.customizerFeedData.settings.videocardstyle',
 				'php_condition' => $settings['videocardstyle'] === 'boxed',
@@ -178,6 +188,9 @@ class SBY_Display_Elements
 				break;
 				case 'description':
 					return self::create_condition_show_vue( $customizer,  '$parent.valueIsEnabled($parent.customizerFeedData.settings.include.includes(\'description\'))');
+				break;
+				case 'duration':
+					return self::create_condition_show_vue( $customizer,  '$parent.valueIsEnabled($parent.customizerFeedData.settings.include.includes(\'duration\'))');
 				break;
 				case 'hover_title':
 					return self::create_condition_show_vue( $customizer,  '$parent.valueIsEnabled($parent.customizerFeedData.settings.hoverinclude.includes(\'title\'))');
@@ -922,7 +935,23 @@ class SBY_Display_Elements
 	}
 
 	/**
-	 * Load button data attributes
+	 * Subscribe link bar data attributes
+	 *
+	 * @param array $settings
+	 *
+	 * @return string
+	 *
+	 * @since 2.1
+	 */
+	public static function get_subscribe_bar_link_data_attributes( $settings ) {
+		if ( ! sby_doing_customizer( $settings ) ) {
+			return '';
+		}
+		return ' ' . self::display_vue_condition( 'enablesubscriberlink' );
+	}
+
+	/**
+	 * Subscribe button data attributes
 	 *
 	 * @param array $settings
 	 *
@@ -951,6 +980,20 @@ class SBY_Display_Elements
 			return '';
 		}
 		return ' v-show="$parent.shouldShowStandardHeader()"';
+	}
+
+	/**
+	 * Get subscribe button text
+	 * 
+	 * @since 2.1
+	 * 
+	 * @return string
+	 */
+	public static function get_subscribe_btn_text( $settings ) {
+		if ( sby_doing_customizer( $settings ) ) {
+			return '';
+		}
+		return isset( $settings['subscribetext'] ) ? $settings['subscribetext'] : '';
 	}
 
 	/**

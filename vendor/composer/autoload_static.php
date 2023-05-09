@@ -8,6 +8,7 @@ class ComposerStaticInit16190c9716d5de710cb9f2d881ca53b6
 {
     public static $files = array (
         'sb_ytf_bbf73f3db644d3dced353b837903e74c' => __DIR__ . '/..' . '/php-di/php-di/src/DI/functions.php',
+        'sb_ytf_b1eb330aa001ae4915f07005b4e993c2' => __DIR__ . '/..' . '/smashballoon/framework/Utilities/functions.php',
     );
 
     public static $prefixLengthsPsr4 = array (
@@ -15,6 +16,7 @@ class ComposerStaticInit16190c9716d5de710cb9f2d881ca53b6
         array (
             'Smashballoon\\Stubs\\' => 19,
             'Smashballoon\\Customizer\\' => 24,
+            'SmashBalloon\\YoutubeFeed\\Vendor\\Smashballoon\\Framework\\' => 55,
             'SmashBalloon\\YoutubeFeed\\Vendor\\Psr\\Container\\' => 46,
             'SmashBalloon\\YoutubeFeed\\Vendor\\PhpDocReader\\' => 45,
             'SmashBalloon\\YoutubeFeed\\Vendor\\Invoker\\' => 40,
@@ -32,6 +34,10 @@ class ComposerStaticInit16190c9716d5de710cb9f2d881ca53b6
         'Smashballoon\\Customizer\\' => 
         array (
             0 => __DIR__ . '/..' . '/smashballoon/customizer/app',
+        ),
+        'SmashBalloon\\YoutubeFeed\\Vendor\\Smashballoon\\Framework\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/smashballoon/framework',
         ),
         'SmashBalloon\\YoutubeFeed\\Vendor\\Psr\\Container\\' => 
         array (
