@@ -41,7 +41,7 @@
                 <input name="sby_usage_tracking_enable" type="checkbox" id="sby_usage_tracking_enable" <?php if( $sby_usage_tracking_enable ) echo "checked"; ?> />
                 <label for="sby_usage_tracking_enable"><?php _e('Yes', $text_domain); ?></label>
                 <a class="sbspf_tooltip_link" href="JavaScript:void(0);"><?php _e('What is usage tracking?', $text_domain ); ?></a>
-                <p class="sbspf_tooltip sbspf_more_info"><?php _e("Feeds for YouTube will record information and statistics about your site in order for the team at Smash Balloon to learn more about how our plugins are used. The plugin will never collect any sensitive information like access tokens, email addresses, or user information.", $text_domain ); ?> <a href='https://smashballoon.com/youtube-feed/docs/usage-tracking/' target='_blank'><?php _e("See here", $text_domain ); ?></a> <?php _e("for more information.", $text_domain ); ?></p>
+                <p class="sbspf_tooltip sbspf_more_info"><?php _e("Feeds for YouTube will record information and statistics about your site in order for the team at Smash Balloon to learn more about how our plugins are used. The plugin will never collect any sensitive information like access tokens, email addresses, or user information.", $text_domain ); ?> <a href='https://smashballoon.com/youtube-feed-old/docs-old/usage-tracking/' target='_blank'><?php _e("See here", $text_domain ); ?></a> <?php _e("for more information.", $text_domain ); ?></p>
             </td>
         </tr>
         </tbody>

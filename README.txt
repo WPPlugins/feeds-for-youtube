@@ -5,7 +5,7 @@ Support Website: http://smashballoon/youtube-feed/
 Tags: YouTube, YouTube feed, YouTube widget, YouTube channel, YouTube gallery
 Requires at least: 4.1
 Tested up to: 6.2
-Stable tag: 2.0.6
+Stable tag: 2.0.7
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -162,6 +162,10 @@ By default, the plugin retrieves new videos for your YouTube gallery once every 
 6. Embed your feed using a shortcode you can copy and paste after you are done creating
 
 == Changelog ==
+= 2.0.7 =
+* Fix: Fixed a broken link in the admin area.
+* Fix: Removed a CSS property causing a 404 error in some circumstances.
+
 = 2.0.6 =
 * Tweak: Connecting your YouTube account will now take you to connect.smashballoon.com first to improve the reliability of this process.
 * Fix: Fixed a separate rare PHP error "Uncaught Error: Class ‘Smashballoon\Customizer\Container’ not found".
