@@ -13,7 +13,12 @@ class SBY_API_Connect
 	 */
 	protected $response;
 
-	public function __construct( $connected_account_or_url = null, $endpoint = '', $params = array() ) {
+	/**
+	 * @var array
+	 */
+	private $args;
+
+	public function __construct( $connected_account_or_url = '', $endpoint = '', $params = array() ) {
 		if ( is_array( $connected_account_or_url ) && isset( $connected_account_or_url['access_token'] ) ) {
 			$this->set_url( $connected_account_or_url, $endpoint, $params );
 		} elseif ( is_array( $connected_account_or_url ) ) {
@@ -23,6 +28,7 @@ class SBY_API_Connect
 		} else {
 			$this->url = '';
 		}
+		$this->set_args();
 	}
 
 	public function get_data() {
@@ -53,8 +59,25 @@ class SBY_API_Connect
 		$this->url = $url;
 	}
 
+	public function set_args( $args = array() ) {
+		if ( empty( $args ) ) {
+			$this->args = array(
+				'timeout' => 60,
+				'headers' => array(
+					'referer' => home_url()
+				)
+			);
+		} else {
+			$this->args = $args;
+		}
+	}
+
 	public function get_url() {
 		return $this->url;
+	}
+
+	public function get_args() {
+		return $this->args;
 	}
 
 	public function is_wp_error() {
@@ -67,10 +90,7 @@ class SBY_API_Connect
 	}
 
 	public function connect() {
-		$args = array(
-			'timeout' => 60,
-		);
-		$response = wp_remote_get( esc_url_raw( $this->url ), $args );
+		$response = wp_remote_get( esc_url_raw( $this->url ), $this->get_args() );
 
 		if ( ! is_wp_error( $response ) ) {
 			// certain ways of representing the html for double quotes causes errors so replaced here.

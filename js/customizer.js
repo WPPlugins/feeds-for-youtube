@@ -20,6 +20,7 @@ SB_Customizer.initPromise = new Promise((resolve) => {
 			accessToken: ''
 		},
 		youtubeAccountConnectURL : sbc_builder.youtubeAccountConnectURL,
+		connectSiteParameters: sbc_builder.youtubeAccountConnectParameters,
 		prefilledChannelId: sbc_builder.prefilledChannelId,
 		dismissLite: sbc_builder.youtube_feed_dismiss_lite,
 		shouldShowFeedAPIForm : false,

@@ -128,6 +128,7 @@ class SettingsPage extends BaseSettingPage {
 		$settings['sbyIsPro'] = \sby_is_pro() ? true : false;
 		$settings['feeds']  = Container::getInstance()->get(Feed_Builder::class)->get_feed_list();
 		$settings['next_cron'] = $this->get_next_cron_schedule();
+		$settings['connect_site_parameters'] = sby_builder_pro()->oauth_connet_parameters();
 
 		return $settings;
 	}

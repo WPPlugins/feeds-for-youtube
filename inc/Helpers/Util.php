@@ -206,4 +206,100 @@ class Util {
 				self::is_license_grace_period_ended( true );
 	}
 
+	/**
+	 * Make API request to get channel ID from YouTube handle
+	 */
+	public static function get_channel_id_by_api_request( $url ) {
+		$api_register_url = SBY_API_URL . 'auth/register?url=' . get_home_url();
+		$api_url = SBY_API_URL . 'youtube/handle?channel_url=' . $url;
+
+		// Get Authorization Token
+		$request = wp_remote_post( $api_register_url );
+		if ( is_wp_error( $request ) ) {
+			return;
+		}
+
+		$response = json_decode( wp_remote_retrieve_body( $request ) );
+		if ( $response->success && empty( $response->token ) || ! $response->success && empty( $response->data->token ) ) {
+			error_log('returning due to empty token');
+			return;
+		}
+		if ( $response->success ) {
+			$api_token = $response->token;
+		} else {
+			$api_token = $response->data->token;
+		}
+
+		// Get Channel ID
+		$request = wp_remote_get( $api_url, array(
+			'headers' => array(
+				'Authorization' => 'Bearer ' . $api_token,
+			),
+		));
+		if ( is_wp_error( $request ) ) {
+			return;
+		}
+		$response = json_decode( wp_remote_retrieve_body( $request ) );
+
+		self::save_scraped_channel_id( $url, $response );
+
+		return $response->channel_id;
+	}
+
+	/**
+	 * Save scraped channel ID to database
+	 * 
+	 * @return void
+	 */
+	public static function save_scraped_channel_id( $url, $response ) {
+		$channel_ids = get_option( 'sby_scraped_channel_ids' );
+		$channel_ids = json_decode( $channel_ids, true );
+
+		if ( empty( $channel_ids ) ) {
+			$channel_ids = array();
+		}
+
+		// find the channel @handle from the channel string
+		$regex_pattern = '/@(\w+)/';
+		if ( preg_match($regex_pattern, $url, $matches ) ) {
+			$channel_handle = $matches[1];
+		}
+		if ( ! $channel_handle ) {
+			return;
+		}
+
+		$channel_ids[ '@' . strtolower($channel_handle) ] = $response->channel_id;
+		update_option( 'sby_scraped_channel_ids', json_encode( $channel_ids ) );
+	}
+
+	/**
+	 * Get channel ID from scraped channel IDs saved in the database
+	 * 
+	 * @return null|string
+	 */
+	public static function get_scraped_channel_id( $channel ) {
+		$channel_ids = get_option( 'sby_scraped_channel_ids' );
+		$channel_ids = json_decode( $channel_ids, true );
+		if ( empty( $channel_ids ) ) {
+			return;
+		}
+
+		$channel_id = '';
+
+		// find the channel @handle from the channel string
+		$regex_pattern = '/@(\w+)/';
+		if ( preg_match($regex_pattern, $channel, $matches ) ) {
+			$channel_handle = $matches[1];
+		}
+		if ( ! $channel_handle ) {
+			return;
+		}
+
+		if ( isset( $channel_ids[ '@' . strtolower($channel_handle) ] ) ) {
+			$channel_id = $channel_ids[ '@' . strtolower($channel_handle) ];
+		}
+
+		return $channel_id;
+	}
+
 }

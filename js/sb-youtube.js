@@ -1459,9 +1459,10 @@ if(!sby_js_exists) {
                         }
                     })
                 }).call(this);
+                window.sbyOptions.lightboxCreated = true;
             },
             createFeeds: function (args) {
-                if ( !sbyOptions.isAdmin ) {
+                if ( !sbyOptions.isAdmin && sbyOptions.lightboxCreated === undefined ) {
                     window.sby.createLightbox();
                 }
                 args.whenFeedsCreated(
@@ -2627,7 +2628,7 @@ if(!sby_js_exists) {
                         this.settings.consentGiven = (val === 'true');
                     }
                 } else if (typeof window.complianz !== 'undefined') { // Complianz by Really Simple Plugins
-                    this.settings.consentGiven = ( sbyCmplzGetCookie('cmplz_preferences') === 'allow' || jQuery('body').hasClass('cmplz-marketing') );
+                    this.settings.consentGiven = ( sbyCmplzGetCookie('cmplz_marketing') === 'allow' || jQuery('body').hasClass('cmplz-status-marketing') );
                 } else if (typeof window.Cookiebot !== "undefined") { // Cookiebot by Cybot A/S
                     this.settings.consentGiven = Cookiebot.consented;
                 } else if (typeof window.BorlabsCookie !== 'undefined') { // Borlabs Cookie by Borlabs
@@ -2927,7 +2928,7 @@ if(!sby_js_exists) {
                     if ($hoverCaption.length) {
                         var hoverCaptionText = short_text;
                         if (short_text !== captionText) {
-                            hoverCaptionText += '<span class="sby_more">'+ short_text +'...</span>';
+                            hoverCaptionText += '<span class="sby_more">...</span>';
                         }
                         $hoverCaption.html(hoverCaptionText);
                     }

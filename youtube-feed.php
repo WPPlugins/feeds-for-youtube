@@ -1,11 +1,11 @@
 <?php
 /*
 Plugin Name: Feeds for YouTube
-Plugin URI: http://smashballoon.com/youtube-feed
+Plugin URI: https://smashballoon.com/youtube-feed
 Description: The Feeds for YouTube plugin allows you to display customizable YouTube feeds from any YouTube channel.
-Version: 2.0.7
+Version: 2.1
 Author: Smash Balloon YouTube Team
-Author URI: http://smashballoon.com/
+Author URI: https://smashballoon.com/
 Text Domain: feeds-for-youtube
 */
 
@@ -32,7 +32,6 @@ use SmashBalloon\YouTubeFeed\Admin\SBY_Tracking;
 use SmashBalloon\YouTubeFeed\Blocks\SBY_Blocks;
 use SmashBalloon\YouTubeFeed\Customizer\ShortcodePreviewProvider;
 use SmashBalloon\YouTubeFeed\Feed_Locator;
-use SmashBalloon\YouTubeFeed\SBY_CPT;
 use SmashBalloon\YouTubeFeed\SBY_Cron_Updater;
 use SmashBalloon\YouTubeFeed\SBY_Posts_Manager;
 use SmashBalloon\YouTubeFeed\Services\ActivationService;
@@ -54,7 +53,7 @@ if ( ! defined( 'SBY_PLUGIN_EDD_NAME' ) ) {
     define( 'SBY_PLUGIN_EDD_NAME', 'YouTube Feed Pro Personal' );
 }
 if ( ! defined( 'SBYVER' ) ) {
-    define( 'SBYVER', '2.0.7' );
+    define( 'SBYVER', '2.1' );
 }
 if ( ! defined( 'SBY_DBVERSION' ) ) {
     define( 'SBY_DBVERSION', '2.0' );
@@ -65,6 +64,9 @@ if ( ! defined( 'SBY_BUILDER_DIR' ) ) {
 }
 if ( ! defined( 'SBY_BUILDER_URL' ) ) {
     define( 'SBY_BUILDER_URL', SBY_PLUGIN_URL . 'admin/builder/' );
+}
+if ( ! defined( 'SBY_API_URL' ) ) {
+	define( 'SBY_API_URL', 'https://reviews.smashballoon.com/api/v1.0/' );
 }
 
 // Setup customizer

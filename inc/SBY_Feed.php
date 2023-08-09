@@ -1065,7 +1065,7 @@ class SBY_Feed
 	 * @since 1.0
 	 */
 	public function set_remote_header_data( $settings, $feed_types_and_terms, $connected_accounts_for_feed ) {
-		if ( count($feed_types_and_terms['channels']) > 1 ) {
+		if ( is_array( $feed_types_and_terms['channels'] ) && count($feed_types_and_terms['channels']) > 1 ) {
 			$this->header_data = $this->process_multi_channel_header_data( $settings, $feed_types_and_terms, $connected_accounts_for_feed );
 			return;
 		}

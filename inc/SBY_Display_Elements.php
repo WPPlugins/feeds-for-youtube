@@ -3,7 +3,8 @@
 namespace SmashBalloon\YouTubeFeed;
 
 use SmashBalloon\YouTubeFeed\SBY_Parse;
-use \Smashballoon\Customizer\Feed_Builder;
+use SmashBalloon\YouTubeFeed\Pro\SBY_Parse_Pro;
+use Smashballoon\Customizer\Feed_Builder;
 
 class SBY_Display_Elements
 {
@@ -342,7 +343,7 @@ class SBY_Display_Elements
 
 		$scheduled_start_timestamp = SBY_Parse::get_scheduled_start_timestamp( $post, $misc_data );
 		$actual_start_timestamp = SBY_Parse::get_actual_start_timestamp( $post, $misc_data );
-		$actual_end_timestamp = SBY_Parse::get_actual_end_timestamp( $post, $misc_data );
+		$actual_end_timestamp = SBY_Parse_Pro::get_actual_end_timestamp( $post, $misc_data );
 
 		global $sby_settings;
 

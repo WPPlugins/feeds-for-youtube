@@ -1,9 +1,10 @@
 <?php
 
+declare (strict_types=1);
 namespace SmashBalloon\YoutubeFeed\Vendor\PhpDocReader;
 
 /**
- * @author Matthieu Napoli <matthieu@mnapoli.fr>
+ * We stumbled upon an invalid class/property/method annotation.
  */
 class AnnotationException extends \Exception
 {

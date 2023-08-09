@@ -2,14 +2,15 @@
 
 namespace SmashBalloon\YouTubeFeed\Services;
 
-use Smashballoon\Stubs\Services\ServiceProvider;
-use SmashBalloon\YouTubeFeed\Helpers\Util;
-use SmashBalloon\YouTubeFeed\Pro\SBY_Cron_Updater_Pro;
-use SmashBalloon\YouTubeFeed\SBY_Cron_Updater;
-use SmashBalloon\YouTubeFeed\Pro\SBY_Feed_Pro;
-use SmashBalloon\YouTubeFeed\SBY_Settings;
 use SmashBalloon\YouTubeFeed\SBY_Feed;
+use SmashBalloon\YouTubeFeed\SBY_Settings;
+use SmashBalloon\YouTubeFeed\Helpers\Util;
+use SmashBalloon\YouTubeFeed\Pro\SBY_Feed_Pro;
+use SmashBalloon\YouTubeFeed\SBY_Cron_Updater;
+use Smashballoon\Stubs\Services\ServiceProvider;
+use SmashBalloon\YouTubeFeed\Pro\SBY_Settings_Pro;
 use SmashBalloon\YouTubeFeed\SBY_Display_Elements; 
+use SmashBalloon\YouTubeFeed\Pro\SBY_Cron_Updater_Pro;
 
 class ShortcodeService extends ServiceProvider {
 
@@ -21,7 +22,8 @@ class ShortcodeService extends ServiceProvider {
 
 	public function sby_youtube_feed( $atts = array(), $preview_settings = false ) {
 		$database_settings = sby_get_database_settings();
-		$youtube_feed_settings = new SBY_Settings( $atts, $database_settings, $preview_settings );
+		$sby_settings_class = sby_is_pro() ? SBY_Settings_Pro::class : SBY_Settings::class;
+		$youtube_feed_settings = new $sby_settings_class( $atts, $database_settings, $preview_settings );
 		$youtube_feed_settings->set_feed_type_and_terms();
 		$youtube_feed_settings->set_transient_name();
 		$transient_name = $youtube_feed_settings->get_transient_name();

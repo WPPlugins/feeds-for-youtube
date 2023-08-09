@@ -3,7 +3,7 @@
 namespace SmashBalloon\YouTubeFeed\Services;
 
 use Smashballoon\Stubs\Services\ServiceProvider;
-use SmashBalloon\YouTubeFeed\SBY_CPT;
+use SmashBalloon\YouTubeFeed\Pro\SBY_CPT;
 use SmashBalloon\YouTubeFeed\SBY_Settings;
 use SmashBalloon\YouTubeFeed\Pro\SBY_Settings_Pro;
 use SmashBalloon\YouTubeFeed\Pro\SBY_Display_Elements_Pro;
@@ -399,8 +399,10 @@ class AdminAjaxService extends ServiceProvider {
 			foreach ( $posts as $post ) {
 				$vid_ids[] = SBY_Parse::get_video_id( $post );
 				$wp_post = new SBY_WP_Post( $post, $feed_id );
-				$sby_video_settings = SBY_CPT::get_sby_cpt_settings();
-				$wp_post->update_post( $sby_video_settings['post_status'] );
+				if ( sby_is_pro() ) {
+					$sby_video_settings = SBY_CPT::get_sby_cpt_settings();
+					$wp_post->update_post( $sby_video_settings['post_status'] );
+				}
 			}
 		}
 

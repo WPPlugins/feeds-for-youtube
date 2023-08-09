@@ -64,7 +64,7 @@ class SourcesService extends ServiceProvider {
 		}
 
 		$this->connect->set_url(null, null, ['username' => 'smashballoon'], $api_key);
-		$response = wp_remote_get($this->connect->get_url());
+		$response = wp_remote_get($this->connect->get_url(), $this->connect->get_args());
 
 		$this->api_verification_data->response = $response['response'];
 		$this->api_verification_data->data = json_decode($response['body']);

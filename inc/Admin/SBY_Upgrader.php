@@ -124,6 +124,9 @@ class SBY_Upgrader {
 
 		$remote_request_args = array(
 			'timeout' => '20',
+			'headers' => array(
+				'referer' => home_url(),
+			)
 		);
 
 		$response = wp_remote_get( $url, $remote_request_args );

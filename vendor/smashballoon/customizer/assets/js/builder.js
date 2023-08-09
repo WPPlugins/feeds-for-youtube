@@ -704,7 +704,12 @@ SB_Customizer.initPromise.then((customizer) => {
 						if ( self.sbyLicenseNoticeActive || ! self.hasFeature('feeds_templates') ) {
 							self.isCreateProcessGood = true;
 						} else {
-							self.switchScreen('selectedFeedSection', 'selectTemplate');
+							let sourceVerified = self.verifySource();
+							if ( sourceVerified ) {
+								self.switchScreen('selectedFeedSection', 'selectTemplate');
+							} else {
+								jQuery('.sbc-select-source-content ul').removeClass('highlight-rules').addClass('highlight-rules')
+							}
 						}
 					}
 					break;
@@ -716,6 +721,21 @@ SB_Customizer.initPromise.then((customizer) => {
 			}
 			if(self.isCreateProcessGood)
 				self.submitNewFeed();
+
+		},
+
+		verifySource : function() {
+			var self = this;
+			let feedType = self.selectedFeed;
+			let sourceURL = self.selectedFeedModel[self.selectedFeed];
+			var sourceVerified = true;
+			
+			const regex = /youtube\.com\/(channel|user|playlist|watch)/;
+			if (regex.test(sourceURL)) {
+				sourceVerified = false;
+			}
+
+			return sourceVerified;
 
 		},
 
@@ -1301,6 +1321,29 @@ SB_Customizer.initPromise.then((customizer) => {
 				case 'feedPreviewRender':
 					setTimeout(function(){
 					}, 150);
+					break;
+				case 'feedHandleFlyPreview':
+					self.loadingBar = true;
+					self.templateRender = false;
+					var previewFeedData = {
+						action : 'sby_feed_handle_saver_manager_fly_preview',
+						feedID : self.customizerFeedData.feed_info.id,
+						previewSettings : self.customizerFeedData.settings,
+						feedName : self.customizerFeedData.feed_info.feed_name,
+						feedType : self.customizerFeedData.settings.type,
+					};
+					self.ajaxPost(previewFeedData, function(_ref){
+						var data = _ref.data;
+						if( data !== false ){
+							self.updatedTimeStamp = new Date().getTime();
+							self.template = String("<div>"+data.feed_html+"</div>");
+							self.setShortcodeGlobalSettings(true);
+							self.customizerFeedData.settings = data.customizerDataSettings;
+							self.processNotification("previewUpdated");
+						}else{
+							self.processNotification("unkownError");
+						}
+					});
 					break;
 			}
 		},

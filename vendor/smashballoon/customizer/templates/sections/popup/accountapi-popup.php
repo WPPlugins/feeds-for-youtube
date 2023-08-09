@@ -20,7 +20,14 @@
                         <span v-html="svgIcons.plus" class="btn-icon"></span> 
                         {{apiKeyPopupScreen.btnOne}}
                     </button>
-                    <a class="sbc-btn sbc-btn-default sbc-popup-btn" :href="youtubeAccountConnectURL">{{apiKeyPopupScreen.btnTwo}}</a>
+                    <form :action="connectSiteParameters.connect_site_url" method="POST" class="sbs-popoup-account-connect">
+                        <input type="hidden" name="return_uri" :value="connectSiteParameters.return_uri">
+                        <input type="hidden" name="nonce" :value="connectSiteParameters.nonce">
+                        <input type="hidden" name="pro" :value="connectSiteParameters.pro">
+                        <input type="hidden" name="version" :value="connectSiteParameters.version">
+                        <input type="hidden" name="email" :value="connectSiteParameters.email" v-if="!connectSiteParameters.pro">
+                        <button type="submit" class="sbc-btn sbc-btn-default sbc-popup-btn">{{apiKeyPopupScreen.btnTwo}}</button>
+                    </form>
                     <a class="sbc-btn sbc-btn-default sbc-popup-btn sbc-manual-connect-btn" @click.prevent.default="showManualConnect()">{{apiKeyPopupScreen.btnThree}}</a>
                 </div>
                 <div class="sbc-api-form" v-if="shouldShowFeedAPIForm" :class="{'sbc-api-key-error': apiKeyError}">

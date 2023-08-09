@@ -74,7 +74,7 @@ class SB_Customview_Control extends \Smashballoon\Customizer\Controls\SB_Control
 				</div>
 				<div class="sb-control-feedtype-source-input cff-fb-fs">
 					<input class="sb-control-input" type="text" v-model="customizerFeedData.settings.channel">
-					<button class="sb-control-action-button sbc-btn sbc-btn-default" @click.prevent.default="customizerControlAjaxAction('feedFlyPreview')">
+					<button class="sb-control-action-button sbc-btn sbc-btn-default" @click.prevent.default="customizerControlAjaxAction('feedHandleFlyPreview')">
 						<span>{{genericText.update}}</span>
 					</button>
 				</div>
@@ -106,7 +106,7 @@ class SB_Customview_Control extends \Smashballoon\Customizer\Controls\SB_Control
 				</div>
 				<div class="sb-control-feedtype-source-input cff-fb-fs">
 					<input class="sb-control-input" type="text" v-model="customizerFeedData.settings.favorites">
-					<button class="sb-control-action-button sbc-btn sbc-btn-default" @click.prevent.default="customizerControlAjaxAction('feedFlyPreview')">
+					<button class="sb-control-action-button sbc-btn sbc-btn-default" @click.prevent.default="customizerControlAjaxAction('feedHandleFlyPreview')">
 						<span>{{genericText.update}}</span>
 					</button>
 				</div>
@@ -138,7 +138,7 @@ class SB_Customview_Control extends \Smashballoon\Customizer\Controls\SB_Control
 				</div>
 				<div class="sb-control-feedtype-source-input cff-fb-fs">
 					<input class="sb-control-input" type="text" v-model="customizerFeedData.settings.live">
-					<button class="sb-control-action-button sbc-btn sbc-btn-default" @click.prevent.default="customizerControlAjaxAction('feedFlyPreview')">
+					<button class="sb-control-action-button sbc-btn sbc-btn-default" @click.prevent.default="customizerControlAjaxAction('feedHandleFlyPreview')">
 						<span>{{genericText.update}}</span>
 					</button>
 				</div>

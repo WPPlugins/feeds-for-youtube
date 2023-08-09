@@ -173,7 +173,6 @@ abstract class License_Tier
     {
         $plan = '';
         $tier = (int) $license_data['item_id'];
-        $price_id = (int) $license_data['price_id'];
         if ($tier === $this->item_id_basic) {
             $plan = $this->license_tier_basic_name;
         }
@@ -183,9 +182,12 @@ abstract class License_Tier
         if ($tier === $this->item_id_elite) {
             $plan = $this->license_tier_elite_name;
         }
-        if ($tier === $this->item_id_basic && $price_id === 1) {
-            $plan = 'all_access';
-            $this->is_all_access = \true;
+        if (isset($license_data['price_id'])) {
+            $price_id = (int) $license_data['price_id'];
+            if ($tier === $this->item_id_basic && $price_id === 1) {
+                $plan = 'all_access';
+                $this->is_all_access = \true;
+            }
         }
         return $plan;
     }

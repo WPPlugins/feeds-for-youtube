@@ -12,6 +12,7 @@ use SmashBalloon\YouTubeFeed\Services\ShortcodeService;
 use SmashBalloon\YouTubeFeed\Customizer\DB;
 use Smashballoon\Customizer\Feed_Builder;
 use SmashBalloon\YouTubeFeed\SBY_Parse;
+use SmashBalloon\YouTubeFeed\Helpers\Util;
 
 class SBY_Feed_Saver_Manager {
 
@@ -24,6 +25,7 @@ class SBY_Feed_Saver_Manager {
 		add_action( 'wp_ajax_sby_feed_saver_manager_builder_update', array( 'SmashBalloon\YouTubeFeed\Builder\SBY_Feed_Saver_Manager', 'builder_update' ) );
 		add_action( 'wp_ajax_sby_feed_saver_manager_get_feed_list_page', array( 'SmashBalloon\YouTubeFeed\Builder\SBY_Feed_Saver_Manager', 'get_feed_list_page' ) );
 		add_action( 'wp_ajax_sby_feed_saver_manager_fly_preview', array( 'SmashBalloon\YouTubeFeed\Builder\SBY_Feed_Saver_Manager', 'feed_customizer_fly_preview' ) );
+		add_action( 'wp_ajax_sby_feed_handle_saver_manager_fly_preview', array( 'SmashBalloon\YouTubeFeed\Builder\SBY_Feed_Saver_Manager', 'feed_customizer_feed_handle_fly_preview' ) );
 		add_action( 'wp_ajax_sby_feed_saver_manager_clear_single_feed_cache', array( 'SmashBalloon\YouTubeFeed\Builder\SBY_Feed_Saver_Manager', 'clear_single_feed_cache' ) );
 		add_action( 'wp_ajax_sby_feed_saver_manager_duplicate_feed', array( 'SmashBalloon\YouTubeFeed\Builder\SBY_Feed_Saver_Manager', 'duplicate_feed' ) );
 		add_action( 'wp_ajax_sby_feed_saver_manager_delete_feeds', array( 'SmashBalloon\YouTubeFeed\Builder\SBY_Feed_Saver_Manager', 'delete_feed' ) );
@@ -76,13 +78,15 @@ class SBY_Feed_Saver_Manager {
 			$settings_data = SBY_Feed_Templates_Settings::get_feed_settings_by_feed_templates( $settings_data );
 		}
 
+		$selected_feed_model = isset( $settings_data['selectedFeedModel'] ) ? self::filter_feed_model_data($settings_data['selectedFeedModel'], $settings_data['feedtype']) : '';
+
 		//Check if New
 		if ( isset( $settings_data['new_insert'] ) && $settings_data['new_insert'] === 'true' && isset( $settings_data['feedtype'] ) ) {
 			$feedtype = sanitize_text_field( $settings_data['feedtype'] );
-			$feed_type_data = self::create_single_feed_type_data( $feedtype, $settings_data['selectedFeedModel'] );
+			$feed_type_data = self::create_single_feed_type_data( $feedtype, $selected_feed_model );
 			$settings_data = array_merge($feed_type_data, $settings_data);
 
-			$settings_data['feed_name'] =  self::create_feed_name( $settings_data['feedtype'], $settings_data['selectedFeedModel'] );
+			$settings_data['feed_name'] =  self::create_feed_name( $settings_data['feedtype'], $selected_feed_model );
 		}
 
 		unset( $settings_data['feedtype'] );
@@ -345,6 +349,53 @@ class SBY_Feed_Saver_Manager {
 	}
 
 	/**
+	 * Used to feed handle for preview screen
+	 * Returns Feed info or false!
+	 *
+	 * @since 2.0
+	 */
+	public static function feed_customizer_feed_handle_fly_preview() {
+		check_ajax_referer( 'sby-admin' , 'nonce');
+
+		if ( ! sby_current_user_can( 'manage_youtube_feed_options' ) ) {
+			wp_send_json_error();
+		}
+
+		if ( isset( $_POST['feedID'] ) && isset( $_POST['previewSettings'] ) ) {
+			$feed_id          = $_POST['feedID'];
+			$preview_settings = SBY_Parse::parse_quoted_string_as_boolean($_POST['previewSettings']);
+			$feed_name        = $_POST['feedName'];
+			$feed_type        = $_POST['feedType'];
+
+			$preview_settings = isset( $_POST['isFeedTemplatesPopup'] ) ? SBY_Feed_Templates_Settings::get_feed_settings_by_feed_templates( $preview_settings ) + $preview_settings : $preview_settings;
+			$preview_settings = self::filter_feed_model_data( $preview_settings, $feed_type );
+
+			$feed_saver = new SBY_Feed_Saver( $feed_id );
+			$feed_saver->set_feed_name( $feed_name );
+			$feed_saver->set_data( $preview_settings );
+
+			if ( isset( $_POST['clearCache'] ) && $_POST['clearCache'] == true ) {
+				sby_clear_cache();
+			}
+
+			$atts                = Feed_Builder::add_customizer_att(
+				array(
+					'feed'       => $feed_id,
+					'customizer' => true,
+				)
+			);
+
+			$shortcode = new ShortcodeService();
+			$feed_output = $shortcode->sby_youtube_feed($atts, $preview_settings);
+			$return['feed_html'] = $feed_output['feedInitOutput'];;
+			$return['customizerDataSettings'] = $preview_settings;
+
+			echo json_encode($return);
+		}
+		wp_die();
+	}
+
+	/**
 	 * Used in an AJAX call to duplicate a Feed
 	 * $_POST data.
 	 *
@@ -435,6 +486,49 @@ class SBY_Feed_Saver_Manager {
 		sby_clear_cache();
 		self::feed_customizer_fly_preview();
 		wp_die();
+	}
+
+	/**
+	 * Filter feed model data
+	 * 
+	 * @since 2.2
+	 */
+	public static function filter_feed_model_data( $feed_data, $feedtype ) {
+		if ( $feedtype == 'channel' ) {
+			$channel = $feed_data['channel'];
+		} else if ( $feedtype == 'favorites' ) {
+			$channel = $feed_data['favorites'];
+		} else if ( $feedtype == 'live' ) {
+			$channel = $feed_data['live'];
+		}
+
+		$channel_id = '';
+		$channel_url = '';
+		if ( (\str_contains ( $channel, 'https://' ) || \str_contains( $channel, 'http://' )) && \str_contains( $channel, '@' ) ) {
+			$channel_url = $channel;
+		} else if ( \str_contains( $channel, '@' ) ) {
+			$channel_url = 'https://www.youtube.com/' . $channel;
+		}
+		if ( $channel_url ) {
+			$scraped_channel_id = Util::get_scraped_channel_id( $channel );
+			if ( ! $scraped_channel_id ) {
+				$channel_id = Util::get_channel_id_by_api_request( $channel_url );
+			} else {
+				$channel_id = $scraped_channel_id;
+			}
+		} else {
+			$channel_id = $channel;
+		}
+
+		if ( $feedtype == 'channel' ) {
+			$feed_data['channel'] = $channel_id;
+		} else if ( $feedtype == 'favorites' ) {
+			$feed_data['favorites'] = $channel_id;
+		} else if ( $feedtype == 'live' ) {
+			$feed_data['live'] = $channel_id;
+		}
+
+		return $feed_data;
 	}
 
 	/**

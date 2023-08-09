@@ -7,7 +7,7 @@ use Smashballoon\Stubs\Services\ServiceProvider;
 use SmashBalloon\YouTubeFeed\Admin\SBY_Notifications;
 use SmashBalloon\YouTubeFeed\Container;
 use SmashBalloon\YouTubeFeed\Helpers\Util;
-use SmashBalloon\YouTubeFeed\SBY_CPT;
+use SmashBalloon\YouTubeFeed\Pro\SBY_CPT;
 use SmashBalloon\YouTubeFeed\SBY_View;
 
 abstract class BaseSettingPage extends ServiceProvider {
@@ -98,7 +98,7 @@ abstract class BaseSettingPage extends ServiceProvider {
 			'builderUrl'          => admin_url( 'admin.php?page=sby-feed-builder' ),
 			'connectionURL'       => Feed_Builder::oauth_connet_url(),
 			'manageLicense'       => 'https://smashballoon.com/account/downloads/?utm_campaign='. sby_utm_campaign() .'&utm_source=settings&utm_medium=manage-license',
-			'single_video_settings'  => SBY_CPT::get_sby_cpt_settings(),
+			'single_video_settings'  => sby_is_pro() ? SBY_CPT::get_sby_cpt_settings() : [],
 			'single_video_admin_url' => admin_url("admin.php?page=youtube-feed-settings#/single-videos"),
 			'pluginItemName'      => SBY_PLUGIN_EDD_NAME,
 			'licenseType'         => 'pro',

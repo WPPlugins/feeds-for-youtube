@@ -1307,6 +1307,15 @@ Social Links
     cursor: pointer;
 }
 
+.sbc-select-source-content ul.highlight-rules .sbc-list-highlight {
+    animation: hightlightRulesSection 1s;
+}
+
+@keyframes hightlightRulesSection {
+    from {background: #fe545085;}
+    to {background: #fff7e5}
+}
+
 /* Feed template screen */
 .sbc-select-template-content {
     padding: 28px 40px;
@@ -3898,7 +3907,9 @@ Welcome Screen Empty State
     display: none;
 }
 
-
+.sbc-popup-content .sbs-popoup-account-connect button[type=submit] {
+    width: 100%;
+}
 
 .sbc-fb-onbrd-tltp-elem[data-active="false"]{
     display: none;
