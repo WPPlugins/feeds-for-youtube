@@ -1498,7 +1498,7 @@ class SBY_Feed
 				$other_atts .= ' data-sby-flags="' . implode(',', $flags ) . '"';
 			}
 		}
-		$other_atts .= ' data-postid="' . get_the_ID() . '"';
+		$other_atts .= ' data-postid="' . esc_attr( get_the_ID() ) . '"';
 		if ( $settings['layout'] === 'grid' || $settings['layout'] === 'carousel' ) {
 			$other_atts .= ' data-sby-supports-lightbox="1"';
 		}

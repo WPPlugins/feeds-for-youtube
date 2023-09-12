@@ -875,10 +875,10 @@ abstract class SBY_Admin_Abstract {
 			} elseif ( is_array( $val ) ) {
 				$updated_options[ $key ] = array();
 				foreach ( $val as $key2 => $val2 ) {
-					$updated_options[ $key ][ $key2 ] = sanitize_text_field( $val2 );
+					$updated_options[ $key ][ $key2 ] = sanitize_text_field( wp_unslash( $val2 ) );
 				}
 			} else {
-				$updated_options[ $key ] = sanitize_text_field( $val );
+				$updated_options[ $key ] = sanitize_text_field( wp_unslash( $val ) );
 			}
 		}
 

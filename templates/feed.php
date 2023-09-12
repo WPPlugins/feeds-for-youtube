@@ -39,7 +39,7 @@ if ( $settings['showheader'] && ! empty( $posts ) && $settings['headeroutside'] 
 	data-nummobile="<?php echo esc_attr( $nummobile_setting ); ?>" 
 	<?php $header_data ? printf( 'data-channel-subscribers="%s"', esc_attr( $subscriber_count_with_text ) ) : ''; ?>
 	data-subscribe-btn="<?php echo esc_attr( $settings['enablesubscriberlink'] ); ?>" 
-	data-subscribe-btn-text="<?php echo SBY_Display_Elements::get_subscribe_btn_text( $settings ); ?>" 
+	data-subscribe-btn-text="<?php echo esc_attr( SBY_Display_Elements::get_subscribe_btn_text( $settings ) ); ?>"
 	<?php echo $other_atts . $feed_styles; ?> 
 	<?php echo $sby_main_atts ?> 
 >

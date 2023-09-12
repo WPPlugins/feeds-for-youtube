@@ -5,7 +5,7 @@ Support Website: http://smashballoon/youtube-feed/
 Tags: YouTube, YouTube feed, YouTube widget, YouTube channel, YouTube gallery
 Requires at least: 4.1
 Tested up to: 6.3
-Stable tag: 2.1.1
+Stable tag: 2.1.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -162,8 +162,11 @@ By default, the plugin retrieves new videos for your YouTube gallery once every 
 6. Embed your feed using a shortcode you can copy and paste after you are done creating
 
 == Changelog ==
-= 2.1.1 =
+= 2.1.2 =
 * Fix: Plugin hardening.
+* Fix: Fixed slashes being added to some text based settings.
+
+= 2.1.1 =
 * Fix: Removed unused files in the "templates" folder.
 * Fix: Fixed a deprecation notice in PHP 8.1+ "strpos(): Passing null to parameter #1 ($haystack) of type string is deprecated"
 * Fix: Custom text that included single quotes would show with slashes on the front-end of the feed.
