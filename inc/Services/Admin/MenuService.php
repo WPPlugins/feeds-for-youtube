@@ -107,7 +107,7 @@ class MenuService extends ServiceProvider {
 			$notice_bubble = ' <span class="sby-notice-alert"><span>' . count( $notifications ) . '</span></span>';
 		}
 
-		if ( sby_is_pro_version() && empty( Util::get_license_key() ) || Util::is_license_expired() ) {
+		if ( sby_is_pro() && empty( Util::get_license_key() ) || Util::is_license_expired() ) {
 			$notice_bubble = ' <span class="sby-notice-alert"><span>1</span></span>';
 		}
 

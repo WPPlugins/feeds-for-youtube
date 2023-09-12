@@ -218,7 +218,6 @@ class Util {
 		if ( is_wp_error( $request ) ) {
 			return;
 		}
-
 		$response = json_decode( wp_remote_retrieve_body( $request ) );
 		if ( $response->success && empty( $response->token ) || ! $response->success && empty( $response->data->token ) ) {
 			error_log('returning due to empty token');
@@ -241,18 +240,18 @@ class Util {
 		}
 		$response = json_decode( wp_remote_retrieve_body( $request ) );
 
-		self::save_scraped_channel_id( $url, $response );
+		self::cache_saved_channel_id( $url, $response );
 
 		return $response->channel_id;
 	}
 
 	/**
-	 * Save scraped channel ID to database
+	 * Cache saved channel ID to database
 	 * 
 	 * @return void
 	 */
-	public static function save_scraped_channel_id( $url, $response ) {
-		$channel_ids = get_option( 'sby_scraped_channel_ids' );
+	public static function cache_saved_channel_id( $url, $response ) {
+		$channel_ids = get_option( 'sby_saved_channel_ids' );
 		$channel_ids = json_decode( $channel_ids, true );
 
 		if ( empty( $channel_ids ) ) {
@@ -269,16 +268,16 @@ class Util {
 		}
 
 		$channel_ids[ '@' . strtolower($channel_handle) ] = $response->channel_id;
-		update_option( 'sby_scraped_channel_ids', json_encode( $channel_ids ) );
+		update_option( 'sby_saved_channel_ids', json_encode( $channel_ids ) );
 	}
 
 	/**
-	 * Get channel ID from scraped channel IDs saved in the database
+	 * Get channel ID from saved channel IDs cached in the database
 	 * 
 	 * @return null|string
 	 */
-	public static function get_scraped_channel_id( $channel ) {
-		$channel_ids = get_option( 'sby_scraped_channel_ids' );
+	public static function get_saved_channel_id( $channel ) {
+		$channel_ids = get_option( 'sby_saved_channel_ids' );
 		$channel_ids = json_decode( $channel_ids, true );
 		if ( empty( $channel_ids ) ) {
 			return;

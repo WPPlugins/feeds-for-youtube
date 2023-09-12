@@ -5,6 +5,7 @@ namespace SmashBalloon\YouTubeFeed\Services\Admin;
 use SmashBalloon\YouTubeFeed\Vendor\DI\Container;
 use Smashballoon\Stubs\Services\ServiceProvider;
 use SmashBalloon\YouTubeFeed\Customizer\Customizer_Compatibility;
+use SmashBalloon\YouTubeFeed\Pro\SBY_API_Connect_Pro;
 use SmashBalloon\YouTubeFeed\SBY_API_Connect;
 use SmashBalloon\YouTubeFeed\SBY_Settings;
 use SmashBalloon\YouTubeFeed\Admin\SBY_Admin_Notice;

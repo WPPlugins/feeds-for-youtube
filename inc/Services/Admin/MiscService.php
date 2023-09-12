@@ -4,7 +4,7 @@ namespace SmashBalloon\YouTubeFeed\Services\Admin;
 
 use Smashballoon\Stubs\Services\ServiceProvider;
 use SmashBalloon\YouTubeFeed\Helpers\Util;
-use SmashBalloon\YouTubeFeed\Pro\SBY_API_Connect;
+use SmashBalloon\YouTubeFeed\Pro\SBY_API_Connect_Pro;
 use SmashBalloon\YouTubeFeed\Services\AdminAjaxService;
 
 class MiscService extends ServiceProvider {
@@ -183,7 +183,7 @@ class MiscService extends ServiceProvider {
 		}
 
 		if ( empty( $playlist ) ) {
-			$connection = new SBY_API_Connect( sby_get_first_connected_account(), 'channels', $params );
+			$connection = new SBY_API_Connect_Pro( sby_get_first_connected_account(), 'channels', $params );
 			$connection->connect();
 			$channel_data = $connection->get_data();
 
@@ -194,7 +194,7 @@ class MiscService extends ServiceProvider {
 		if ( $playlist ) {
 			$return['playlist'] = $playlist;
 			$params['playlist_id'] = $playlist;
-			$playlist_connection = new SBY_API_Connect( sby_get_first_connected_account(), 'playlistItems', $params );
+			$playlist_connection = new SBY_API_Connect_Pro( sby_get_first_connected_account(), 'playlistItems', $params );
 			$playlist_connection->connect();
 			$data = $playlist_connection->get_data();
 

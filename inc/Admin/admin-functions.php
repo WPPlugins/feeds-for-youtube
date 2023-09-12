@@ -1,6 +1,7 @@
 <?php
 
 use SmashBalloon\YouTubeFeed\Admin\SBY_Admin;
+use SmashBalloon\YouTubeFeed\Pro\SBY_API_Connect_Pro;
 use SmashBalloon\YouTubeFeed\SBY_API_Connect;
 use SmashBalloon\YouTubeFeed\SBY_Vars;
 

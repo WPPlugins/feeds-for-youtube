@@ -52,7 +52,7 @@ class SBY_Feed_Saver_Manager {
 		$feed_id     = false;
 		$is_new_feed = isset( $settings_data['new_insert'] ) ? true : false;
 		if ( ! empty( $settings_data['feed_id'] ) ) {
-			$feed_id = sanitize_text_field( $settings_data['feed_id'] );
+			$feed_id = sanitize_text_field( wp_unslash( $settings_data['feed_id'] ) );
 			unset( $settings_data['feed_id'] );
 		} elseif ( isset( $settings_data['feed_id'] ) ) {
 			unset( $settings_data['feed_id'] );
@@ -510,11 +510,11 @@ class SBY_Feed_Saver_Manager {
 			$channel_url = 'https://www.youtube.com/' . $channel;
 		}
 		if ( $channel_url ) {
-			$scraped_channel_id = Util::get_scraped_channel_id( $channel );
-			if ( ! $scraped_channel_id ) {
+			$saved_channel_id = Util::get_saved_channel_id( $channel );
+			if ( ! $saved_channel_id ) {
 				$channel_id = Util::get_channel_id_by_api_request( $channel_url );
 			} else {
-				$channel_id = $scraped_channel_id;
+				$channel_id = $saved_channel_id;
 			}
 		} else {
 			$channel_id = $channel;
@@ -628,7 +628,7 @@ class SBY_Feed_Saver_Manager {
 				$return = self::cast_boolean( $value );
 				break;
 			default:
-				$return = sanitize_text_field( $value );
+				$return = sanitize_text_field( wp_unslash( $value ) );
 				break;
 		}
 
