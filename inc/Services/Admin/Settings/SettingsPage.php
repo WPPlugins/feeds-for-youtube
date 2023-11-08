@@ -100,7 +100,10 @@ class SettingsPage extends BaseSettingPage {
 
 	private function get_next_cron_schedule() {
 		$timestamp = wp_next_scheduled('sby_feed_update');
-		$date_string = date('h:i', $timestamp);
+		$date = new \DateTime();
+		$date->setTimestamp($timestamp);
+		$date->setTimezone(wp_timezone());
+		$date_string = $date->format('h:i');
 		$settings = $this->settings->get_settings();
 		$interval = !empty($settings['cache_cron_interval']) ? $settings['cache_cron_interval'] : '1hour';
 		$am_pm = !empty($settings['cache_cron_am_pm']) ? $settings['cache_cron_am_pm'] : 'AM';

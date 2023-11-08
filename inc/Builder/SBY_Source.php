@@ -46,10 +46,10 @@ class SBY_Source {
 		}
 
 		$source_data = array(
-			'access_token' => sanitize_text_field( wp_unslash( $_POST['access_token'] ) ),
-			'id'           => sanitize_text_field( wp_unslash( $_POST['id'] ) ),
+			'access_token' => sanitize_text_field( $_POST['access_token'] ),
+			'id'           => sanitize_text_field( $_POST['id'] ),
 			'type'         => sanitize_text_field( $_POST['type'] ),
-			'username'     => isset( $_POST['username'] ) ? sanitize_text_field( wp_unslash( $_POST['username'] ) ) : '',
+			'username'     => isset( $_POST['username'] ) ? sanitize_text_field( $_POST['username'] ) : '',
 		);
 
 		$return = sbi_connect_new_account( $source_data['access_token'], $source_data['id'] );

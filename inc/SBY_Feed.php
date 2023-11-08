@@ -1424,12 +1424,12 @@ class SBY_Feed
 			}
 		}
 		if ( isset( $atts['classname'] ) ) {
-			$classes[] = $atts['classname'];
+			$classes[] = sanitize_text_field( $atts['classname'] );
 		}
 
 		$additional_classes = '';
 		if ( ! empty( $classes ) ) {
-			$additional_classes = ' ' . implode( ' ', $classes );
+			$additional_classes = ' ' . esc_attr( implode( ' ', $classes ) );
 		}
 
 		$other_atts = $this->add_other_atts( $other_atts, $settings );
@@ -1495,7 +1495,7 @@ class SBY_Feed
 			if ( sby_doing_customizer( $settings ) ) {
 				$other_atts .= ' :data-sby-flags="$parent.getFlagsAttr()"';
 			} else {
-				$other_atts .= ' data-sby-flags="' . implode(',', $flags ) . '"';
+				$other_atts .= ' data-sby-flags="' . esc_attr( implode(',', $flags ) ) . '"';
 			}
 		}
 		$other_atts .= ' data-postid="' . esc_attr( get_the_ID() ) . '"';

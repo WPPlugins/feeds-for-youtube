@@ -562,7 +562,7 @@ class SBY_Notifications {
 						esc_attr( $btn['class'] ),
 						esc_attr( $btn_class ),
 						! empty( $btn['target'] ) && $btn['target'] === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '',
-						! empty( $btn['text'] ) ? sanitize_text_field( wp_unslash( $btn['text'] ) ) : ''
+						! empty( $btn['text'] ) ? sanitize_text_field( $btn['text'] ) : ''
 					);
 				}
 				$buttons_html = ! empty( $buttons_html ) ? '<div class="buttons">' . $buttons_html . '</div>' : '';

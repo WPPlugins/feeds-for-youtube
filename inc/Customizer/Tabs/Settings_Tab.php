@@ -68,6 +68,19 @@ class Settings_Tab extends Tab {
 			[
 				'type' 				=> 'customview',
 				'viewId'			=> 'feedtype'
+			],
+			[
+				'type'                => 'switcher',
+				'id'                  => 'showpast',
+				'label'               => __( 'Show Past Live Streams', 'feeds-for-youtube' ),
+				'strongHeading'       => 'true',
+				'labelStrong'         => 'true',
+				'condition'     	  => array( 'type' => array( 'live' ) ),
+				'conditionHide'       => true,
+				'options'             => array(
+					'enabled'  => true,
+					'disabled' => false,
+				),
 			]
 		];
 	}

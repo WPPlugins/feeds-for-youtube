@@ -240,7 +240,7 @@ class SBY_New_User extends SBY_Notifications {
 			wp_send_json_error(); // This auto-dies.
 		}
 
-		$consent = isset( $_POST[ 'consent' ] ) ? sanitize_text_field( wp_unslash( $_POST[ 'consent' ] ) ) : '';
+		$consent = isset( $_POST[ 'consent' ] ) ? sanitize_text_field( $_POST[ 'consent' ] ) : '';
 
 		update_option( 'sby_review_consent', $consent );
 
@@ -302,7 +302,7 @@ class SBY_New_User extends SBY_Notifications {
 
 		foreach ( $notifications as $notification ) {
 			$img_src = SBY_PLUGIN_URL . 'img/' . sanitize_text_field( $notification['image'] );
-			$type = sanitize_text_field( wp_unslash( $notification['id'] ) );
+			$type = sanitize_text_field( $notification['id'] );
 			// check if this is a review notice
 			if( $type == 'review' ) {
 				$review_consent = get_option( 'sby_review_consent' );
@@ -487,7 +487,7 @@ class SBY_New_User extends SBY_Notifications {
 		}
 
 		if ( isset( $_GET['sby_ignore_new_user_sale_notice'] ) ) {
-			$response = sanitize_text_field( wp_unslash( $_GET['sby_ignore_new_user_sale_notice'] ) );
+			$response = sanitize_text_field( $_GET['sby_ignore_new_user_sale_notice'] );
 			if ( $response === 'always' ) {
 				update_user_meta( $user_id, 'sby_ignore_new_user_sale_notice', 'always' );
 
@@ -502,7 +502,7 @@ class SBY_New_User extends SBY_Notifications {
 		}
 
 		if ( isset( $_GET['sby_ignore_bfcm_sale_notice'] ) ) {
-			$response = sanitize_text_field( wp_unslash( $_GET['sby_ignore_bfcm_sale_notice'] ) );
+			$response = sanitize_text_field( $_GET['sby_ignore_bfcm_sale_notice'] );
 			if ( $response === 'always' ) {
 				update_user_meta( $user_id, 'sby_ignore_bfcm_sale_notice', 'always' );
 			} elseif ( $response === date( 'Y', sby_get_current_time() ) ) {

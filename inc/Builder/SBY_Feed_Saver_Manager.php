@@ -284,7 +284,7 @@ class SBY_Feed_Saver_Manager {
 		$feed_data['usecustomsearch'] = '';
 		$feed_data['showpast'] = '';
 		$feed_data['customsearch'] = '';
-		$feed_data['api_key'] = 'AIzaSyBdadYKlJD-EKcgiBDhq6ohfFtP8_LNBaM';
+		$feed_data['api_key'] = '';
 		$feed_data['type'] = $feedtype;
 		$feed_data['channel'] = $model['channel'];
 		$feed_data['playlist'] = $model['playlist'];
