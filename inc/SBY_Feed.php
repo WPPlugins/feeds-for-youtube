@@ -4,6 +4,7 @@ namespace SmashBalloon\YouTubeFeed;
 
 use Smashballoon\Customizer\Feed_Builder;
 use SmashBalloon\YouTubeFeed\Services\AdminAjaxService;
+use SmashBalloon\YouTubeFeed\Helpers\Util;
 
 class SBY_Feed
 {

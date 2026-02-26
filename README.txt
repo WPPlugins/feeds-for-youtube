@@ -1,12 +1,12 @@
 === Feeds for YouTube (YouTube video, channel, and gallery plugin) ===
 Author: Smash Balloon
-Contributors: smashballoon, craig-at-smash-balloon, am, smub
+Contributors: smashballoon, am, smub
 Support Website: http://smashballoon/youtube-feed/
 Tags: YouTube, YouTube feed, YouTube widget, YouTube channel, YouTube gallery
 Requires at least: 4.1
 Requires PHP: 7.4
 Tested up to: 6.9
-Stable tag: 2.6.1
+Stable tag: 2.6.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,7 +15,7 @@ The Feeds for YouTube plugin allows you to display customizable YouTube feeds fr
 == Description ==
 **Display customizable YouTube channel feeds on your website. Feed YouTube channel content automatically to your website in a powerful and customizable gallery.**
 
-https://www.youtube.com/watch?v=zYHeHelzwVw
+https://vimeo.com/1166356320
 
 ### YouTube Feed Features
 * **Completely Customizable** YouTube feeds - by default inherits your theme's styles
@@ -168,10 +168,13 @@ By default, the plugin retrieves new videos for your YouTube gallery once every 
 
 == Changelog ==
 
+= 2.6.2 =
+* Fix: Additional plugin hardening.
+
 = 2.6.1 =
-* Tweak: Implemented CSS and JS minification for improved load times and performance.
-* Fix: i18n _load_textdomain_just_in_time error has been resolved.
-* Fix: Additonal plugin hardening.
+* Tweak: Improved SEO by changing Load More, Close, and Cancel buttons to div elements
+* Fix: Resolved translation loading issue (_load_textdomain_just_in_time warning)
+* Fix: Resolved security vulnerabilities reported by Patchstack and Wordfence
 
 = 2.4.0 =
 * New: Added support for a new GDPR consent plugin (WPConsent)[https://wpconsent.com/?utm_campaign=youtube-free-readme&utm_source=changelog&utm_medium=wpconsentannouncement]
