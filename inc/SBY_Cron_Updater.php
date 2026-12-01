@@ -25,7 +25,10 @@ class SBY_Cron_Updater
 	 * @since 1.0
 	 */
 	public static function do_feed_updates() {
-		$feed_caches = SBY_Cron_Updater::get_feed_cache_option_names();
+		// Drop names set_transient_name() could not have built, so markup planted in a
+		// cache name never reaches the report the Support page shows, and "Found Feeds"
+		// counts only the feeds the report lists (SMASH-2886).
+		$feed_caches = self::filter_valid_feed_caches( SBY_Cron_Updater::get_feed_cache_option_names() );
 		shuffle(  $feed_caches );
 		$database_settings = sby_get_database_settings();
 
@@ -156,6 +159,31 @@ class SBY_Cron_Updater
 		}
 
 		return $feed_caches;
+	}
+
+	/**
+	 * Keep only cache rows whose feed id has the shape set_transient_name() builds.
+	 * A name planted with markup is dropped here so it never reaches the report the
+	 * Support page shows. Inherited by the Pro updater (SMASH-2886).
+	 *
+	 * @param array $feed_caches rows from get_feed_cache_option_names()
+	 *
+	 * @return array
+	 *
+	 * @since 2.12.1
+	 */
+	public static function filter_valid_feed_caches( $feed_caches ) {
+		$valid = array();
+
+		foreach ( $feed_caches as $feed_cache ) {
+			$feed_id = str_replace( '_transient_', '', $feed_cache['option_name'] );
+
+			if ( SBY_Settings::is_valid_feed_cache_id( $feed_id ) ) {
+				$valid[] = $feed_cache;
+			}
+		}
+
+		return $valid;
 	}
 
 	/**

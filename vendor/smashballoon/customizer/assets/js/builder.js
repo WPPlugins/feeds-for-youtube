@@ -170,7 +170,7 @@ SB_Customizer.initPromise.then((customizer) => {
 		ajaxPost : function(data, callback){
 			var self = this;
 			data['nonce'] = this.nonce;
-			self.$http.post(self.ajaxHandler,data).then(callback);
+			return self.$http.post(self.ajaxHandler,data).then(callback);
 		},
 
 		/**
@@ -195,9 +195,6 @@ SB_Customizer.initPromise.then((customizer) => {
 			if(viewName === 'feedtemplatesPopup'){
 				self.viewsActive.feedTemplateElement = null;
 				document.querySelector('body').classList.toggle('overflow-hidden');
-			}
-			if(viewName == 'embedPopup' && ajaxAction == true){
-				self.saveFeedSettings();
 			}
 
 			Builder.$forceUpdate();
@@ -282,6 +279,7 @@ SB_Customizer.initPromise.then((customizer) => {
 		 * @since 2.0
 		 */
 		saveFeedSettings : function( leavePage = false ){
+			// Resolves true when the feed was stored.
 			var self = this,
 				sources = [],
 				updateFeedData = {
@@ -292,7 +290,7 @@ SB_Customizer.initPromise.then((customizer) => {
 					settings : self.customizerFeedData.settings,
 				};
 			self.loadingBar = true;
-			self.ajaxPost(updateFeedData, function(_ref){
+			var saved = self.ajaxPost(updateFeedData, function(_ref){
 				var data = _ref.data;
 				if(data && data.success === true){
 					self.processNotification('feedSaved');
@@ -302,11 +300,16 @@ SB_Customizer.initPromise.then((customizer) => {
 							window.location.href = self.builderUrl;
 						}, 1500)
 					}
-				}else{
-					self.processNotification('feedSavedError');
+					return true;
 				}
+				self.processNotification('feedSavedError');
+				return false;
+			}).catch(function(){
+				self.processNotification('feedSavedError');
+				return false;
 			});
 			Builder.$forceUpdate();
+			return saved;
 		},
 
 		/**
@@ -425,7 +428,8 @@ SB_Customizer.initPromise.then((customizer) => {
 				text : notification.text,
 				shown : "shown"
 			};
-			setTimeout(function(){
+			clearTimeout(self.notificationTimer);
+			self.notificationTimer = setTimeout(function(){
 				self.notificationElement.shown =  "hidden";
 			}, 5000);
 		},
@@ -865,20 +869,6 @@ SB_Customizer.initPromise.then((customizer) => {
 					if (stepHeading) stepHeading.focus();
 				});
 			}
-			// a11y: same for the embed popup's step_1 <-> step_2 view swap.
-			// Both step headings share a class and are v-show'd, so focus the
-			// visible one (offsetParent is null for the hidden heading).
-			if (screenType === 'embedPopupScreen') {
-				this.$nextTick(function () {
-					var headings = document.querySelectorAll('.sbc-embed-step-heading');
-					for (var i = 0; i < headings.length; i++) {
-						if (headings[i].offsetParent !== null) {
-							headings[i].focus();
-							break;
-						}
-					}
-				});
-			}
 		},
 
 		/**
@@ -1022,6 +1012,42 @@ SB_Customizer.initPromise.then((customizer) => {
 		},
 
 		/**
+		 * Save the feed, then open the sb-customizer Embed Feed modal. A failed
+		 * save shows its error and opens nothing. Without the modal (not
+		 * enqueued, or WordPress older than 5.8) the shortcode is copied instead.
+		 */
+		openEmbedModal : function(){
+			var self = this,
+				feedId = self.customizerFeedData.feed_info.id,
+				notify = function (type, text) {
+					self.notificationElement = {type: type, text: text, shown: 'shown'};
+					clearTimeout(self.notificationTimer);
+					self.notificationTimer = setTimeout(function () {
+						self.notificationElement.shown = 'hidden';
+					}, 3000);
+				};
+			self.saveFeedSettings().then(function (saved) {
+				if (!saved) {
+					return;
+				}
+				var modal = window.SBEmbedModal;
+				if (!modal || typeof modal.open !== 'function' || modal.supported === false) {
+					self.copyToClipBoard('[youtube-feed feed=' + feedId + ']');
+					return;
+				}
+				modal.open({
+					feedId: feedId,
+					onCopy: function (text) {
+						notify('success', text);
+					},
+					onCopyFailed: function () {
+						notify('error', self.genericText.copyFailed);
+					}
+				});
+			});
+		},
+
+		/**
 		 * Copy text to clipboard
 		 *
 		 * @since 2.0
@@ -1033,14 +1059,23 @@ SB_Customizer.initPromise.then((customizer) => {
 			el.value = value;
 			document.body.appendChild(el);
 			el.select();
-			document.execCommand('copy');
+			var copied = false;
+			try {
+				copied = document.execCommand('copy');
+			} catch (e) {}
 			document.body.removeChild(el);
+			// The toast renders with v-html and legacy shortcodes carry stored
+			// attributes, so escape the value before showing it.
+			var escaped = String(value).replace(/[&<>"']/g, function (c) {
+				return '&#' + c.charCodeAt(0) + ';';
+			});
 			self.notificationElement =  {
-				type : 'success',
-				text : this.genericText.copiedClipboard,
+				type : copied ? 'success' : 'error',
+				text : copied ? this.genericText.copiedClipboard : this.genericText.copyFailed + '<br>' + escaped,
 				shown : "shown"
 			};
-			setTimeout(function(){
+			clearTimeout(self.notificationTimer);
+			self.notificationTimer = setTimeout(function(){
 				self.notificationElement.shown =  "hidden";
 			}, 3000);
 			Builder.$forceUpdate();
@@ -1785,7 +1820,6 @@ SB_Customizer.initPromise.then((customizer) => {
 			'date_styling_title',
 			'description_styling_title',
 		],
-		embedPopupScreen : sbc_builder.embedPopupScreen,
 		customizeScreensText 	: sbc_builder.customizeScreens,
 		highLightedSection : 'all',
 		dummyLightBoxScreen 	: false,
@@ -1831,9 +1865,6 @@ SB_Customizer.initPromise.then((customizer) => {
 			clipboardCopiedNotif : false,
 			legacyFeedsShown : false,
 			editName : false,
-			embedPopup : false,
-			embedPopupScreen : 'step_1',
-			embedPopupSelectedPage : null,
 			// onboarding
 			onboardingPopup : sbc_builder.allFeedsScreen.onboarding.active,
 			onboardingStep : 1,
@@ -1846,7 +1877,6 @@ SB_Customizer.initPromise.then((customizer) => {
 			installPluginPopup : false,
 			installPluginModal: 'facebook'
 		},
-		wordpressPageLists  : sbc_builder.wordpressPageLists,
 		widgetsPageURL : sbc_builder.widgetsPageURL,
 		feedTemplates: sbc_builder.feedTemplates,
 		selectedBulkAction : false,

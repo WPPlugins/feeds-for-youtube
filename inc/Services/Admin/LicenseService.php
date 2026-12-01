@@ -154,6 +154,7 @@ class LicenseService extends ServiceProvider {
 		$sby_license_data = json_decode( wp_remote_retrieve_body( $response ) );
 
 		if (
+			!is_object($sby_license_data) ||
 			isset( $sby_license_data->success ) && ( $sby_license_data->success == false ) ||
 			isset( $sby_license_data->error ) && ( $sby_license_data->error == 'missing' ) ||
 			isset( $sby_license_data->license ) && (

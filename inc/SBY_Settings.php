@@ -116,6 +116,10 @@ class SBY_Settings {
 			$this->connected_accounts = array( 'rss_only' => true );
 		}
 
+		// num is part of every feed cache name, and the public Load More request can supply
+		// it. Digits only and at most four of them, so a zero-padded value cannot inflate the
+		// name past truncate_transient_name()'s budget (SMASH-2886).
+		$this->settings['num'] = min( 9999, absint( $this->settings['num'] ) );
 		$this->settings['nummobile'] = $this->settings['num'];
 		$this->settings['ajaxtheme'] = $this->db['ajaxtheme'];
 		if ( empty( $atts['caching_type'] ) ) {
@@ -245,6 +249,7 @@ class SBY_Settings {
 				'live',
 				'playlist',
 				'favorites',
+				'shorts',
 				'single',
 				// customizer preview plumbing, see Feed_Builder::add_customizer_att()
 				'customizer',
@@ -576,26 +581,44 @@ class SBY_Settings {
 	 * @return string
 	 */
 	public static function truncate_transient_name( $name, $budget, $digest_extra = '' ) {
-		$budget = (int) $budget;
+		// The name ends up in the sby_cron_report option and on the Support page, and the
+		// terms in it can come from the public Load More request. Keep only characters a
+		// channel id, playlist id, handle or the type markers use (SMASH-2886).
+		$safe_name = preg_replace( '/[^A-Za-z0-9_\-!?.@]/', '', (string) $name );
 
-		// Lossy in either of two ways: the terms were cut to fit the budget, or the caller
-		// passed material that shapes the fetch without appearing verbatim in the name (the
-		// Pro filter words, which are reduced to three characters each). Either way the name
-		// stops identifying the values that produced it, so it needs the digest.
-		$is_lossy = strlen( $name ) > $budget || '' !== $digest_extra;
+		// The budget used to be skipped below 1, which returned the name untruncated, so a
+		// zero-padded num could carry any terms through. Never go below 'sby_' + '!' + digest.
+		$budget = max( 11, (int) $budget );
 
-		if ( $budget < 1 || ! $is_lossy ) {
+		// Lossy in any of three ways: characters were stripped, the terms were cut to fit
+		// the budget, or the caller passed material that shapes the fetch without appearing
+		// verbatim in the name (the Pro filter words, which are reduced to three characters
+		// each). Either way the name stops identifying the values that produced it, so it
+		// needs the digest.
+		$is_lossy = $safe_name !== $name || strlen( $safe_name ) > $budget || '' !== $digest_extra;
+
+		if ( ! $is_lossy ) {
 			return $name;
 		}
 
 		$digest = substr( md5( '' === $digest_extra ? $name : $name . '|' . $digest_extra ), 0, 6 );
-		$keep   = $budget - ( strlen( $digest ) + 1 );
 
-		if ( $keep < 1 ) {
-			return substr( $digest, 0, $budget );
-		}
+		return substr( $safe_name, 0, $budget - ( strlen( $digest ) + 1 ) ) . '!' . $digest;
+	}
 
-		return substr( $name, 0, $keep ) . '!' . $digest;
+	/**
+	 * Whether a feed cache name has the shape set_transient_name() builds. The public
+	 * AJAX handlers, the cron and the Support page check names with this before they
+	 * use or show them (SMASH-2886).
+	 *
+	 * @since 2.12.1
+	 *
+	 * @param mixed $name
+	 *
+	 * @return bool
+	 */
+	public static function is_valid_feed_cache_id( $name ) {
+		return is_string( $name ) && 1 === preg_match( '/^sby_[A-Za-z0-9_\-!?.@+]{0,160}(?:#[0-9]{1,4})?\z/', $name );
 	}
 
 	/**

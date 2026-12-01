@@ -34,6 +34,26 @@ class AdminAjaxService extends ServiceProvider {
 	}
 
 	/**
+	 * A feed att from a public request must be 'legacy' or the id of a saved feed. An id
+	 * that does not resolve made SBY_Settings fall back to the request atts, so the caller
+	 * chose the terms and num the cache name was built from (SMASH-2886). No feed att is
+	 * the legacy shortcode path, whose name is built from safe characters only.
+	 *
+	 * @param array $atts Sanitized request atts.
+	 *
+	 * @return bool
+	 */
+	public static function feed_att_names_saved_feed( $atts ) {
+		if ( ! isset( $atts['feed'] ) || '' === $atts['feed'] || 'legacy' === $atts['feed'] ) {
+			return true;
+		}
+
+		return is_string( $atts['feed'] )
+			&& 1 === preg_match( '/^[1-9][0-9]{0,9}\z/', $atts['feed'] )
+			&& ! empty( SBY_Settings::get_settings_by_feed_id( $atts['feed'] ) );
+	}
+
+	/**
 	 * Called after the load more button is clicked using admin-ajax.php
 	 */
 	public function sby_get_next_post_set() {
@@ -58,6 +78,10 @@ class AdminAjaxService extends ServiceProvider {
 
 		$offset = isset( $_POST['offset'] ) ? (int)$_POST['offset'] : 0;
 
+		if ( ! self::feed_att_names_saved_feed( $atts ) ) {
+			wp_send_json_error( '', 400 );
+		}
+
 		$database_settings = sby_get_database_settings();
 		$youtube_feed_settings = sby_is_pro() ? new SBY_Settings_Pro( $atts, $database_settings ) : new SBY_Settings( $atts, $database_settings );
 
@@ -75,7 +99,7 @@ class AdminAjaxService extends ServiceProvider {
 		// where it was first added: sby_do_background_tasks() below writes a feed-locator row
 		// and can trigger delete_old_locations(), and on an endpoint registered nopriv that
 		// state change must not happen for a caller who is about to be handed a 403.
-		if ( ! hash_equals( $transient_name, (string) $feed_id ) ) {
+		if ( ! SBY_Settings::is_valid_feed_cache_id( $transient_name ) || ! hash_equals( $transient_name, (string) $feed_id ) ) {
 			wp_send_json_error( '', 403 );
 		}
 
@@ -262,6 +286,10 @@ class AdminAjaxService extends ServiceProvider {
 		// and compare first, then apply the override on a separate settings object used only
 		// for the fetch, keeping the write target the name the caller has now proven.
 		// (SMASH-1799)
+		if ( ! self::feed_att_names_saved_feed( $atts ) ) {
+			wp_send_json_error( '', 400 );
+		}
+
 		$check_settings = sby_is_pro() ? new SBY_Settings_Pro( $atts, $database_settings ) : new SBY_Settings( $atts, $database_settings );
 		$check_settings->set_feed_type_and_terms();
 		// Was set_transient_name( $feed_id ), which stored the caller's value verbatim and
@@ -273,7 +301,7 @@ class AdminAjaxService extends ServiceProvider {
 		$check_settings->set_transient_name();
 		$transient_name = $check_settings->get_transient_name();
 
-		if ( ! hash_equals( $transient_name, $feed_id ) ) {
+		if ( ! SBY_Settings::is_valid_feed_cache_id( $transient_name ) || ! hash_equals( $transient_name, $feed_id ) ) {
 			wp_send_json_error( '', 403 );
 		}
 
@@ -374,9 +402,16 @@ class AdminAjaxService extends ServiceProvider {
 			// the payload to the keys that resolve the feed's type/terms plus the ones baked
 			// into the transient name (includewords/excludewords/num), so the derived name still
 			// matches what the rendered shortcode produced (SMASH-1799).
+			//
+			// 'shorts' is here for exactly the reason 'favorites' is: it is a channel-scoped
+			// type that names its own slug, so SBY_Settings_Pro resolves the feed's terms from
+			// $settings['shorts']. Strip it and resolution falls through to 'channel' or the
+			// first connected account, the derived transient name stops matching the caller's,
+			// hash_equals() below returns 403 and sby_videos post caching silently stops for
+			// that feed (SMASH-1910).
 			$atts = array_intersect_key(
 				$atts,
-				array_flip( array( 'feed', 'channel', 'playlist', 'search', 'customsearch', 'usecustomsearch', 'live', 'favorites', 'single', 'id', 'type', 'includewords', 'excludewords', 'num' ) )
+				array_flip( array( 'feed', 'channel', 'playlist', 'search', 'customsearch', 'usecustomsearch', 'live', 'favorites', 'shorts', 'single', 'id', 'type', 'includewords', 'excludewords', 'num' ) )
 			);
 		} else {
 			$atts = array();
@@ -454,7 +489,7 @@ class AdminAjaxService extends ServiceProvider {
 			$sby_settings->set_transient_name();
 			$transient_name = $sby_settings->get_transient_name();
 
-			if ( ! hash_equals( $transient_name, (string) $feed_id ) ) {
+			if ( ! self::feed_att_names_saved_feed( $atts ) || ! SBY_Settings::is_valid_feed_cache_id( $transient_name ) || ! hash_equals( $transient_name, (string) $feed_id ) ) {
 				wp_send_json_error( '', 403 );
 			}
 

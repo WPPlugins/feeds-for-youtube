@@ -38,8 +38,13 @@ class HelpPage extends BaseSettingPage {
 	}
 
 	public function filter_settings_object( $settings ) {
-		$settings['system_info'] = $this->get_system_info();
-		$settings['system_info_n'] = str_replace( '<br />', "\n", $this->get_system_info() );
+		// Plain text, rendered by the Support page as a text node. The page used to parse
+		// this string as HTML, and wp_localize_script() decodes the esc_html() entities
+		// first, so an escaped value became a real element (SMASH-2886).
+		$system_info = html_entity_decode( str_replace( array( '<br />', '&nbsp;' ), array( "\n", ' ' ), $this->get_system_info() ), ENT_QUOTES, 'UTF-8' );
+
+		$settings['system_info'] = $system_info;
+		$settings['system_info_n'] = $system_info;
 		$settings['feeds']  = Container::getInstance()->get(Feed_Builder::class)->get_feed_list();
 
 		return $settings;
@@ -293,7 +298,7 @@ class HelpPage extends BaseSettingPage {
 			$output .= '<br />';
 
 			foreach ( $cron_report as $key => $value ) {
-				if ( $key !== 'notes' ) {
+				if ( 'notes' !== $key && SBY_Settings::is_valid_feed_cache_id( (string) $key ) ) {
 					$output .= esc_html( $key ) . ':';
 					$output .= '<br />';
 					if ( ! empty( $value['last_retrieve'] ) ) {
@@ -331,4 +336,4 @@ class HelpPage extends BaseSettingPage {
 		return $output;
 	}
 
-}
+}

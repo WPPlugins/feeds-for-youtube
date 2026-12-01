@@ -7261,6 +7261,12 @@ SB_Customizer.initPromise = new Promise(function (resolve) {
       channel: sbc_builder.prefilledChannelId,
       playlist: '',
       favorites: sbc_builder.prefilledChannelId,
+      // Seeded even though it starts empty-ish: Vue 2 cannot make a
+      // property reactive after init, so a key missing here would leave
+      // the Shorts source input unbound and the typed channel would never
+      // reach selectedFeedModel on save. Channel-scoped like channel and
+      // favorites, so it takes the same prefill (SMASH-1910).
+      shorts: sbc_builder.prefilledChannelId,
       search: '',
       live: sbc_builder.prefilledChannelId,
       single: '',
@@ -7634,9 +7640,9 @@ SB_Customizer.initPromise = new Promise(function (resolve) {
       if (self.customizerFeedData.settings['disable_js_image_loading']) {
         flags.push('imageLoadDisable');
       }
-      if (self.customizerFeedData.settings['ajax_post_load']) {
-        flags.push('ajaxPostLoad');
-      }
+      // No ajaxPostLoad here: the builder preview renders its posts inline and
+      // never defers them. Deferring would POST a feed id built from unsaved
+      // settings, which the server rejects with a 403 (SMASH-2061).
       if (self.customizerFeedData.settings['playerratio'] === '3:4') {
         flags.push('narrowPlayer');
       }

@@ -13,7 +13,6 @@
 	include_once CUSTOMIZER_ABSPATH . 'templates/sections/popup/feedtemplates-popup.php';
 	include_once CUSTOMIZER_ABSPATH . 'templates/sections/popup/accountapi-popup.php';
 	include_once CUSTOMIZER_ABSPATH . 'templates/sections/popup/confirm-dialog-popup.php';
-	include_once CUSTOMIZER_ABSPATH . 'templates/sections/popup/embed-popup.php';
 	include_once CUSTOMIZER_ABSPATH . 'templates/sections/popup/extensions-popup.php';
     include_once CUSTOMIZER_ABSPATH . 'templates/sections/popup/onboarding-customizer-popup.php';
 ?>

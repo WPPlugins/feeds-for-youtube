@@ -3,6 +3,7 @@
 namespace SmashBalloon\YouTubeFeed\Services\Admin;
 
 use Smashballoon\Customizer\Container;
+use Smashballoon\Customizer\EmbedModal;
 use Smashballoon\Customizer\Feed_Builder;
 use SmashBalloon\YouTubeFeed\Helpers\Util;
 use Smashballoon\Stubs\Services\ServiceProvider;
@@ -27,6 +28,45 @@ class MenuService extends ServiceProvider {
 
 	public function register() {
 		add_action('admin_menu', [$this, 'register_menus']);
+		add_action('customizer_enqueue_scripts', [$this, 'enqueueEmbedModal']);
+		add_action('customizer_enqueue_scripts', function () {
+			// sb-customizer enqueues more builder assets after this action.
+			add_action('admin_enqueue_scripts', [$this, 'versionBuilderAssets'], PHP_INT_MAX);
+		});
+	}
+
+	/**
+	 * The bundled sb-customizer enqueues its builder assets with the fixed
+	 * SBCVER, so a cached builder.min.js from an older release would load
+	 * with the new Embed modal and freeze the tab. Version every builder
+	 * asset this plugin ships by its file instead.
+	 */
+	public function versionBuilderAssets()
+	{
+		foreach (array(wp_scripts(), wp_styles()) as $deps) {
+			foreach ($deps->queue as $handle) {
+				$asset = isset($deps->registered[$handle]) ? $deps->registered[$handle] : null;
+				if ($asset && is_string($asset->src) && strpos($asset->src, SBY_PLUGIN_URL) === 0) {
+					$asset->ver = Util::assetVersion($asset->src);
+				}
+			}
+		}
+	}
+
+	/**
+	 * Enqueue the sb-customizer Embed Feed modal on the feed builder screen.
+	 */
+	public function enqueueEmbedModal()
+	{
+		$capability = current_user_can('manage_youtube_feed_options') ? 'manage_youtube_feed_options' : 'manage_options';
+		EmbedModal::enqueue(
+			array(
+				'capability'  => $capability,
+				'block_title' => __('YouTube Feed', 'feeds-for-youtube'),
+				'wizard_arg'  => 'sby_wizard',
+				'shortcode'   => '[youtube-feed feed=%s]',
+			)
+		);
 	}
 
 	public function register_menus() {

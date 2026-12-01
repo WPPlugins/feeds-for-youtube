@@ -3400,8 +3400,7 @@ Welcome Screen Empty State
 button.sbc-popup-cls,
 button.sbc-pp-popup-cls,
 button.sbc-fb-popup-cls,
-button.sbc-hide-api-form,
-button.sb-embed-breadcrumb-link {
+button.sbc-hide-api-form {
     background: transparent;
     border: 0;
     padding: 0;
@@ -3412,7 +3411,6 @@ button.sb-embed-breadcrumb-link {
     appearance: none;
     -webkit-appearance: none;
 }
-button.sbc-embed-btn,
 button.sbc-onboarding-previous,
 button.sbc-onboarding-next,
 button.sbc-onboarding-finish {
@@ -3422,23 +3420,6 @@ button.sbc-onboarding-finish {
 }
 button.sbc-onboarding-previous[disabled] {
     pointer-events: none;
-}
-/* breadcrumb-link inherits the old `.sb-embed-breadcrumb a` styling */
-.sb-embed-breadcrumb button.sb-embed-breadcrumb-link {
-    font-style: normal;
-    font-weight: bold;
-    font-size: 10px;
-    line-height: 160%;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #434960;
-}
-/* a11y: embed-popup step headings receive programmatic focus on view swap;
-   they are not interactive, so suppress the ring (checklist class D). */
-.sbc-embed-popup h3.sbc-embed-step-heading:focus,
-.sbc-embed-popup h3.sbc-embed-step-heading:focus-visible {
-    outline: none !important;
-    box-shadow: none !important;
 }
 .sbc-srcs-popup-btns {
     display: grid;
@@ -3637,10 +3618,6 @@ button.sbc-onboarding-previous[disabled] {
     justify-content: center;
     align-items: center;
 }
-#sbc-builder-app .sbc-embed-popup h3 {
-    padding: 23px 25px 0;
-    margin-bottom: 0;
-}
 #sbc-builder-app h3 {
     font-style: normal;
     font-weight: 600;
@@ -3657,133 +3634,13 @@ button.sbc-onboarding-previous[disabled] {
     margin: 0 0 4px 0;
     letter-spacing: 0;
 }
-.sbc-embed-step-1 {
-    margin-top: 36px;
-}
-.sbc-embed-step-1-top {
-    padding-bottom: 53px!important;
-    border-bottom: 1px solid #E8E8EB;
-    margin-bottom: 42px;
-}
-.sbc-embed-step-1 > div {
-    padding: 0 20px;
-}
-.sbc-embed-input-ctn {
-    display: flex;
-}
-.sbc-embed-input-ctn input, .sbc-embed-input-ctn input[type="text"] {
-    position: relative;
-    font-style: normal;
-    font-weight: normal;
-    font-size: 16px;
-    line-height: 160%;
-    color: #141B38;
-    height: 44px;
-    width: 77%;
-    box-sizing: border-box;
-    border-radius: 0px;
-    border: 1px solid #D0D1D7!important;
-    border-right: 0px!important;
-}
-.sbc-embed-input-ctn .sbc-hd-btn {
-    width: 23%;
-    border-bottom-left-radius: 0px;
-    border-top-left-radius: 0px;
-    border: 1px solid #FE544F !important;
-}
-.sbc-embed-input-ctn svg {
-    width: 17px;
-    fill: currentColor;
-    float: left;
-    margin-right: 10px;
-}
-.sbc-embed-step-1-bottom h4 {
-    text-align: center;
-}
-.sbc-embed-btns-ctn {
-    display: grid;
-    grid-template-columns: 49% 49%;
-    grid-column-gap: 2%;
-    margin-top: 14px;
-    margin-bottom: 60px;
-}
-.sbc-embed-btn {
-    cursor: pointer;
-    width: 100%;
-    height: 50px;
-    background: #F3F4F5;
-    border-radius: 2px;
-    border: 1px solid #DCDDE1;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    box-sizing: border-box;
-    padding: 0 20px;
-    position: relative;
-    color: #141B38;
-    font-size: 16px;
-    font-weight: 500;
-}
 .sb-icon-label {
     display: flex;
     flex-direction: row;
     justify-content: flex-start;
     align-items: center;
 }
-.sbc-embed-btn .sb-icon-label svg {
-    fill: currentColor;
-    width: 18px;
-    margin-right: 10px;
-    float: left;
-}
 
-/* Embed popup step 2 */
-.sbc-embed-popup .sb-embed-breadcrumb {
-    display: flex;
-    align-items: center;
-    padding: 25px 30px 0;
-    margin-bottom: 2px;
-}
-.sb-embed-breadcrumb svg {
-    margin-right: 8px;
-}
-.sb-embed-breadcrumb a {
-    font-style: normal;
-    font-weight: bold;
-    font-size: 10px;
-    line-height: 160%;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #434960;
-    cursor: pointer;
-}
-.sbc-embed-step-2 > div {
-    padding: 0 29px;
-}
-.sbc-embed-step-2-list {
-    margin-top: 25px;
-    border-top: 1px solid #DCDDE1;
-    padding-top: 14px !important;
-}
-.sbc-embed-step-2-list > strong {
-    text-transform: uppercase;
-    font-size: 12px;
-    color: #434960;
-    margin-bottom: 10px;
-}
-.sbc-embed-step-2-pages {
-    margin-top: 8px;
-    height: 250px;
-    overflow: auto;
-}
-.sbc-embed-step-2-action {
-    padding: 10px 34px 10px 30px !important;
-    background: #F3F4F5;
-    box-shadow: 0px -4px 5px rgba(0, 0, 0, 0.1);
-}
-.sbc-embed-step-2-action a[data-active="false"] {
-    opacity: .75;
-}
 .sbc-srcs-update {
     font-weight: 600;
     font-size: 14px;
@@ -4498,25 +4355,6 @@ Feed Instance Popup
         padding: 0px;
     }
 
-    .sbc-embed-ctn .sbc-embed-step-1{
-        margin-top: 25px;
-    }
-    .sbc-embed-btns-ctn {
-        grid-template-columns: 100%;
-    }
-    .sbc-embed-btns-ctn .sbc-embed-btn {
-        margin-bottom: 10px;
-    }
-    .sbc-embed-input-ctn {
-        margin-top: 5px;
-    }
-    .sbc-embed-input-ctn input, 
-    .sbc-embed-input-ctn input[type="text"] {
-        width: 70%;
-    }
-    .sbc-embed-input-ctn .sbc-hd-btn {
-        width: 30%;
-    }
 
     .sb-notification-ctn {
         left: 10px;
